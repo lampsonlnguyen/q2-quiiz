@@ -1,0 +1,21 @@
+# Q2 Quiz 2
+
+An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod. Development preview: the first milestone is a desktop-playable C trivia engine and read-only Q2 library adapter, not yet an installable Q2 game.
+
+## Roadmap
+1. M1: native C engine, deterministic scoring, host tests, read-only songtable adapter.
+2. M2: Q2 framebuffer, clickwheel, theme, lifecycle, MIPS build and card packaging.
+3. M3: local audio snippets via firmware ffmpeg; exclusive audio ownership and cleanup, artist/title/album modes.
+4. M4: opt-in online sync via TLS libcurl, MusicBrainz IDs and Wikidata enrichment; bounded cache, retries, cancellation.
+5. M5: desktop/server database builder, versioned signed SQLite packs, music/movie/TV categories, source provenance.
+6. M6: personalized question templates, difficulty, ambiguity rejection, multilingual aliases, daily/practice modes.
+7. M7: hardware profiling, audio restoration, release CI and community packs.
+
+## Host prototype
+Install a C compiler and SQLite development headers. Run make check, then ./quiz /path/to/database.db .
+The Q2 library is /mnt/data/database.db (reference: DiamondBond/q2-mixtape src/lib.c and src/mixtape.h). Open read-only; never modify firmware data. Host prototype uses terminal input, not hardware controls.
+
+## Database policy
+Use MusicBrainz CC0 core data and Wikidata CC0 structured facts. Keep supplemental licensed data separate; TMDB optional only subject to its terms. Store source entity ID, predicate, value, retrieval date, license and provenance. Do not copy copyrighted biographies, lyrics or audio. Generate questions from verified facts with one unambiguous answer. Never upload files, paths, listening history or the entire library; opt-in lookup sends only necessary artist/title metadata. Cache per entity; respect MusicBrainz rate limits (one request/sec), identify client, back off on errors. No network required during gameplay. Use compact indexed SQLite shards on SD, not a full in-RAM database.
+
+References: https://github.com/DiamondBond/q2-mixtape ; https://musicbrainz.org/doc/About/Data_License ; https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting ; https://www.wikidata.org/wiki/Wikidata:Licensing
