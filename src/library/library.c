@@ -153,7 +153,7 @@ static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz
     if(seen<3){result=QZ_EMPTY;goto done;}
     for(unsigned i=3;i>0;i--){unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);}
     for(unsigned i=0;i<4;i++)if(!strcmp(q.choices[i],answer))q.correct=i;
-    snprintf(q.prompt,sizeof q.prompt,"Where did %s begin?",artist);
+    snprintf(q.prompt,sizeof q.prompt,"Where did %.150s begin?",artist);
     *out=q;result=QZ_OK;
 done: sqlite3_finalize(s);sqlite3_close(db);return result;
 }
