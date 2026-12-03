@@ -23,5 +23,6 @@ $(CARD)/q2-quiiz: $(Q2_OBJ) $(Q2_SQLITE)
 q2: $(CARD)/q2-quiiz
 	cp q2app $(CARD)/q2app
 	cp LICENSE $(CARD)/LICENSE.txt
-	cd dist && rm -f quiiz.zip && zip -q quiiz.zip .quiiz/q2-quiiz .quiiz/q2app .quiiz/LICENSE.txt
+	python3 tools/icons.py $(CARD)
+	cd dist && rm -f quiiz.zip && zip -q quiiz.zip .quiiz/q2-quiiz .quiiz/q2app .quiiz/LICENSE.txt .quiiz/icon.png .quiiz/icon-40.png .quiiz/pane.png
 .PHONY: q2
