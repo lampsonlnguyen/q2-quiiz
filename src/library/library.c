@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-struct qz_catalog { sqlite3 *db; int album; };
+struct qz_catalog { sqlite3 *db; int album; sqlite3_stmt *candidates[2], *choices[2]; };
 static qz_status status(int rc) {
     return rc==SQLITE_BUSY || rc==SQLITE_LOCKED?QZ_BUSY:QZ_IO;
 }
@@ -25,7 +25,7 @@ qz_status qz_catalog_open(qz_catalog **out,const char *path) {
     sqlite3_finalize(s);
     *out=c;return QZ_OK;
 }
-void qz_catalog_close(qz_catalog *c) {if(c){sqlite3_close(c->db);free(c);}}
+void qz_catalog_close(qz_catalog *c) {if(c){for(unsigned i=0;i<2;i++){sqlite3_finalize(c->candidates[i]);sqlite3_finalize(c->choices[i]);}sqlite3_close(c->db);free(c);}}
 static uint64_t hash(const char *s) {
     uint64_t h=UINT64_C(14695981039346656037);
     for(;*s;s++)h=(h^(unsigned char)*s)*UINT64_C(1099511628211);
@@ -45,8 +45,11 @@ qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_
     qz_question q={.kind=kind};
     /* Reservoir sampling: one candidate in memory, deterministic order, no ORDER BY random(). */
     snprintf(sql,sizeof sql,"SELECT name,min(%s) FROM songtable WHERE trim(name)<>'' AND trim(%s)<>'' GROUP BY name COLLATE NOCASE HAVING count(DISTINCT %s COLLATE NOCASE)=1 ORDER BY name COLLATE NOCASE",field,field,field);
-    int rc=sqlite3_prepare_v2(c->db,sql,-1,&s,NULL);
+    unsigned slot=kind==QZ_ARTIST?0:1;
+    int rc=SQLITE_OK;
+    if(!c->candidates[slot])rc=sqlite3_prepare_v2(c->db,sql,-1,&c->candidates[slot],NULL);
     if(rc!=SQLITE_OK)return status(rc);
+    s=c->candidates[slot];
     uint32_t seen=0;
     while((rc=sqlite3_step(s))==SQLITE_ROW) {
         char t[QZ_TEXT], a[QZ_TEXT];
@@ -56,23 +59,24 @@ qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_
         if(i<count)continue;
         if(qz_random(r,++seen)==0){strcpy(title,t);strcpy(answer,a);q.id=id;}
     }
-    sqlite3_finalize(s);s=NULL;
+    sqlite3_reset(s);s=NULL;
     if(rc!=SQLITE_DONE)return status(rc);
     if(!seen)return QZ_EMPTY;
     int n=snprintf(q.prompt,sizeof q.prompt,kind==QZ_ARTIST?"Who performs %s in your library?":"Which album contains %s in your library?",title);
     if(n<0||n>=(int)sizeof q.prompt)return QZ_EMPTY;
     strcpy(q.choices[0],answer);
     snprintf(sql,sizeof sql,"SELECT min(%s) FROM songtable WHERE trim(%s)<>'' AND %s<>? COLLATE NOCASE GROUP BY %s COLLATE NOCASE ORDER BY %s COLLATE NOCASE",field,field,field,field,field);
-    rc=sqlite3_prepare_v2(c->db,sql,-1,&s,NULL);
+    if(!c->choices[slot])rc=sqlite3_prepare_v2(c->db,sql,-1,&c->choices[slot],NULL);else rc=SQLITE_OK;
     if(rc!=SQLITE_OK)return status(rc);
-    if(sqlite3_bind_text(s,1,answer,-1,SQLITE_TRANSIENT)!=SQLITE_OK){sqlite3_finalize(s);return QZ_IO;}
+    s=c->choices[slot];
+    if(sqlite3_bind_text(s,1,answer,-1,SQLITE_TRANSIENT)!=SQLITE_OK){sqlite3_reset(s);sqlite3_clear_bindings(s);return QZ_IO;}
     seen=0;
     while((rc=sqlite3_step(s))==SQLITE_ROW){
         char a[QZ_TEXT];if(!copy(a,sqlite3_column_text(s,0)))continue;
         uint32_t j=seen<3?seen:qz_random(r,seen+1);seen++;
         if(j<3)strcpy(q.choices[j+1],a);
     }
-    sqlite3_finalize(s);
+    sqlite3_reset(s);sqlite3_clear_bindings(s);
     if(rc!=SQLITE_DONE)return status(rc);
     if(seen<3)return QZ_EMPTY;
     for(unsigned i=3;i>0;i--){
