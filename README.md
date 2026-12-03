@@ -1,4 +1,10 @@
-# Q2 Quiz 2
+# QUIIZ
+
+![QUIIZ banner](assets/banner.svg)
+
+Hardware-inspired palette: champagne gold `#E4C9A3`, purple `#B9A5E5`, burgundy `#805068`, silver `#D4D6DC`, orange `#FF9850`, graphite `#303039`. These are creative approximations, not official finish specifications.
+
+**Two I's. One music quiz.** The double I represents Roman numeral II, a nod to the Q2.
 
 An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod. Development preview: the first milestone is a desktop-playable C trivia engine and read-only Q2 library adapter, not yet an installable Q2 game.
 
