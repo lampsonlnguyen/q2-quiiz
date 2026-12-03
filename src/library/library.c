@@ -128,21 +128,22 @@ static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz
     if(!path||!*path)path="/mnt/mmc/.quiiz/musicbrainz.db";
     if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK){result=QZ_UNAVAILABLE;goto done;}
     sqlite3_busy_timeout(db,250);
-    const char *sql="SELECT min(artist),min(value) FROM facts WHERE predicate='begin_area' AND license='CC0' GROUP BY artist COLLATE NOCASE HAVING count(DISTINCT value COLLATE NOCASE)=1 ORDER BY artist COLLATE NOCASE";
+    const char *sql="SELECT min(artist),min(value),predicate FROM facts WHERE predicate IN ('begin_area','formation_year','birth_year') AND license='CC0' GROUP BY artist COLLATE NOCASE,predicate HAVING count(DISTINCT value COLLATE NOCASE)=1 AND (SELECT count(DISTINCT f.value COLLATE NOCASE) FROM facts f WHERE f.predicate=facts.predicate AND f.license='CC0' AND length(f.value) BETWEEN 1 AND 511)>=4 ORDER BY artist COLLATE NOCASE,predicate";
     if(sqlite3_prepare_v2(db,sql,-1,&s,NULL)!=SQLITE_OK)goto done;
-    qz_question q={.kind=QZ_FACT};char artist[QZ_TEXT],answer[QZ_TEXT];unsigned seen=0;int rc;
+    qz_question q={.kind=QZ_FACT};char artist[QZ_TEXT],answer[QZ_TEXT],predicate[32]="";unsigned seen=0;int rc;
     while((rc=sqlite3_step(s))==SQLITE_ROW){
         char a[QZ_TEXT],v[QZ_TEXT];
         if(!copy(a,sqlite3_column_text(s,0))||!copy(v,sqlite3_column_text(s,1))||strlen(a)>150)continue;
-        uint64_t id=hash(a)^((uint64_t)QZ_FACT<<60);
+        const char *pred=(const char *)sqlite3_column_text(s,2);if(!pred||strlen(pred)>=sizeof predicate)continue;
+        uint64_t id=hash(a)^hash(pred)^((uint64_t)QZ_FACT<<60);
         size_t i=0;while(i<count&&exclude[i]!=id)i++;if(i<count)continue;
-        if(qz_random(r,++seen)==0){strcpy(artist,a);strcpy(answer,v);q.id=id;}
+        if(qz_random(r,++seen)==0){strcpy(artist,a);strcpy(answer,v);strcpy(predicate,pred);q.id=id;}
     }
     sqlite3_finalize(s);s=NULL;
     if(rc!=SQLITE_DONE)goto done;
     if(!seen){result=QZ_EMPTY;goto done;}
-    if(sqlite3_prepare_v2(db,"SELECT min(value) FROM facts WHERE predicate='begin_area' AND license='CC0' AND value<>? COLLATE NOCASE GROUP BY value COLLATE NOCASE ORDER BY value COLLATE NOCASE",-1,&s,NULL)!=SQLITE_OK)goto done;
-    if(sqlite3_bind_text(s,1,answer,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
+    if(sqlite3_prepare_v2(db,"SELECT min(value) FROM facts WHERE predicate=? AND license='CC0' AND value<>? COLLATE NOCASE GROUP BY value COLLATE NOCASE ORDER BY value COLLATE NOCASE",-1,&s,NULL)!=SQLITE_OK)goto done;
+    if(sqlite3_bind_text(s,1,predicate,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(s,2,answer,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
     strcpy(q.choices[0],answer);seen=0;
     while((rc=sqlite3_step(s))==SQLITE_ROW){
         char v[QZ_TEXT];if(!copy(v,sqlite3_column_text(s,0)))continue;
@@ -153,7 +154,9 @@ static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz
     if(seen<3){result=QZ_EMPTY;goto done;}
     for(unsigned i=3;i>0;i--){unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);}
     for(unsigned i=0;i<4;i++)if(!strcmp(q.choices[i],answer))q.correct=i;
-    snprintf(q.prompt,sizeof q.prompt,"Where did %.150s begin?",artist);
+    if(!strcmp(predicate,"formation_year"))snprintf(q.prompt,sizeof q.prompt,"When was %.150s formed?",artist);
+    else if(!strcmp(predicate,"birth_year"))snprintf(q.prompt,sizeof q.prompt,"When was %.150s born?",artist);
+    else snprintf(q.prompt,sizeof q.prompt,"Where did %.150s begin?",artist);
     *out=q;result=QZ_OK;
 done: sqlite3_finalize(s);sqlite3_close(db);return result;
 }
