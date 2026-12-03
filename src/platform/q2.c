@@ -19,7 +19,7 @@
 #include <stdint.h>
 #include <errno.h>
 #include "glyphs.h"
-#define SOCK "/tmp/q2-quiz2.input.sock"
+#define SOCK "/tmp/q2-quiiz.input.sock"
 #define W 375
 #define H 320
 static volatile sig_atomic_t stop;
@@ -47,7 +47,7 @@ static void wrap(int x,int y,const char *s,uint32_t c){
 }
 static void render(const qz_ui *u){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
-    rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"Q2 QUIZ",fg,28);
+    rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
         static const char *items[]={"Artist Quiz","Album Quiz","Practice","Exit"};
         text(12,48,"My Library",dim,28);
