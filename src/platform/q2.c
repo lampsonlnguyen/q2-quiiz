@@ -65,9 +65,9 @@ static void render(const qz_ui *u,const qz_cover *cover){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Exit"};
         text(12,48,"My Library",dim,28);
-        for(int i=0;i<8;i++){rect(10,65+i*31,355,28,i==(int)u->menu?sel:0x233349);text(22,71+i*31,items[i],fg,27);}
+        for(int i=0;i<9;i++){rect(10,65+i*27,355,25,i==(int)u->menu?sel:0x233349);text(22,69+i*27,items[i],fg,27);}
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
         text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);

@@ -121,8 +121,46 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
     *out=q;return QZ_OK;
 }
 
+/* Separate read-only cache. No network access from gameplay. */
+static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz_question *out){
+    sqlite3 *db=NULL;sqlite3_stmt *s=NULL; qz_status result=QZ_IO;
+    const char *path=getenv("QUIIZ_FACTS");
+    if(!path||!*path)path="/mnt/mmc/.quiiz/musicbrainz.db";
+    if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK){result=QZ_UNAVAILABLE;goto done;}
+    sqlite3_busy_timeout(db,250);
+    const char *sql="SELECT min(artist),min(value) FROM facts WHERE predicate='begin_area' AND license='CC0' GROUP BY artist COLLATE NOCASE HAVING count(DISTINCT value COLLATE NOCASE)=1 ORDER BY artist COLLATE NOCASE";
+    if(sqlite3_prepare_v2(db,sql,-1,&s,NULL)!=SQLITE_OK)goto done;
+    qz_question q={.kind=QZ_FACT};char artist[QZ_TEXT],answer[QZ_TEXT];unsigned seen=0;int rc;
+    while((rc=sqlite3_step(s))==SQLITE_ROW){
+        char a[QZ_TEXT],v[QZ_TEXT];
+        if(!copy(a,sqlite3_column_text(s,0))||!copy(v,sqlite3_column_text(s,1))||strlen(a)>150)continue;
+        uint64_t id=hash(a)^((uint64_t)QZ_FACT<<60);
+        size_t i=0;while(i<count&&exclude[i]!=id)i++;if(i<count)continue;
+        if(qz_random(r,++seen)==0){strcpy(artist,a);strcpy(answer,v);q.id=id;}
+    }
+    sqlite3_finalize(s);s=NULL;
+    if(rc!=SQLITE_DONE)goto done;
+    if(!seen){result=QZ_EMPTY;goto done;}
+    if(sqlite3_prepare_v2(db,"SELECT min(value) FROM facts WHERE predicate='begin_area' AND license='CC0' AND value<>? COLLATE NOCASE GROUP BY value COLLATE NOCASE ORDER BY value COLLATE NOCASE",-1,&s,NULL)!=SQLITE_OK)goto done;
+    if(sqlite3_bind_text(s,1,answer,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
+    strcpy(q.choices[0],answer);seen=0;
+    while((rc=sqlite3_step(s))==SQLITE_ROW){
+        char v[QZ_TEXT];if(!copy(v,sqlite3_column_text(s,0)))continue;
+        unsigned j=seen<3?seen:qz_random(r,seen+1);seen++;
+        if(j<3)strcpy(q.choices[j+1],v);
+    }
+    if(rc!=SQLITE_DONE)goto done;
+    if(seen<3){result=QZ_EMPTY;goto done;}
+    for(unsigned i=3;i>0;i--){unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);}
+    for(unsigned i=0;i<4;i++)if(!strcmp(q.choices[i],answer))q.correct=i;
+    snprintf(q.prompt,sizeof q.prompt,"Where did %s begin?",artist);
+    *out=q;result=QZ_OK;
+done: sqlite3_finalize(s);sqlite3_close(db);return result;
+}
+
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out) {
     if(!c||!r||!out||(count&&!exclude))return QZ_INVALID;
+    if(kind==QZ_FACT)return fact_question(r,exclude,count,out);
     if(kind==QZ_TITLE||kind==QZ_AUDIO_ARTIST||kind==QZ_AUDIO_ALBUM||kind==QZ_COVER)return audio_question(c,r,kind,exclude,count,out);
     if(kind!=QZ_ARTIST && kind!=QZ_ALBUM)return QZ_UNAVAILABLE;
     if(kind==QZ_ALBUM&&!c->album)return QZ_UNAVAILABLE;

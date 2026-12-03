@@ -26,3 +26,10 @@ The Q2 library is /mnt/data/database.db (reference: DiamondBond/q2-mixtape src/l
 Use MusicBrainz CC0 core data and Wikidata CC0 structured facts. Keep supplemental licensed data separate; TMDB optional only subject to its terms. Store source entity ID, predicate, value, retrieval date, license and provenance. Do not copy copyrighted biographies, lyrics or audio. Generate questions from verified facts with one unambiguous answer. Never upload files, paths, listening history or the entire library; opt-in lookup sends only necessary artist/title metadata. Cache per entity; respect MusicBrainz rate limits (one request/sec), identify client, back off on errors. No network required during gameplay. Use compact indexed SQLite shards on SD, not a full in-RAM database.
 
 References: https://github.com/DiamondBond/q2-mixtape ; https://musicbrainz.org/doc/About/Data_License ; https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting ; https://www.wikidata.org/wiki/Wikidata:Licensing
+
+## Music History (offline, opt-in desktop sync)
+Copy the Q2 music library database to your computer. Run:
+```sh
+python3 tools/musicbrainz_sync.py database.db musicbrainz.db --consent --limit 25
+```
+Copy the resulting cache to the SD card at `.quiiz/musicbrainz.db`. Open Music History in QUIIZ. At least four distinct cached begin areas are required. Only individual artist names are sent, not song paths, audio or listening history. Ambiguous matches are skipped; name-only matches are provisional. Existing entries are refreshed after 30 days. No network is used during gameplay. Native on-device sync is not yet implemented.
