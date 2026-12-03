@@ -66,9 +66,10 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Exit"};
         text(12,48,"Local questions",dim,28);
-        for(int i=0;i<10;i++){rect(10,60+i*25,355,23,i==(int)u->menu?sel:0x233349);text(22,63+i*25,items[i],fg,27);}
+        int first=u->menu>=10?(int)u->menu-9:0;
+        for(int i=0;i<10&&first+i<13;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
     }else if(u->view==UI_SYNC_CONSENT){
         text(12,55,"Sync Music Trivia",fg,28);
         text(12,90,"Connect Wi-Fi first.",dim,28);

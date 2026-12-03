@@ -9,6 +9,7 @@ check: quiz
 	python3 tests/check.py
 	python3 tests/musicbrainz_check.py
 	python3 tests/wikidata_check.py
+	python3 tests/pack_check.py
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/engine-test tests/engine/check.c src/engine/engine.c
 	./build/engine-test

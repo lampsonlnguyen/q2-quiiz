@@ -26,5 +26,9 @@ int main(void){
     qz_ui_input(&u,"k u 218",100011);assert(u.view==UI_SYNC_CONSENT);
     qz_ui_input(&u,"k u 170",100012);assert(u.view==UI_MENU);
     qz_ui_input(&u,"k u 218",100013);qz_ui_input(&u,"k u 218",100014);assert(u.view==UI_SYNC_RUNNING);
+    qz_ui_init(&u,NULL,1);u.menu=9;
+    qz_ui_input(&u,"k u 218",100015);assert(u.kind==QZ_MOVIE&&u.view==UI_QUESTION);
+    qz_ui_input(&u,"k u 170",100016);u.menu=10;
+    qz_ui_input(&u,"k u 218",100017);assert(u.kind==QZ_TV);
     return 0;
 }

@@ -161,8 +161,49 @@ static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz
 done: sqlite3_finalize(s);sqlite3_close(db);return result;
 }
 
+/* Immutable local entertainment pack. Never contact a network service. */
+static qz_status pack_question(qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out){
+    sqlite3 *db=NULL;sqlite3_stmt *s=NULL;qz_status result=QZ_IO;
+    const char *path=getenv("QUIIZ_PACK");
+    if(!path||!*path)path="/mnt/mmc/.quiiz/entertainment.db";
+    struct stat st;
+    if(stat(path,&st)||!S_ISREG(st.st_mode)||st.st_size>32*1024*1024)return QZ_UNAVAILABLE;
+    if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK){result=QZ_UNAVAILABLE;goto done;}
+    sqlite3_busy_timeout(db,250);
+    if(sqlite3_prepare_v2(db,"PRAGMA user_version",-1,&s,NULL)!=SQLITE_OK||sqlite3_step(s)!=SQLITE_ROW||sqlite3_column_int(s,0)!=1){result=QZ_INVALID;goto done;}
+    sqlite3_finalize(s);s=NULL;
+    if(sqlite3_prepare_v2(db,"SELECT id,prompt,answer,wrong1,wrong2,wrong3 FROM questions WHERE category IN ('movie','tv') AND (?='' OR category=?) ORDER BY id",-1,&s,NULL)!=SQLITE_OK)goto done;
+    const char *category=kind==QZ_MOVIE?"movie":kind==QZ_TV?"tv":"";
+    if(sqlite3_bind_text(s,1,category,-1,SQLITE_STATIC)!=SQLITE_OK||sqlite3_bind_text(s,2,category,-1,SQLITE_STATIC)!=SQLITE_OK)goto done;
+    unsigned seen=0;int rc;qz_question q={.kind=kind};
+    while((rc=sqlite3_step(s))==SQLITE_ROW){
+        sqlite3_int64 raw=sqlite3_column_int64(s,0);
+        if(raw<=0||raw>INT64_C(0x0fffffffffffffff))continue;
+        uint64_t id=(uint64_t)raw|UINT64_C(0xe000000000000000);
+        size_t i=0;while(i<count&&exclude[i]!=id)i++;if(i<count)continue;
+        qz_question candidate={.id=id,.kind=kind};
+        if(!copy(candidate.prompt,sqlite3_column_text(s,1)))continue;
+        int valid=1;
+        for(unsigned a=0;a<4;a++){
+            if(!copy(candidate.choices[a],sqlite3_column_text(s,2+(int)a))){valid=0;break;}
+            for(unsigned b=0;b<a;b++)if(!strcasecmp(candidate.choices[a],candidate.choices[b]))valid=0;
+        }
+        if(valid&&qz_random(r,++seen)==0)q=candidate;
+    }
+    if(rc!=SQLITE_DONE)goto done;
+    if(!seen){result=QZ_EMPTY;goto done;}
+    for(unsigned i=3;i>0;i--){
+        unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);
+        if(q.correct==i)q.correct=j;else if(q.correct==j)q.correct=i;
+    }
+    *out=q;result=QZ_OK;
+done:sqlite3_finalize(s);sqlite3_close(db);return result;
+}
+
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out) {
-    if(!c||!r||!out||(count&&!exclude))return QZ_INVALID;
+    if(!r||!out||(count&&!exclude))return QZ_INVALID;
+    if(kind==QZ_MOVIE||kind==QZ_TV||kind==QZ_ENTERTAINMENT)return pack_question(r,kind,exclude,count,out);
+    if(!c)return QZ_INVALID;
     if(kind==QZ_FACT)return fact_question(r,exclude,count,out);
     if(kind==QZ_TITLE||kind==QZ_AUDIO_ARTIST||kind==QZ_AUDIO_ALBUM||kind==QZ_COVER)return audio_question(c,r,kind,exclude,count,out);
     if(kind!=QZ_ARTIST && kind!=QZ_ALBUM)return QZ_UNAVAILABLE;
