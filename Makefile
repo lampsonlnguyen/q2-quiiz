@@ -13,6 +13,9 @@ check: quiz
 	./build/engine-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/ui-test tests/ui/check.c src/ui/ui.c src/engine/engine.c
 	./build/ui-test
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/mb-test tests/mb_parse.c src/library/mb_parse.c
+	./build/mb-test
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -c src/library/sync.c -o build/sync-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c src/platform/net.c -o build/net-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/audio.c -o build/audio-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/cover.c -o build/cover-host.o
