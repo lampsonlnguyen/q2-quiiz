@@ -1,0 +1,84 @@
+/* Read-only stock library adapter. Schema reference: DiamondBond/q2-mixtape src/lib.c. */
+#include "q2quiz/library.h"
+#include <sqlite3.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+struct qz_catalog { sqlite3 *db; int album; };
+static qz_status status(int rc) {
+    return rc==SQLITE_BUSY || rc==SQLITE_LOCKED?QZ_BUSY:QZ_IO;
+}
+qz_status qz_catalog_open(qz_catalog **out,const char *path) {
+    if(!out || !path) return QZ_INVALID;
+    *out=NULL;
+    qz_catalog *c=calloc(1,sizeof *c);
+    if(!c) return QZ_IO;
+    int rc=sqlite3_open_v2(path,&c->db,SQLITE_OPEN_READONLY,NULL);
+    if(rc!=SQLITE_OK) {qz_catalog_close(c);return status(rc);}
+    sqlite3_busy_timeout(c->db,250);
+    sqlite3_stmt *s=NULL;
+    rc=sqlite3_prepare_v2(c->db,"SELECT name,songer FROM songtable LIMIT 0",-1,&s,NULL);
+    sqlite3_finalize(s);
+    if(rc!=SQLITE_OK) {qz_catalog_close(c);return status(rc);}
+    s=NULL;
+    c->album=sqlite3_prepare_v2(c->db,"SELECT album FROM songtable LIMIT 0",-1,&s,NULL)==SQLITE_OK;
+    sqlite3_finalize(s);
+    *out=c;return QZ_OK;
+}
+void qz_catalog_close(qz_catalog *c) {if(c){sqlite3_close(c->db);free(c);}}
+static uint64_t hash(const char *s) {
+    uint64_t h=UINT64_C(14695981039346656037);
+    for(;*s;s++)h=(h^(unsigned char)*s)*UINT64_C(1099511628211);
+    return h;
+}
+static int copy(char *out,const unsigned char *s) {
+    if(!s || strlen((const char *)s)>=QZ_TEXT || !*s) return 0;
+    strcpy(out,(const char *)s);return 1;
+}
+qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out) {
+    if(!c||!r||!out||(count&&!exclude))return QZ_INVALID;
+    if(kind!=QZ_ARTIST && kind!=QZ_ALBUM)return QZ_UNAVAILABLE;
+    if(kind==QZ_ALBUM&&!c->album)return QZ_UNAVAILABLE;
+    const char *field=kind==QZ_ARTIST?"songer":"album";
+    char sql[1024], title[QZ_TEXT], answer[QZ_TEXT];
+    sqlite3_stmt *s=NULL;
+    qz_question q={.kind=kind};
+    /* Reservoir sampling: one candidate in memory, deterministic order, no ORDER BY random(). */
+    snprintf(sql,sizeof sql,"SELECT name,min(%s) FROM songtable WHERE trim(name)<>'' AND trim(%s)<>'' GROUP BY name COLLATE NOCASE HAVING count(DISTINCT %s COLLATE NOCASE)=1 ORDER BY name COLLATE NOCASE",field,field,field);
+    int rc=sqlite3_prepare_v2(c->db,sql,-1,&s,NULL);
+    if(rc!=SQLITE_OK)return status(rc);
+    uint32_t seen=0;
+    while((rc=sqlite3_step(s))==SQLITE_ROW) {
+        char t[QZ_TEXT], a[QZ_TEXT];
+        if(!copy(t,sqlite3_column_text(s,0))||!copy(a,sqlite3_column_text(s,1)))continue;
+        uint64_t id=hash(t)^((uint64_t)kind<<60);
+        size_t i=0;while(i<count&&exclude[i]!=id)i++;
+        if(i<count)continue;
+        if(qz_random(r,++seen)==0){strcpy(title,t);strcpy(answer,a);q.id=id;}
+    }
+    sqlite3_finalize(s);s=NULL;
+    if(rc!=SQLITE_DONE)return status(rc);
+    if(!seen)return QZ_EMPTY;
+    int n=snprintf(q.prompt,sizeof q.prompt,kind==QZ_ARTIST?"Who performs %s in your library?":"Which album contains %s in your library?",title);
+    if(n<0||n>=(int)sizeof q.prompt)return QZ_EMPTY;
+    strcpy(q.choices[0],answer);
+    snprintf(sql,sizeof sql,"SELECT min(%s) FROM songtable WHERE trim(%s)<>'' AND %s<>? COLLATE NOCASE GROUP BY %s COLLATE NOCASE ORDER BY %s COLLATE NOCASE",field,field,field,field,field);
+    rc=sqlite3_prepare_v2(c->db,sql,-1,&s,NULL);
+    if(rc!=SQLITE_OK)return status(rc);
+    if(sqlite3_bind_text(s,1,answer,-1,SQLITE_TRANSIENT)!=SQLITE_OK){sqlite3_finalize(s);return QZ_IO;}
+    seen=0;
+    while((rc=sqlite3_step(s))==SQLITE_ROW){
+        char a[QZ_TEXT];if(!copy(a,sqlite3_column_text(s,0)))continue;
+        uint32_t j=seen<3?seen:qz_random(r,seen+1);seen++;
+        if(j<3)strcpy(q.choices[j+1],a);
+    }
+    sqlite3_finalize(s);
+    if(rc!=SQLITE_DONE)return status(rc);
+    if(seen<3)return QZ_EMPTY;
+    for(unsigned i=3;i>0;i--){
+        unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];
+        strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);
+    }
+    for(unsigned i=0;i<4;i++)if(!strcmp(q.choices[i],answer))q.correct=i;
+    *out=q;return QZ_OK;
+}
