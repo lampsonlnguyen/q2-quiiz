@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #define ROUND_MS 20000u
 static void next(qz_ui *u,unsigned now){
-    if(u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
+    if(u->count>=QZ_MAX_ROUND||u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
     qz_status s=qz_catalog_question(u->catalog,&u->rng,u->kind,u->ids,u->count,&u->question);
     if(s!=QZ_OK){
         if(s==QZ_EMPTY&&u->count){u->view=UI_RESULT;return;}
@@ -13,6 +13,7 @@ static void next(qz_ui *u,unsigned now){
     }
     u->ids[u->count++]=u->question.id;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;
 }
+void qz_ui_skip(qz_ui *u,unsigned now){if(u->view==UI_QUESTION)next(u,now);}
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
     memset(u,0,sizeof *u);u->catalog=catalog;u->rng.state=seed;
 }

@@ -90,11 +90,11 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
                 if(n>0&&n<(int)sizeof cover&&!stat(cover,&st)&&S_ISREG(st.st_mode))break;
                 cover[0]=0;
             }
-            if(!cover[0])continue;
+            if(!cover[0])strcpy(cover,p);
             id=hash(cover)^((uint64_t)kind<<60);
             size_t j=0;while(j<count&&exclude[j]!=id)j++;if(j<count)continue;
         }
-        if(qz_random(r,++seen)==0){strcpy(answer,t);strcpy(q.audio_path,p);strcpy(q.cover_path,cover);q.id=id;}
+        if(qz_random(r,++seen)==0){strcpy(answer,t);strcpy(q.audio_path,p);strcpy(q.cover_path,cover);q.cover_embedded=kind==QZ_COVER&&!strcmp(cover,p);q.id=id;}
     }
     sqlite3_finalize(s);s=NULL;
     if(rc!=SQLITE_DONE)return status(rc);

@@ -124,21 +124,24 @@ int main(void){
     qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
-    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;
+    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;
     while(!stop&&!u.quit){
-        int ready=poll(&p,1,u.view==UI_QUESTION&&!u.practice?100:-1);
+        int ready=poll(&p,1,(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
-            else qz_ui_input(&u,msg,now_ms());}}
+            else if(!(u.view==UI_QUESTION&&u.kind==QZ_COVER&&cover.state!=2&&!strcmp(msg,"k u 218")))qz_ui_input(&u,msg,now_ms());}}
         if(!title&&!u.quit){
             unsigned now=now_ms();
-            qz_ui_tick(&u,now);
+            if(u.view==UI_QUESTION&&u.kind==QZ_COVER&&cover.state!=2){u.started=now;u.elapsed=0;}else qz_ui_tick(&u,now);
             if((u.view==UI_QUESTION||u.view==UI_FEEDBACK)&&u.kind==QZ_COVER){
-                if(!cover_active||cover_id!=u.question.id){cover_active=1;cover_id=u.question.id;qz_cover_begin(&cover,u.question.cover_path,now);}
+                if(!cover_active||cover_id!=u.question.id){cover_active=1;cover_id=u.question.id;qz_cover_begin(&cover,u.question.cover_path,u.question.cover_embedded,now);}
                 qz_cover_tick(&cover,now);
-                if(cover.state<0){strcpy(u.message,"Cover unavailable. Try again.");u.view=UI_ERROR;}
-            }else if(cover_active){qz_cover_stop(&cover);cover_active=0;}
+                if(cover.state<0){
+                    if(++cover_skips<8&&u.count<QZ_MAX_ROUND){qz_ui_skip(&u,now);cover_active=0;}
+                    else{strcpy(u.message,"Not enough readable covers.");u.view=UI_ERROR;}
+                }else if(cover.state==2)cover_skips=0;
+            }else{if(cover_active)qz_cover_stop(&cover);cover_active=0;cover_skips=0;}
             if(u.view==UI_QUESTION&&u.question.audio_path[0]){
                 if(!audio_active||audio_id!=u.question.id){
                     audio_active=1;audio_id=u.question.id;

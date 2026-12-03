@@ -6,7 +6,7 @@
 #define QZ_MAX_ROUND 20
 typedef enum { QZ_OK, QZ_EMPTY, QZ_UNAVAILABLE, QZ_CANCELLED, QZ_INVALID, QZ_IO, QZ_BUSY } qz_status;
 typedef enum { QZ_ARTIST, QZ_ALBUM, QZ_TITLE, QZ_AUDIO_ARTIST, QZ_AUDIO_ALBUM, QZ_COVER } qz_kind;
-typedef struct { uint64_t id; qz_kind kind; char prompt[QZ_TEXT]; char choices[4][QZ_TEXT]; unsigned correct; char audio_path[1024]; unsigned audio_offset; char cover_path[1024]; } qz_question;
+typedef struct { uint64_t id; qz_kind kind; char prompt[QZ_TEXT]; char choices[4][QZ_TEXT]; unsigned correct; char audio_path[1024]; unsigned audio_offset; char cover_path[1024]; int cover_embedded; } qz_question;
 typedef struct { uint64_t state; } qz_rng;
 uint32_t qz_random(qz_rng *r, uint32_t bound);
 typedef struct { unsigned limit, answered, correct, score, streak; int practice; } qz_session;

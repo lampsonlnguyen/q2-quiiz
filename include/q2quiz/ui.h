@@ -10,5 +10,6 @@ typedef struct {
 } qz_ui;
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed);
 void qz_ui_input(qz_ui *u,const char *message,unsigned now);
+void qz_ui_skip(qz_ui *u,unsigned now);
 void qz_ui_tick(qz_ui *u,unsigned now);
 #endif
