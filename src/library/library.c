@@ -50,7 +50,7 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,const uint64_t *exclude,
         char t[QZ_TEXT]; const char *p=(const char *)sqlite3_column_text(s,1);
         struct stat st;
         if(!copy(t,sqlite3_column_text(s,0))||!p||strncmp(p,"/mnt/mmc/",9)||strlen(p)>=sizeof q.audio_path)continue;
-        if(!strncmp(p,"/mnt/mmc/audiobooks/",20)||!strncmp(p,"/mnt/mmc/podcasts/",18))continue;
+        if(!strncmp(p,"/mnt/mmc/audiobooks/",19)||!strncmp(p,"/mnt/mmc/podcasts/",18))continue;
         const char *ext=strrchr(p,'.');if(ext&&!strcasecmp(ext,".m4b"))continue;
         uint64_t id=hash(t)^((uint64_t)QZ_TITLE<<60);
         size_t i=0;while(i<count&&exclude[i]!=id)i++;if(i<count)continue;

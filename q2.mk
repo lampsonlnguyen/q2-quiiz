@@ -4,7 +4,7 @@ ROOTFS ?=
 Q2_CC ?= clang
 Q2_LD ?= ld.lld
 Q2_FLAGS = --target=mipsel-linux-gnu --sysroot=$(SYSROOT) -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -D_GNU_SOURCE -std=gnu11 -O2 -Wall -Wextra -Iinclude -Ibuild
-Q2_SRC = src/platform/q2.c src/platform/crt-q2.c src/ui/ui.c src/engine/engine.c src/library/library.c
+Q2_SRC = src/platform/audio.c src/platform/q2.c src/platform/crt-q2.c src/ui/ui.c src/engine/engine.c src/library/library.c
 Q2_OBJ = $(patsubst %.c,build/q2/%.o,$(Q2_SRC))
 Q2_SQLITE ?= build/rootfs/usr/lib/libsqlite3.so.0
 CARD = dist/.quiiz

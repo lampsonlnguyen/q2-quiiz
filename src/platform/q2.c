@@ -4,6 +4,7 @@
 #define _GNU_SOURCE
 #endif
 #include "q2quiz/ui.h"
+#include "q2quiz/audio.h"
 #include <linux/fb.h>
 #include <sys/mman.h>
 #include <sys/ioctl.h>
@@ -63,9 +64,9 @@ static void render(const qz_ui *u){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Exit"};
         text(12,48,"My Library",dim,28);
-        for(int i=0;i<4;i++){rect(10,78+i*49,355,42,i==(int)u->menu?sel:0x233349);text(22,91+i*49,items[i],fg,27);}
+        for(int i=0;i<5;i++){rect(10,74+i*45,355,39,i==(int)u->menu?sel:0x233349);text(22,86+i*45,items[i],fg,27);}
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
         text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);
@@ -101,6 +102,7 @@ int main(void){
     if(fd<0)return 1;
     struct fb_var_screeninfo v;struct fb_fix_screeninfo f;void *map=MAP_FAILED;
     qz_catalog *catalog=NULL;
+    qz_audio audio={0};
     if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
@@ -113,14 +115,32 @@ int main(void){
     qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
+    uint64_t audio_id=0;int audio_active=0;
     while(!stop&&!u.quit){
         int ready=poll(&p,1,u.view==UI_QUESTION&&!u.practice?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
-        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u);}else if(key==170)u.quit=1;}}else qz_ui_input(&u,msg,now_ms());}}
-        if(!title&&!u.quit){qz_ui_tick(&u,now_ms());render(&u);}
+        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
+            else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.kind==QZ_TITLE){qz_audio_begin(&audio,u.question.audio_path,now_ms());}
+            else qz_ui_input(&u,msg,now_ms());}}
+        if(!title&&!u.quit){
+            unsigned now=now_ms();
+            qz_ui_tick(&u,now);
+            if(u.view==UI_QUESTION&&u.kind==QZ_TITLE){
+                if(!audio_active||audio_id!=u.question.id){
+                    audio_active=1;audio_id=u.question.id;
+                    qz_audio_begin(&audio,u.question.audio_path,now);
+                }
+                qz_audio_tick(&audio,now);
+                if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
+            }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
+            render(&u);
+            if(u.view==UI_QUESTION&&u.kind==QZ_TITLE)
+                text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
+        }
     }
     rc=0;
 done:
+    qz_audio_stop(&audio);
     qz_catalog_close(catalog);
     if(input>=0){close(input);unlink(SOCK);}
     if(map!=MAP_FAILED)munmap(map,f.smem_len);

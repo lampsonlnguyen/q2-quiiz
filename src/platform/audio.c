@@ -1,0 +1,113 @@
+/* Q2 Pod audio2 ownership; firmware q2video PCM sink and stock ffmpeg. */
+#include "q2quiz/audio.h"
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <sys/prctl.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <errno.h>
+#include <stdlib.h>
+#define REQUEST "/tmp/q2-quiiz.audio"
+#define TEMP "/tmp/q2-quiiz.audio.tmp"
+#define SINK "/tmp/q2sink.sock"
+static int request(const char *s){
+    int fd=open(TEMP,O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC,0600);
+    if(fd<0)return -1;
+    size_t len=strlen(s);
+    ssize_t n=write(fd,s,len);
+    int err=close(fd);
+    if(n!=(ssize_t)len||err||rename(TEMP,REQUEST)){unlink(TEMP);return -1;}
+    return 0;
+}
+static void child_setup(void){
+    pid_t p=getppid();
+    signal(SIGTERM,SIG_DFL);signal(SIGINT,SIG_DFL);signal(SIGPIPE,SIG_DFL);
+    prctl(PR_SET_PDEATHSIG,SIGKILL);
+    if(getppid()!=p||p==1)_exit(126);
+    int fd=open("/dev/null",O_RDWR);
+    if(fd>=0){dup2(fd,2);if(fd>2)close(fd);}
+}
+static void terminate(pid_t *p){
+    if(*p>0){
+        kill(*p,SIGKILL);
+        while(waitpid(*p,NULL,0)<0&&errno==EINTR){}
+        *p=0;
+    }
+}
+static int exited(pid_t *p){
+    if(*p<=0)return 0;
+    int status=0;pid_t r=waitpid(*p,&status,WNOHANG);
+    if(r==0||(r<0&&errno==EINTR))return 0;
+    *p=0;
+    return r>0&&WIFEXITED(status)&&WEXITSTATUS(status)==0?1:-1;
+}
+static void release(qz_audio *a){
+    terminate(&a->decoder);terminate(&a->sink);
+    if(a->state==1||a->state==2)request("music\n");
+}
+void qz_audio_stop(qz_audio *a){release(a);a->state=0;}
+int qz_audio_begin(qz_audio *a,const char *path,unsigned now){
+    qz_audio_stop(a);
+    if(!path||strncmp(path,"/mnt/mmc/",9)||strlen(path)>=sizeof a->path||
+       access(path,R_OK)||access("/usr/bin/ffmpeg",X_OK)||access("/usr/bin/q2video",X_OK)){
+        a->state=-1;return -1;
+    }
+    strcpy(a->path,path);
+    if(request("game\n")){a->state=-1;return -1;}
+    a->requested_at=now;a->state=1;return 0;
+}
+static int launch(qz_audio *a){
+    int fd[2];if(pipe2(fd,O_CLOEXEC))return -1;
+    a->sink=fork();
+    if(!a->sink){
+        child_setup();dup2(fd[0],0);close(fd[0]);close(fd[1]);
+        execl("/usr/bin/q2video","q2video","-s",a->device,a->volume,(char *)0);_exit(127);
+    }
+    if(a->sink<0){close(fd[0]);close(fd[1]);return -1;}
+    a->decoder=fork();
+    if(!a->decoder){
+        child_setup();dup2(fd[1],1);close(fd[0]);close(fd[1]);
+        execl("/usr/bin/ffmpeg","ffmpeg","-nostdin","-v","error","-i",a->path,
+              "-t","10","-map","0:a:0","-vn","-ac","2","-ar","44100","-f","s16le","pipe:1",(char *)0);
+        _exit(127);
+    }
+    close(fd[0]);close(fd[1]);return a->decoder<0?-1:0;
+}
+void qz_audio_tick(qz_audio *a,unsigned now){
+    if(a->state==1){
+        char line[128]="",dev[64]="",vol[8]="h0",extra;
+        FILE *f=fopen(REQUEST,"r");
+        if(f){if(!fgets(line,sizeof line,f))line[0]=0;fclose(f);}
+        int n=sscanf(line,"%63s %7s %c",dev,vol,&extra);
+        if((n==1||n==2)&&(!strcmp(dev,"plughw:0,0")||!strcmp(dev,"plug:bluealsa")||!strcmp(dev,"usb"))){
+            if(n==1&&strcmp(dev,"plughw:0,0"))goto fail;
+            const char *v=vol[0]=='h'?vol+1:vol;char *end;
+            long level=strtol(v,&end,10);
+            if(!*v||*end||level<0||level>100)goto fail;
+            strcpy(a->device,dev);strcpy(a->volume,vol);
+            if(launch(a))goto fail;
+            a->state=2;a->started_at=now;
+        }else if(now-a->requested_at>=3000)goto fail;
+    }else if(a->state==2){
+        int d=exited(&a->decoder),s=exited(&a->sink);
+        if(d<0||s<0||now-a->started_at>=18000)goto fail;
+        if(!a->sink){release(a);a->state=3;}
+    }
+    return;
+fail:
+    release(a);a->state=-1;
+}
+void qz_audio_volume(qz_audio *a,const char *arg){
+    if(a->state!=2||!arg||a->volume[0]=='h')return;
+    char *end;long level=strtol(arg,&end,10);
+    if(!*arg||*end||level<0||level>100)return;
+    int fd=socket(AF_UNIX,SOCK_DGRAM|SOCK_CLOEXEC,0);
+    if(fd<0)return;
+    struct sockaddr_un addr={.sun_family=AF_UNIX};strcpy(addr.sun_path,SINK);
+    unsigned char msg[2]={'v',(unsigned char)level};
+    sendto(fd,msg,sizeof msg,MSG_DONTWAIT,(struct sockaddr *)&addr,sizeof addr);close(fd);
+}

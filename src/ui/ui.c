@@ -18,9 +18,9 @@ void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==3){u->quit=1;return;}
+        if(u->menu==4){u->quit=1;return;}
         if(!u->catalog){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        u->practice=u->menu==2;u->kind=u->menu==1?QZ_ALBUM:QZ_ARTIST;
+        u->practice=u->menu==2;u->kind=u->menu==3?QZ_TITLE:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,10,u->practice);u->count=0;next(u,now);
     }else if(u->view==UI_QUESTION){
         unsigned elapsed=now-u->started;
@@ -42,8 +42,9 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
         if(u->view!=UI_MENU&&u->view!=UI_QUESTION)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        while(u->wheel>=50){*sel=(*sel+1)%4;u->wheel-=50;}
-        while(u->wheel<=-50){*sel=(*sel+3)%4;u->wheel+=50;}
+        unsigned nsel=u->view==UI_MENU?5:4;
+        while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
+        while(u->wheel<=-50){*sel=(*sel+nsel-1)%nsel;u->wheel+=50;}
     }else if(sscanf(m,"k u %d %c",&n,&extra)==1&&m[0]=='k'){
         if(n==218)confirm(u,now);
         if(n==170){if(u->view==UI_MENU)u->quit=1;else u->view=UI_MENU;u->wheel=0;}
