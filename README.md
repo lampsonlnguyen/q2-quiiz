@@ -1,6 +1,7 @@
 # QUIIZ
 
-![QUIIZ banner](assets/banner.svg)
+<img width="375" height="125" alt="banner" src="https://github.com/user-attachments/assets/05175255-9c94-4066-8eb5-4fcb4ddb7055" />
+
 
 Hardware-inspired palette: champagne gold `#E4C9A3`, purple `#B9A5E5`, burgundy `#805068`, silver `#D4D6DC`, orange `#FF9850`, graphite `#303039`. These are creative approximations, not official finish specifications.
 
