@@ -7,9 +7,12 @@ quiz: $(SRC) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(SRC) -lsqlite3
 check: quiz
 	python3 tests/check.py
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o /tmp/q2quiz-engine-test tests/engine/check.c src/engine/engine.c
-	/tmp/q2quiz-engine-test
-	rm -f /tmp/q2quiz-engine-test
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/engine-test tests/engine/check.c src/engine/engine.c
+	./build/engine-test
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/ui-test tests/ui/check.c src/ui/ui.c src/engine/engine.c
+	./build/ui-test
 clean:
-	rm -f quiz
+	rm -rf quiz build dist
 .PHONY: check clean
+include q2.mk
