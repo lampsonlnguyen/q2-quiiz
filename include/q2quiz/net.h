@@ -3,4 +3,5 @@
 #include <stddef.h>
 /* Caller owns returned body. Cancellation is checked by curl's progress callback. */
 int qz_mb_fetch(const char *artist,char **body,int (*cancel)(void *),void *ctx);
+int qz_wd_fetch(const char *id,char **body,int (*cancel)(void *),void *ctx);
 #endif

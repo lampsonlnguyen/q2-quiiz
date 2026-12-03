@@ -115,3 +115,59 @@ array_done:
         if(take(&s,'}')){ws(&s);if(*s.p||count<0||arrays!=1||count<n)return -1;return count==n&&matches==1&&out->id[0]?1:0;}
     }while(take(&s,','));return -1;
 }
+
+/* SPARQL JSON result bindings; refuse conflicting rows or truncated results. */
+static int binding(parser *s,char *out,size_t cap){
+    int seen=0;if(!take(s,'{'))return 0;
+    do{char key[64];if(!str(s,key,sizeof key)||!take(s,':'))return 0;
+        if(!strcmp(key,"value")){if(seen++||!str(s,out,cap))return 0;}
+        else if(!skip(s))return 0;
+        if(take(s,'}'))return seen==1;
+    }while(take(s,','));return 0;
+}
+static int wd_row(parser *s,qz_wd_fact *f){
+    if(!take(s,'{'))return 0;
+    unsigned seen=0;
+    do{char k[64];if(!str(s,k,sizeof k)||!take(s,':'))return 0;
+        if(!strcmp(k,"item")){if((seen&1)||!binding(s,f->item,sizeof f->item))return 0;seen|=1;}
+        else if(!strcmp(k,"kind")){if((seen&2)||!binding(s,f->kind,sizeof f->kind))return 0;seen|=2;}
+        else if(!strcmp(k,"year")){if((seen&4)||!binding(s,f->year,sizeof f->year))return 0;seen|=4;}
+        else if(!skip(s))return 0;
+        if(take(s,'}'))return seen==7;
+    }while(take(s,','));return 0;
+}
+static int wd_results(parser *s,qz_wd_fact *out,int *usable){
+    if(!take(s,'{'))return 0;
+    int found=0,n=0,conflict=0;
+    do{char k[64];if(!str(s,k,sizeof k)||!take(s,':'))return 0;
+        if(!strcmp(k,"bindings")){
+            if(found++||!take(s,'['))return 0;
+            if(!take(s,']')){do{qz_wd_fact row={0};if(++n>30||!wd_row(s,&row))return 0;
+                if(n==1)*out=row;
+                else if(strcmp(out->item,row.item)||strcmp(out->kind,row.kind)||strcmp(out->year,row.year))conflict=1;
+                if(take(s,']'))goto array_done;
+            }while(take(s,','));return 0;}
+        }else if(!skip(s))return 0;
+array_done:
+        if(take(s,'}')){*usable=n>0&&n<30&&!conflict;return found==1;}
+    }while(take(s,','));return 0;
+}
+int qz_wd_parse(const char *json,qz_wd_fact *out){
+    if(!json||!out)return -1;
+    memset(out,0,sizeof *out);parser s={json,0};int found=0,usable=0;
+    if(!take(&s,'{'))return -1;
+    do{char k[64];if(!str(&s,k,sizeof k)||!take(&s,':'))return -1;
+        if(!strcmp(k,"results")){if(found++||!wd_results(&s,out,&usable))return -1;}
+        else if(!skip(&s))return -1;
+        if(take(&s,'}')){ws(&s);if(*s.p||found!=1)return -1;goto done;}
+    }while(take(&s,','));return -1;
+done:
+    if(!usable)return 0;
+    const char prefix[]="http://www.wikidata.org/entity/Q";
+    if(strncmp(out->item,prefix,sizeof prefix-1))return 0;
+    const char *id=out->item+sizeof prefix-1;
+    if(!*id||strspn(id,"0123456789")!=strlen(id))return 0;
+    if(strcmp(out->kind,"birth_year")&&strcmp(out->kind,"formation_year"))return 0;
+    if(strlen(out->year)!=4||strspn(out->year,"0123456789")!=4||atoi(out->year)<1000||atoi(out->year)>2100)return 0;
+    return 1;
+}

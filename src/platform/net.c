@@ -26,21 +26,14 @@ static int progress(void *opaque,double a,double b,double c,double d){
     response *r=opaque;(void)a;(void)b;(void)c;(void)d;
     return r->cancel&&r->cancel(r->ctx);
 }
-int qz_mb_fetch(const char *artist,char **body,int (*cancel)(void *),void *ctx){
+static int fetch(const char *prefix,const char *query,char **body,int (*cancel)(void *),void *ctx){
     if(!body)return -1;
     *body=NULL;
-    if(!artist||!*artist||strlen(artist)>160)return -1;
-    char phrase[336]="artist:\"";size_t n=strlen(phrase);
-    for(const char *p=artist;*p;p++){
-        if(*p=='"'||*p=='\\')phrase[n++]='\\';
-        phrase[n++]=*p;
-    }
-    phrase[n++]='"';phrase[n]=0;
     void *h=curl_easy_init();if(!h)return -1;
     response r={.cancel=cancel,.ctx=ctx};int result=-1;long status=0;
-    char *q=curl_easy_escape(h,phrase,0);
+    char *q=curl_easy_escape(h,query,0);
     if(!q)goto done;
-    char url[1200];int len=snprintf(url,sizeof url,"https://musicbrainz.org/ws/2/artist/?fmt=json&limit=25&query=%s",q);
+    char url[4096];int len=snprintf(url,sizeof url,"%s%s",prefix,q);
     curl_free(q);
     if(len<0||len>=(int)sizeof url)goto done;
     if(curl_easy_setopt(h,10002,url)||curl_easy_setopt(h,10065,"/etc/scrobble-ca.pem")||
@@ -54,4 +47,27 @@ int qz_mb_fetch(const char *artist,char **body,int (*cancel)(void *),void *ctx){
     if(!r.p)goto done;
     *body=r.p;r.p=NULL;result=0;
 done:free(r.p);curl_easy_cleanup(h);return result;
+}
+
+int qz_mb_fetch(const char *artist,char **body,int (*cancel)(void *),void *ctx){
+    if(!artist||!*artist||strlen(artist)>160)return -1;
+    char phrase[336]="artist:\"";size_t n=strlen(phrase);
+    for(const char *p=artist;*p;p++){
+        if(*p=='"'||*p=='\\')phrase[n++]='\\';
+        phrase[n++]=*p;
+    }
+    phrase[n++]='"';phrase[n]=0;
+    return fetch("https://musicbrainz.org/ws/2/artist/?fmt=json&limit=25&query=",phrase,body,cancel,ctx);
+}
+int qz_wd_fetch(const char *id,char **body,int (*cancel)(void *),void *ctx){
+    if(!id||strlen(id)!=36)return -1;
+    for(int i=0;i<36;i++)if(i==8||i==13||i==18||i==23){if(id[i]!='-')return -1;}else if(!strchr("0123456789abcdefABCDEF",id[i]))return -1;
+    char q[1024];
+    int len=snprintf(q,sizeof q,
+      "SELECT DISTINCT ?item ?kind ?year WHERE { ?item wdt:P434 \"%s\". "
+      "{ ?item wdt:P31 wd:Q5; p:P569/psv:P569 ?date. BIND(\"birth_year\" AS ?kind) } UNION "
+      "{ ?item wdt:P31/wdt:P279* wd:Q215380; p:P571/psv:P571 ?date. BIND(\"formation_year\" AS ?kind) } "
+      "?date wikibase:timePrecision ?precision; wikibase:timeValue ?time. FILTER(?precision >= 9) BIND(YEAR(?time) AS ?year) } LIMIT 30",id);
+    if(len<0||len>=(int)sizeof q)return -1;
+    return fetch("https://query.wikidata.org/sparql?format=json&query=",q,body,cancel,ctx);
 }

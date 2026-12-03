@@ -73,16 +73,16 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         text(12,55,"Sync Music Trivia",fg,28);
         text(12,90,"Connect Wi-Fi first.",dim,28);
         text(12,120,"Send artist names only",fg,28);
-        text(12,142,"to MusicBrainz?",fg,28);
+        text(12,142,"to MusicBrainz/Wikidata?",fg,28);
         text(12,172,"No audio or file paths.",dim,28);
-        text(12,210,"Up to 25 artists per sync",dim,28);
+        text(12,210,"Up to 25 per service",dim,28);
         text(12,260,"Centre: agree and sync",fg,28);
         text(12,285,"Back: cancel",dim,28);
     }else if(u->view==UI_SYNC_RUNNING){
         char b[64];unsigned n=atomic_load(&job->completed);
         text(12,55,"Sync Music Trivia",fg,28);
-        snprintf(b,sizeof b,"Checked: %u / up to 25",n);text(12,100,b,fg,28);
-        rect(12,145,350,10,0x233349);rect(12,145,(int)(350u*n/25),10,0x71ceef);
+        snprintf(b,sizeof b,"Progress: %u / 50",n);text(12,100,b,fg,28);
+        rect(12,145,350,10,0x233349);rect(12,145,(int)(350u*n/50),10,0x71ceef);
         text(12,200,atomic_load(&job->cancel)?"Cancelling...":"Downloading facts...",dim,28);
         text(12,285,"Back: cancel",dim,28);
     }else if(u->view==UI_SYNC_RESULT){
@@ -157,9 +157,9 @@ int main(void){
                 int start=job.running?0:qz_sync_job_start(&job);
                 if(start){strcpy(u.message,start==-2?"Offline. Play local quizzes. Connect Wi-Fi to sync.":"Could not start sync.");u.view=UI_SYNC_RESULT;}
                 else if(qz_sync_job_poll(&job)){
-                    int result=atomic_load(&job.result);unsigned n=atomic_load(&job.completed);
-                    if(!result)snprintf(u.message,sizeof u.message,"Sync complete. %u checked. Play Music History.",n);
-                    else if(result==1)snprintf(u.message,sizeof u.message,"Cancelled. %u saved.",n);
+                    int result=atomic_load(&job.result);
+                    if(!result)strcpy(u.message,"Sync complete. Play Music History.");
+                    else if(result==1)strcpy(u.message,"Cancelled. Saved facts kept.");
                     else if(result==429||result==503)strcpy(u.message,"Service busy. Retry later.");
                     else strcpy(u.message,"Sync failed. Check Wi-Fi and clock. Saved facts kept.");
                     u.view=UI_SYNC_RESULT;

@@ -10,5 +10,10 @@ int main(void){
     assert(qz_mb_parse("{\"count\":2,\"artists\":[]}","Example",&f)==0);
     assert(qz_mb_parse("{\"count\":0,\"artists\":[]} trailing","Example",&f)==-1);
     assert(qz_mb_parse("{\"count\":1,\"artists\":[","Example",&f)==-1);
+    qz_wd_fact w;
+    const char *wd="{\"results\":{\"bindings\":[{\"item\":{\"value\":\"http://www.wikidata.org/entity/Q1\"},\"kind\":{\"value\":\"birth_year\"},\"year\":{\"value\":\"1980\"}}]}}";
+    assert(qz_wd_parse(wd,&w)==1&&!strcmp(w.year,"1980"));
+    assert(qz_wd_parse("{\"results\":{\"bindings\":[]}}",&w)==0);
+    assert(qz_wd_parse("{\"results\":{\"bindings\":[",&w)==-1);
     return 0;
 }

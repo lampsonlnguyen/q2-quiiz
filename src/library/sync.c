@@ -50,3 +50,40 @@ int qz_sync(const char *library,const char *cache,int (*cancel)(void *),void (*p
     result=n==25||rc==SQLITE_DONE?0:-1;
 done:sqlite3_finalize(checked);sqlite3_finalize(names);sqlite3_close(dst);sqlite3_close(src);return result;
 }
+
+int qz_wd_sync(const char *cache,int (*cancel)(void *),void (*progress)(void *,unsigned,unsigned),void *ctx){
+    sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int result=-1;
+    if(sqlite3_open_v2(cache,&db,SQLITE_OPEN_READWRITE,NULL)!=SQLITE_OK)goto done;
+    sqlite3_busy_timeout(db,500);
+    if(!exec(db,"CREATE TABLE IF NOT EXISTS wikidata_lookups(mbid TEXT PRIMARY KEY,checked TEXT NOT NULL);CREATE TABLE IF NOT EXISTS fact_sources(mbid TEXT,predicate TEXT,source TEXT,PRIMARY KEY(mbid,predicate));"))goto done;
+    unsigned n=0;
+    while(n<25){
+        if(cancel&&cancel(ctx)){result=1;goto done;}
+        if(sqlite3_prepare_v2(db,"SELECT mbid,artist FROM facts WHERE predicate='begin_area' AND license='CC0' AND mbid NOT IN (SELECT mbid FROM wikidata_lookups WHERE checked>=date('now','-30 days')) ORDER BY artist LIMIT 1",-1,&s,NULL)!=SQLITE_OK)goto done;
+        int rc=sqlite3_step(s);
+        if(rc==SQLITE_DONE){result=0;goto done;}
+        if(rc!=SQLITE_ROW)goto done;
+        const char *id=(const char*)sqlite3_column_text(s,0),*name=(const char*)sqlite3_column_text(s,1);
+        char mbid[37],artist[512];
+        if(!id||strlen(id)!=36||!name||strlen(name)>=sizeof artist)goto done;
+        strcpy(mbid,id);strcpy(artist,name);sqlite3_finalize(s);s=NULL;
+        for(int i=0;i<11;i++){struct timespec t={0,100000000};while(nanosleep(&t,&t)&&errno==EINTR){}if(cancel&&cancel(ctx)){result=1;goto done;}}
+        char *body=NULL;int http=qz_wd_fetch(mbid,&body,cancel,ctx);
+        if(http){free(body);result=cancel&&cancel(ctx)?1:http;goto done;}
+        qz_wd_fact fact;int match=qz_wd_parse(body,&fact);free(body);
+        if(match<0)goto done;
+        if(match){time_t now=time(NULL);struct tm *date=gmtime(&now);if(!date||atoi(fact.year)>date->tm_year+1900)match=0;}
+        if(!exec(db,"BEGIN"))goto done;
+        int ok=put(db,"DELETE FROM facts WHERE mbid=? AND predicate IN ('birth_year','formation_year')",mbid,NULL,NULL);
+        if(ok)ok=put(db,"DELETE FROM fact_sources WHERE mbid=? AND predicate IN ('birth_year','formation_year')",mbid,NULL,NULL);
+        if(ok&&match){
+            const char *sql=!strcmp(fact.kind,"birth_year")?"INSERT OR REPLACE INTO facts VALUES (?,?,'birth_year',?,date('now'),'CC0')":"INSERT OR REPLACE INTO facts VALUES (?,?,'formation_year',?,date('now'),'CC0')";
+            ok=put(db,sql,mbid,artist,fact.year)&&put(db,"INSERT OR REPLACE INTO fact_sources VALUES (?,?,?)",mbid,fact.kind,fact.item);
+        }
+        if(ok)ok=put(db,"INSERT OR REPLACE INTO wikidata_lookups VALUES (?,date('now'))",mbid,NULL,NULL);
+        if(!ok||!exec(db,"COMMIT")){exec(db,"ROLLBACK");goto done;}
+        n++;if(progress)progress(ctx,n,25);
+    }
+    result=0;
+done:sqlite3_finalize(s);sqlite3_close(db);return result;
+}

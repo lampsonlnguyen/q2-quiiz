@@ -15,9 +15,11 @@ int qz_wifi_connected(void){
 }
 static int cancelled(void *ctx){qz_sync_job *j=ctx;return atomic_load(&j->cancel);}
 static void progress(void *ctx,unsigned n,unsigned total){qz_sync_job *j=ctx;(void)total;atomic_store(&j->completed,n);}
+static void wd_progress(void *ctx,unsigned n,unsigned total){progress(ctx,25+n,25+total);}
 static void *worker(void *ctx){
     qz_sync_job *j=ctx;
     int result=qz_sync("/mnt/data/database.db","/mnt/mmc/.quiiz/musicbrainz.db",cancelled,progress,j);
+    if(!result&&!cancelled(j)){atomic_store(&j->completed,25);result=qz_wd_sync("/mnt/mmc/.quiiz/musicbrainz.db",cancelled,wd_progress,j);}
     atomic_store(&j->result,result);atomic_store(&j->done,1);return 0;
 }
 void qz_sync_job_init(qz_sync_job *j){
