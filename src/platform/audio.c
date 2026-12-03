@@ -50,13 +50,13 @@ static void release(qz_audio *a){
     if(a->state==1||a->state==2)request("music\n");
 }
 void qz_audio_stop(qz_audio *a){release(a);a->state=0;}
-int qz_audio_begin(qz_audio *a,const char *path,unsigned now){
+int qz_audio_begin(qz_audio *a,const char *path,unsigned offset,unsigned now){
     qz_audio_stop(a);
     if(!path||strncmp(path,"/mnt/mmc/",9)||strlen(path)>=sizeof a->path||
        access(path,R_OK)||access("/usr/bin/ffmpeg",X_OK)||access("/usr/bin/q2video",X_OK)){
         a->state=-1;return -1;
     }
-    strcpy(a->path,path);
+    strcpy(a->path,path);a->offset=offset;
     if(request("game\n")){a->state=-1;return -1;}
     a->requested_at=now;a->state=1;return 0;
 }
@@ -71,7 +71,8 @@ static int launch(qz_audio *a){
     a->decoder=fork();
     if(!a->decoder){
         child_setup();dup2(fd[1],1);close(fd[0]);close(fd[1]);
-        execl("/usr/bin/ffmpeg","ffmpeg","-nostdin","-v","error","-i",a->path,
+        char offset[16];snprintf(offset,sizeof offset,"%u",a->offset);
+        execl("/usr/bin/ffmpeg","ffmpeg","-nostdin","-v","error","-ss",offset,"-i",a->path,
               "-t","10","-map","0:a:0","-vn","-ac","2","-ar","44100","-f","s16le","pipe:1",(char *)0);
         _exit(127);
     }
@@ -95,7 +96,7 @@ void qz_audio_tick(qz_audio *a,unsigned now){
     }else if(a->state==2){
         int d=exited(&a->decoder),s=exited(&a->sink);
         if(d<0||s<0||now-a->started_at>=18000)goto fail;
-        if(!a->sink){release(a);a->state=3;}
+        if(!a->sink){if(a->decoder)goto fail;release(a);a->state=3;}
     }
     return;
 fail:

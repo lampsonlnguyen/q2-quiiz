@@ -64,9 +64,9 @@ static void render(const qz_ui *u){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Exit"};
         text(12,48,"My Library",dim,28);
-        for(int i=0;i<5;i++){rect(10,74+i*45,355,39,i==(int)u->menu?sel:0x233349);text(22,86+i*45,items[i],fg,27);}
+        for(int i=0;i<7;i++){rect(10,70+i*34,355,30,i==(int)u->menu?sel:0x233349);text(22,77+i*34,items[i],fg,27);}
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
         text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);
@@ -107,7 +107,7 @@ int main(void){
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
     stride=f.line_length/4;fb=(uint32_t *)map+(size_t)v.yoffset*stride;
-    input=socket(AF_UNIX,SOCK_DGRAM,0);if(input<0)goto done;
+    input=socket(AF_UNIX,SOCK_DGRAM|SOCK_CLOEXEC,0);if(input<0)goto done;
     struct sockaddr_un addr={.sun_family=AF_UNIX};strcpy(addr.sun_path,SOCK);unlink(SOCK);
     if(bind(input,(struct sockaddr *)&addr,sizeof addr))goto done;
     title_screen(1);
@@ -120,21 +120,21 @@ int main(void){
         int ready=poll(&p,1,u.view==UI_QUESTION&&!u.practice?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
-            else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.kind==QZ_TITLE){qz_audio_begin(&audio,u.question.audio_path,now_ms());}
+            else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
             else qz_ui_input(&u,msg,now_ms());}}
         if(!title&&!u.quit){
             unsigned now=now_ms();
             qz_ui_tick(&u,now);
-            if(u.view==UI_QUESTION&&u.kind==QZ_TITLE){
+            if(u.view==UI_QUESTION&&u.question.audio_path[0]){
                 if(!audio_active||audio_id!=u.question.id){
                     audio_active=1;audio_id=u.question.id;
-                    qz_audio_begin(&audio,u.question.audio_path,now);
+                    qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now);
                 }
                 qz_audio_tick(&audio,now);
                 if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
             render(&u);
-            if(u.view==UI_QUESTION&&u.kind==QZ_TITLE)
+            if(u.view==UI_QUESTION&&u.question.audio_path[0])
                 text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
         }
     }

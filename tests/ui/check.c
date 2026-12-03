@@ -12,5 +12,11 @@ int main(void){
     qz_ui_input(&u,"k u 170",20104);assert(u.view==UI_MENU);
     qz_ui_input(&u,"w -100",20105);assert(u.menu==2);
     qz_ui_input(&u,"k u 218",20106);qz_ui_tick(&u,99999);assert(u.practice&&u.view==UI_QUESTION);
+    qz_ui_input(&u,"k u 170",100000);assert(u.view==UI_MENU);
+    qz_ui_input(&u,"w -100",100001);assert(u.menu==4);
+    qz_ui_input(&u,"k u 218",100002);assert(u.kind==QZ_AUDIO_ARTIST);
+    qz_ui_input(&u,"k u 170",100003);
+    qz_ui_input(&u,"w -50",100004);assert(u.menu==5);
+    qz_ui_input(&u,"k u 218",100005);assert(u.kind==QZ_AUDIO_ALBUM);
     return 0;
 }
