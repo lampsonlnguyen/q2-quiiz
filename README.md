@@ -1,4 +1,6 @@
-# Q2 Quiz 2
+# QUIIZ
+
+**Two I's. One music quiz.** The double I represents Roman numeral II, a nod to the Q2.
 
 An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod. Development preview: the first milestone is a desktop-playable C trivia engine and read-only Q2 library adapter, not yet an installable Q2 game.
 
