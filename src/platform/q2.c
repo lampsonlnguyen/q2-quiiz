@@ -1,0 +1,98 @@
+/* Q2 framebuffer and input protocol reference: q2-pod patch/addon.c, q2-arcade platform_q2.c.
+ * Native landscape view: 375x320, physical panel 320x375. */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+#include "q2quiz/ui.h"
+#include <linux/fb.h>
+#include <sys/mman.h>
+#include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <poll.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <signal.h>
+#include <time.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include <errno.h>
+#include "glyphs.h"
+#define SOCK "/tmp/q2-quiz2.input.sock"
+#define W 375
+#define H 320
+static volatile sig_atomic_t stop;
+static void term(int sig){(void)sig;stop=1;}
+static unsigned now_ms(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return (unsigned)t.tv_sec*1000u+(unsigned)t.tv_nsec/1000000u;}
+static uint32_t *fb;
+static unsigned stride;
+static void rect(int x,int y,int w,int h,uint32_t color){
+    for(int a=x;a<x+w&&a<W;a++)for(int b=y;b<y+h&&b<H;b++)if(a>=0&&b>=0)fb[a*stride+H-1-b]=color;
+}
+static void text(int x,int y,const char *s,uint32_t c,int max){
+    for(int i=0;*s&&i<max;i++){
+        unsigned ch=(unsigned char)*s++;
+        if(ch>=128){while(((unsigned char)*s&0xc0)==0x80)s++;ch='?';}
+        if(ch<32||ch>126)ch='?';
+        for(int row=0;row<8;row++)for(int col=0;col<8;col++)if(glyphs[ch-32][row]&(1u<<col))rect(x+i*12+col,y+row*2,1,2,c);
+    }
+}
+static void wrap(int x,int y,const char *s,uint32_t c){
+    for(int line=0;line<3&&*s;line++){
+        char buf[128];size_t n=0;unsigned chars=0;
+        while(s[n]&&chars<28&&n<sizeof buf-4){n++;while(s[n]&&((unsigned char)s[n]&0xc0)==0x80&&n<sizeof buf-1)n++;chars++;}
+        memcpy(buf,s,n);buf[n]=0;text(x,y+line*19,buf,c,28);s+=n;
+    }
+}
+static void render(const qz_ui *u){
+    const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
+    rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"Q2 QUIZ",fg,28);
+    if(u->view==UI_MENU){
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Exit"};
+        text(12,48,"My Library",dim,28);
+        for(int i=0;i<4;i++){rect(10,78+i*49,355,42,i==(int)u->menu?sel:0x233349);text(22,91+i*49,items[i],fg,27);}
+    }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
+        char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
+        text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);
+        for(int i=0;i<4;i++){
+            uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?0x24764a:i==(int)u->selected?sel:0x233349;
+            rect(10,124+i*40,355,35,color);text(20,134+i*40,u->question.choices[i],fg,28);
+        }
+        if(u->view==UI_FEEDBACK)text(12,290,u->message,fg,28);
+        else if(!u->practice){unsigned left=u->elapsed<20000?20000-u->elapsed:0;rect(10,290,355,8,0x233349);rect(10,290,(int)(355u*left/20000u),8,0x71ceef);}
+        else text(12,290,"Untimed practice",dim,28);
+    }else if(u->view==UI_RESULT){
+        char b[64];snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,90,b,fg,28);
+        snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);text(12,190,"Centre: main menu",dim,28);
+    }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
+}
+int main(void){
+    signal(SIGTERM,term);signal(SIGINT,term);
+    int fd=open("/dev/fb0",O_RDWR|O_CLOEXEC),input=-1,rc=1;
+    if(fd<0)return 1;
+    struct fb_var_screeninfo v;struct fb_fix_screeninfo f;void *map=MAP_FAILED;
+    qz_catalog *catalog=NULL;
+    if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
+    if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
+    map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
+    stride=f.line_length/4;fb=(uint32_t *)map+(size_t)v.yoffset*stride;
+    input=socket(AF_UNIX,SOCK_DGRAM,0);if(input<0)goto done;
+    struct sockaddr_un addr={.sun_family=AF_UNIX};strcpy(addr.sun_path,SOCK);unlink(SOCK);
+    if(bind(input,(struct sockaddr *)&addr,sizeof addr))goto done;
+    qz_catalog_open(&catalog,"/mnt/data/database.db");
+    qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
+    struct pollfd p={.fd=input,.events=POLLIN};render(&u);
+    while(!stop&&!u.quit){
+        int ready=poll(&p,1,u.view==UI_QUESTION&&!u.practice?100:-1);
+        if(ready<0){if(errno==EINTR)continue;break;}
+        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;qz_ui_input(&u,msg,now_ms());}}
+        qz_ui_tick(&u,now_ms());render(&u);
+    }
+    rc=0;
+done:
+    qz_catalog_close(catalog);
+    if(input>=0){close(input);unlink(SOCK);}
+    if(map!=MAP_FAILED)munmap(map,f.smem_len);
+    close(fd);return rc;
+}
