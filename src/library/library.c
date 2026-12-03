@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <strings.h>
 struct qz_catalog { sqlite3 *db; int album; sqlite3_stmt *candidates[2], *choices[2]; };
 static qz_status status(int rc) {
     return rc==SQLITE_BUSY || rc==SQLITE_LOCKED?QZ_BUSY:QZ_IO;
@@ -35,8 +37,50 @@ static int copy(char *out,const unsigned char *s) {
     if(!s || strlen((const char *)s)>=QZ_TEXT || !*s) return 0;
     strcpy(out,(const char *)s);return 1;
 }
+
+/* Only local regular files. Reject cue slices when the firmware exposes them. */
+static qz_status audio_question(qz_catalog *c,qz_rng *r,const uint64_t *exclude,size_t count,qz_question *out){
+    sqlite3_stmt *s=NULL;
+    int rc=sqlite3_prepare_v2(c->db,"SELECT name,fileurl FROM songtable WHERE trim(name)<>'' AND ifnull(time,0)<=0 AND ifnull(time_end,0)<=0 ORDER BY name COLLATE NOCASE,fileurl",-1,&s,NULL);
+    if(rc!=SQLITE_OK){sqlite3_finalize(s);return QZ_UNAVAILABLE;}
+    qz_question q={.kind=QZ_TITLE};
+    char answer[QZ_TEXT]="";
+    uint32_t seen=0;
+    while((rc=sqlite3_step(s))==SQLITE_ROW){
+        char t[QZ_TEXT]; const char *p=(const char *)sqlite3_column_text(s,1);
+        struct stat st;
+        if(!copy(t,sqlite3_column_text(s,0))||!p||strncmp(p,"/mnt/mmc/",9)||strlen(p)>=sizeof q.audio_path)continue;
+        if(!strncmp(p,"/mnt/mmc/audiobooks/",20)||!strncmp(p,"/mnt/mmc/podcasts/",18))continue;
+        const char *ext=strrchr(p,'.');if(ext&&!strcasecmp(ext,".m4b"))continue;
+        uint64_t id=hash(t)^((uint64_t)QZ_TITLE<<60);
+        size_t i=0;while(i<count&&exclude[i]!=id)i++;if(i<count)continue;
+        if(stat(p,&st)||!S_ISREG(st.st_mode))continue;
+        if(qz_random(r,++seen)==0){strcpy(answer,t);strcpy(q.audio_path,p);q.id=id;}
+    }
+    sqlite3_finalize(s);s=NULL;
+    if(rc!=SQLITE_DONE)return status(rc);
+    if(!seen)return QZ_EMPTY;
+    rc=sqlite3_prepare_v2(c->db,"SELECT min(name) FROM songtable WHERE trim(name)<>'' AND name<>? COLLATE NOCASE GROUP BY name COLLATE NOCASE ORDER BY name COLLATE NOCASE",-1,&s,NULL);
+    if(rc!=SQLITE_OK){sqlite3_finalize(s);return status(rc);}
+    if(sqlite3_bind_text(s,1,answer,-1,SQLITE_TRANSIENT)!=SQLITE_OK){sqlite3_finalize(s);return QZ_IO;}
+    strcpy(q.choices[0],answer);seen=0;
+    while((rc=sqlite3_step(s))==SQLITE_ROW){
+        char t[QZ_TEXT];if(!copy(t,sqlite3_column_text(s,0)))continue;
+        uint32_t j=seen<3?seen:qz_random(r,seen+1);seen++;
+        if(j<3)strcpy(q.choices[j+1],t);
+    }
+    sqlite3_finalize(s);
+    if(rc!=SQLITE_DONE)return status(rc);
+    if(seen<3)return QZ_EMPTY;
+    for(unsigned i=3;i>0;i--){unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);}
+    for(unsigned i=0;i<4;i++)if(!strcmp(q.choices[i],answer))q.correct=i;
+    strcpy(q.prompt,"Which song is playing?");
+    *out=q;return QZ_OK;
+}
+
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out) {
     if(!c||!r||!out||(count&&!exclude))return QZ_INVALID;
+    if(kind==QZ_TITLE)return audio_question(c,r,exclude,count,out);
     if(kind!=QZ_ARTIST && kind!=QZ_ALBUM)return QZ_UNAVAILABLE;
     if(kind==QZ_ALBUM&&!c->album)return QZ_UNAVAILABLE;
     const char *field=kind==QZ_ARTIST?"songer":"album";
