@@ -1,7 +1,7 @@
 #ifndef Q2QUIZ_UI_H
 #define Q2QUIZ_UI_H
 #include "library.h"
-typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR } qz_view;
+typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT } qz_view;
 typedef struct {
     qz_catalog *catalog; qz_rng rng; qz_session session; qz_question question;
     uint64_t ids[QZ_MAX_ROUND]; size_t count; qz_view view;

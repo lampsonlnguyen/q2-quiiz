@@ -6,6 +6,7 @@
 #include "q2quiz/ui.h"
 #include "q2quiz/audio.h"
 #include "q2quiz/cover.h"
+#include "q2quiz/sync_job.h"
 #include <linux/fb.h>
 #include <sys/mman.h>
 #include <sys/ioctl.h>
@@ -61,13 +62,31 @@ static void wrap(int x,int y,const char *s,uint32_t c){
         memcpy(buf,s,n);buf[n]=0;text(x,y+line*19,buf,c,28);s+=n;
     }
 }
-static void render(const qz_ui *u,const qz_cover *cover){
+static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Exit"};
         text(12,48,"My Library",dim,28);
-        for(int i=0;i<9;i++){rect(10,65+i*27,355,25,i==(int)u->menu?sel:0x233349);text(22,69+i*27,items[i],fg,27);}
+        for(int i=0;i<10;i++){rect(10,60+i*25,355,23,i==(int)u->menu?sel:0x233349);text(22,63+i*25,items[i],fg,27);}
+    }else if(u->view==UI_SYNC_CONSENT){
+        text(12,55,"Sync Music Trivia",fg,28);
+        text(12,90,"Connect Wi-Fi first.",dim,28);
+        text(12,120,"Send artist names only",fg,28);
+        text(12,142,"to MusicBrainz?",fg,28);
+        text(12,172,"No audio or file paths.",dim,28);
+        text(12,210,"Up to 25 artists per sync",dim,28);
+        text(12,260,"Centre: agree and sync",fg,28);
+        text(12,285,"Back: cancel",dim,28);
+    }else if(u->view==UI_SYNC_RUNNING){
+        char b[64];unsigned n=atomic_load(&job->completed);
+        text(12,55,"Sync Music Trivia",fg,28);
+        snprintf(b,sizeof b,"Checked: %u / up to 25",n);text(12,100,b,fg,28);
+        rect(12,145,350,10,0x233349);rect(12,145,(int)(350u*n/25),10,0x71ceef);
+        text(12,200,atomic_load(&job->cancel)?"Cancelling...":"Downloading facts...",dim,28);
+        text(12,285,"Back: cancel",dim,28);
+    }else if(u->view==UI_SYNC_RESULT){
+        wrap(12,85,u->message,fg);text(12,190,"Centre: main menu",dim,28);
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
         text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);
@@ -111,7 +130,7 @@ int main(void){
     if(fd<0)return 1;
     struct fb_var_screeninfo v;struct fb_fix_screeninfo f;void *map=MAP_FAILED;
     qz_catalog *catalog=NULL;
-    qz_audio audio={0};qz_cover cover={.fd=-1};
+    qz_audio audio={0};qz_cover cover={.fd=-1};qz_sync_job job;qz_sync_job_init(&job);
     if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
@@ -126,13 +145,25 @@ int main(void){
     int title=1;title_screen(0);
     uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;
     while(!stop&&!u.quit){
-        int ready=poll(&p,1,(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER))?100:-1);
+        int ready=poll(&p,1,(u.view==UI_SYNC_RUNNING||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER)))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
-        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
+        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover,&job);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
+            else if(u.view==UI_SYNC_RUNNING){if(!strcmp(msg,"k u 170"))qz_sync_job_cancel(&job);}
             else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
             else if(!(u.view==UI_QUESTION&&u.kind==QZ_COVER&&cover.state!=2&&!strcmp(msg,"k u 218")))qz_ui_input(&u,msg,now_ms());}}
         if(!title&&!u.quit){
             unsigned now=now_ms();
+            if(u.view==UI_SYNC_RUNNING){
+                if(!job.running&&qz_sync_job_start(&job)){strcpy(u.message,"Could not start sync.");u.view=UI_SYNC_RESULT;}
+                else if(qz_sync_job_poll(&job)){
+                    int result=atomic_load(&job.result);unsigned n=atomic_load(&job.completed);
+                    if(!result)snprintf(u.message,sizeof u.message,"Sync complete. %u checked. Play Music History.",n);
+                    else if(result==1)snprintf(u.message,sizeof u.message,"Cancelled. %u saved.",n);
+                    else if(result==429||result==503)strcpy(u.message,"Service busy. Retry later.");
+                    else strcpy(u.message,"Sync failed. Check Wi-Fi and clock. Saved facts kept.");
+                    u.view=UI_SYNC_RESULT;
+                }
+            }
             if(u.view==UI_QUESTION&&u.kind==QZ_COVER&&cover.state!=2){u.started=now;u.elapsed=0;}else qz_ui_tick(&u,now);
             if((u.view==UI_QUESTION||u.view==UI_FEEDBACK)&&u.kind==QZ_COVER){
                 if(!cover_active||cover_id!=u.question.id){cover_active=1;cover_id=u.question.id;qz_cover_begin(&cover,u.question.cover_path,u.question.cover_embedded,now);}
@@ -150,13 +181,14 @@ int main(void){
                 qz_audio_tick(&audio,now);
                 if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
-            render(&u,&cover);
+            render(&u,&cover,&job);
             if(u.view==UI_QUESTION&&u.question.audio_path[0])
                 text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
         }
     }
     rc=0;
 done:
+    qz_sync_job_stop(&job);
     qz_cover_stop(&cover);
     qz_audio_stop(&audio);
     qz_catalog_close(catalog);

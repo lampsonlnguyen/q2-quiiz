@@ -21,5 +21,10 @@ int main(void){
     qz_ui_input(&u,"k u 170",100006);
     qz_ui_input(&u,"w -50",100007);assert(u.menu==6);
     qz_ui_input(&u,"k u 218",100008);assert(u.kind==QZ_COVER);
+    qz_ui_input(&u,"k u 170",100009);
+    qz_ui_input(&u,"w -100",100010);assert(u.menu==8);
+    qz_ui_input(&u,"k u 218",100011);assert(u.view==UI_SYNC_CONSENT);
+    qz_ui_input(&u,"k u 170",100012);assert(u.view==UI_MENU);
+    qz_ui_input(&u,"k u 218",100013);qz_ui_input(&u,"k u 218",100014);assert(u.view==UI_SYNC_RUNNING);
     return 0;
 }
