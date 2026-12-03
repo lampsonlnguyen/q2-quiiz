@@ -1,0 +1,5 @@
+# Native synchronization transport (M4.2a)
+
+The native HTTPS transport is implemented in src/platform/net.c, using the stock libcurl ABI confirmed in DiamondBond/q2-mixtape src/net.c. It accepts only an individual artist name, escapes the Lucene phrase and URL, limits responses to 512 KiB, verifies TLS certificates and hostnames using /etc/scrobble-ca.pem, checks HTTP status, and provides a cancellation callback. It does not bypass certificate date checks. It is compiled by host checks but is not yet linked into the device app or invoked by the menu.
+
+Next: integrate an opt-in worker, strict JSON response parser and SQLite writes compatible with the desktop cache. Enforce at least 1.1 seconds between requests, stop on HTTP 429/503 (or honor Retry-After), expose progress and Back cancellation. Link firmware libcurl.so.4 from rootfs, and confirm smart Wi-Fi behavior for fullscreen games before changing q2app wifi=0. No automatic networking is enabled in this commit.

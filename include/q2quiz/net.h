@@ -1,0 +1,6 @@
+#ifndef Q2QUIZ_NET_H
+#define Q2QUIZ_NET_H
+#include <stddef.h>
+/* Caller owns returned body. Cancellation is checked by curl's progress callback. */
+int qz_mb_fetch(const char *artist,char **body,int (*cancel)(void *),void *ctx);
+#endif
