@@ -13,6 +13,8 @@ check: quiz
 	./build/engine-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/ui-test tests/ui/check.c src/ui/ui.c src/engine/engine.c
 	./build/ui-test
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o build/offline-test tests/offline_check.c src/library/library.c src/engine/engine.c -lsqlite3
+	@d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; ./build/offline-test "$d/library.db" "$d/facts.db"
 	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -c src/platform/sync_job.c -o build/sync-job-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/mb-test tests/mb_parse.c src/library/mb_parse.c
 	./build/mb-test

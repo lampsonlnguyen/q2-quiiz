@@ -7,8 +7,8 @@ static void next(qz_ui *u,unsigned now){
     if(u->count>=QZ_MAX_ROUND||u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
     qz_status s=qz_catalog_question(u->catalog,&u->rng,u->kind,u->ids,u->count,&u->question);
     if(s!=QZ_OK){
-        if(s==QZ_EMPTY&&u->count){u->view=UI_RESULT;return;}
-        snprintf(u->message,sizeof u->message,"%s",s==QZ_BUSY?"Library busy. Try again.":u->kind==QZ_FACT?"Sync music trivia first.":"Not enough eligible songs.");
+        if((s==QZ_EMPTY||s==QZ_UNAVAILABLE)&&u->session.answered){u->view=UI_RESULT;return;}
+        snprintf(u->message,sizeof u->message,"%s",s==QZ_BUSY?"Library busy. Try again.":u->kind==QZ_FACT?"Not enough saved music facts. Try a library quiz.":"Not enough eligible songs.");
         u->view=UI_ERROR;return;
     }
     u->ids[u->count++]=u->question.id;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;

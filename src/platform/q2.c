@@ -67,7 +67,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
         static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Exit"};
-        text(12,48,"My Library",dim,28);
+        text(12,48,"Local questions",dim,28);
         for(int i=0;i<10;i++){rect(10,60+i*25,355,23,i==(int)u->menu?sel:0x233349);text(22,63+i*25,items[i],fg,27);}
     }else if(u->view==UI_SYNC_CONSENT){
         text(12,55,"Sync Music Trivia",fg,28);
@@ -154,7 +154,8 @@ int main(void){
         if(!title&&!u.quit){
             unsigned now=now_ms();
             if(u.view==UI_SYNC_RUNNING){
-                if(!job.running&&qz_sync_job_start(&job)){strcpy(u.message,"Could not start sync.");u.view=UI_SYNC_RESULT;}
+                int start=job.running?0:qz_sync_job_start(&job);
+                if(start){strcpy(u.message,start==-2?"Offline. Play local quizzes. Connect Wi-Fi to sync.":"Could not start sync.");u.view=UI_SYNC_RESULT;}
                 else if(qz_sync_job_poll(&job)){
                     int result=atomic_load(&job.result);unsigned n=atomic_load(&job.completed);
                     if(!result)snprintf(u.message,sizeof u.message,"Sync complete. %u checked. Play Music History.",n);
