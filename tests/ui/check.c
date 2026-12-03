@@ -18,5 +18,8 @@ int main(void){
     qz_ui_input(&u,"k u 170",100003);
     qz_ui_input(&u,"w -50",100004);assert(u.menu==5);
     qz_ui_input(&u,"k u 218",100005);assert(u.kind==QZ_AUDIO_ALBUM);
+    qz_ui_input(&u,"k u 170",100006);
+    qz_ui_input(&u,"w -50",100007);assert(u.menu==6);
+    qz_ui_input(&u,"k u 218",100008);assert(u.kind==QZ_COVER);
     return 0;
 }

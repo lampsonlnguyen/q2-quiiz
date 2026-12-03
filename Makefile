@@ -13,6 +13,7 @@ check: quiz
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/ui-test tests/ui/check.c src/ui/ui.c src/engine/engine.c
 	./build/ui-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/audio.c -o build/audio-host.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/cover.c -o build/cover-host.o
 clean:
 	rm -rf quiz build dist
 .PHONY: check clean

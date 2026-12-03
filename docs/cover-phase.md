@@ -1,0 +1,3 @@
+# Album Cover Quiz alpha
+
+Local folder artwork (cover/folder/front JPG or PNG) is selected with a corresponding album title. Four album choices use the existing read-only library adapter. FFmpeg converts a single frame to bounded 112x112 RGB24 over a nonblocking pipe; the renderer preserves aspect ratio via padding. No audio ownership or network required. The decoder is stopped when leaving a question or on exit; a five-second timeout handles failed decoding. Embedded artwork, cover-cache indexing, duplicate cover ambiguity checks and physical testing remain follow-up work. Long titles are truncated by the current bitmap UI.

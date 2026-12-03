@@ -63,7 +63,7 @@ done: fclose(f);return result;
 /* Only local regular files. Reject cue slices when the firmware exposes them. */
 static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out){
     sqlite3_stmt *s=NULL;
-    const char *field=kind==QZ_AUDIO_ARTIST?"songer":kind==QZ_AUDIO_ALBUM?"album":"name";
+    const char *field=kind==QZ_AUDIO_ARTIST?"songer":(kind==QZ_AUDIO_ALBUM||kind==QZ_COVER)?"album":"name";
     char sql[512];
     snprintf(sql,sizeof sql,"SELECT %s,fileurl FROM songtable WHERE trim(%s)<>'' AND ifnull(time,0)<=0 AND ifnull(time_end,0)<=0 ORDER BY %s COLLATE NOCASE,fileurl",field,field,field);
     int rc=sqlite3_prepare_v2(c->db,sql,-1,&s,NULL);
@@ -80,7 +80,21 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
         uint64_t id=hash(p)^((uint64_t)kind<<60);
         size_t i=0;while(i<count&&exclude[i]!=id)i++;if(i<count)continue;
         if(stat(p,&st)||!S_ISREG(st.st_mode))continue;
-        if(qz_random(r,++seen)==0){strcpy(answer,t);strcpy(q.audio_path,p);q.id=id;}
+        char cover[1024]="";
+        if(kind==QZ_COVER){
+            const char *slash=strrchr(p,'/');
+            static const char *names[]={"cover.jpg","folder.jpg","front.jpg","cover.png","folder.png","front.png","Cover.jpg","Folder.jpg","Front.jpg"};
+            if(!slash)continue;
+            for(unsigned j=0;j<sizeof names/sizeof names[0];j++){
+                int n=snprintf(cover,sizeof cover,"%.*s/%s",(int)(slash-p),p,names[j]);
+                if(n>0&&n<(int)sizeof cover&&!stat(cover,&st)&&S_ISREG(st.st_mode))break;
+                cover[0]=0;
+            }
+            if(!cover[0])continue;
+            id=hash(cover)^((uint64_t)kind<<60);
+            size_t j=0;while(j<count&&exclude[j]!=id)j++;if(j<count)continue;
+        }
+        if(qz_random(r,++seen)==0){strcpy(answer,t);strcpy(q.audio_path,p);strcpy(q.cover_path,cover);q.id=id;}
     }
     sqlite3_finalize(s);s=NULL;
     if(rc!=SQLITE_DONE)return status(rc);
@@ -100,6 +114,7 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
     if(seen<3)return QZ_EMPTY;
     for(unsigned i=3;i>0;i--){unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);}
     for(unsigned i=0;i<4;i++)if(!strcmp(q.choices[i],answer))q.correct=i;
+    if(kind==QZ_COVER){q.audio_path[0]=0;strcpy(q.prompt,"Name this album");*out=q;return QZ_OK;}
     unsigned sec=duration(q.audio_path);
     q.audio_offset=sec>10?qz_random(r,sec-10+1):0;
     strcpy(q.prompt,kind==QZ_AUDIO_ARTIST?"Who is performing?":kind==QZ_AUDIO_ALBUM?"Which album is this from?":"Which song is playing?");
@@ -108,7 +123,7 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
 
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out) {
     if(!c||!r||!out||(count&&!exclude))return QZ_INVALID;
-    if(kind==QZ_TITLE||kind==QZ_AUDIO_ARTIST||kind==QZ_AUDIO_ALBUM)return audio_question(c,r,kind,exclude,count,out);
+    if(kind==QZ_TITLE||kind==QZ_AUDIO_ARTIST||kind==QZ_AUDIO_ALBUM||kind==QZ_COVER)return audio_question(c,r,kind,exclude,count,out);
     if(kind!=QZ_ARTIST && kind!=QZ_ALBUM)return QZ_UNAVAILABLE;
     if(kind==QZ_ALBUM&&!c->album)return QZ_UNAVAILABLE;
     const char *field=kind==QZ_ARTIST?"songer":"album";

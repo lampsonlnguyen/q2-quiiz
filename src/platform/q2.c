@@ -5,6 +5,7 @@
 #endif
 #include "q2quiz/ui.h"
 #include "q2quiz/audio.h"
+#include "q2quiz/cover.h"
 #include <linux/fb.h>
 #include <sys/mman.h>
 #include <sys/ioctl.h>
@@ -60,25 +61,33 @@ static void wrap(int x,int y,const char *s,uint32_t c){
         memcpy(buf,s,n);buf[n]=0;text(x,y+line*19,buf,c,28);s+=n;
     }
 }
-static void render(const qz_ui *u){
+static void render(const qz_ui *u,const qz_cover *cover){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Exit"};
         text(12,48,"My Library",dim,28);
-        for(int i=0;i<7;i++){rect(10,70+i*34,355,30,i==(int)u->menu?sel:0x233349);text(22,77+i*34,items[i],fg,27);}
+        for(int i=0;i<8;i++){rect(10,65+i*31,355,28,i==(int)u->menu?sel:0x233349);text(22,71+i*31,items[i],fg,27);}
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
         text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);
+        int art=u->question.kind==QZ_COVER;
+        if(art&&cover->state==2){
+            for(int y=0;y<QZ_COVER_SIZE;y++)for(int x=0;x<QZ_COVER_SIZE;x++){
+                const uint8_t *rgb=cover->rgb+(y*QZ_COVER_SIZE+x)*3;
+                rect(12+x,120+y,1,1,((uint32_t)rgb[0]<<16)|((uint32_t)rgb[1]<<8)|rgb[2]);
+            }
+        }else if(art)text(12,130,"Loading...",dim,10);
+        int left=art?132:10;
         for(int i=0;i<4;i++){
             uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?0x24764a:
                 u->view==UI_FEEDBACK&&i==(int)u->selected&&!strcmp(u->message,"Incorrect.")?0x923f46:
                 i==(int)u->selected?sel:0x233349;
-            rect(10,124+i*36,355,32,color);
-            if(i==(int)u->selected)rect(10,124+i*36,3,32,0x71ceef);
+            rect(left,124+i*36,365-left,32,color);
+            if(i==(int)u->selected)rect(left,124+i*36,3,32,0x71ceef);
             char label[2]={(char)('A'+i),0};
-            text(19,132+i*36,label,dim,1);
-            text(40,132+i*36,u->question.choices[i],fg,27);
+            text(left+9,132+i*36,label,dim,1);
+            text(left+30,132+i*36,u->question.choices[i],fg,art?16:27);
         }
         if(u->view==UI_FEEDBACK)text(12,270,u->message,fg,28);
         else if(!u->practice){
@@ -102,7 +111,7 @@ int main(void){
     if(fd<0)return 1;
     struct fb_var_screeninfo v;struct fb_fix_screeninfo f;void *map=MAP_FAILED;
     qz_catalog *catalog=NULL;
-    qz_audio audio={0};
+    qz_audio audio={0};qz_cover cover={.fd=-1};
     if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
@@ -115,16 +124,21 @@ int main(void){
     qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
-    uint64_t audio_id=0;int audio_active=0;
+    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;
     while(!stop&&!u.quit){
         int ready=poll(&p,1,u.view==UI_QUESTION&&!u.practice?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
-        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
+        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
             else qz_ui_input(&u,msg,now_ms());}}
         if(!title&&!u.quit){
             unsigned now=now_ms();
             qz_ui_tick(&u,now);
+            if((u.view==UI_QUESTION||u.view==UI_FEEDBACK)&&u.kind==QZ_COVER){
+                if(!cover_active||cover_id!=u.question.id){cover_active=1;cover_id=u.question.id;qz_cover_begin(&cover,u.question.cover_path,now);}
+                qz_cover_tick(&cover,now);
+                if(cover.state<0){strcpy(u.message,"Cover unavailable. Try again.");u.view=UI_ERROR;}
+            }else if(cover_active){qz_cover_stop(&cover);cover_active=0;}
             if(u.view==UI_QUESTION&&u.question.audio_path[0]){
                 if(!audio_active||audio_id!=u.question.id){
                     audio_active=1;audio_id=u.question.id;
@@ -133,13 +147,14 @@ int main(void){
                 qz_audio_tick(&audio,now);
                 if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
-            render(&u);
+            render(&u,&cover);
             if(u.view==UI_QUESTION&&u.question.audio_path[0])
                 text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
         }
     }
     rc=0;
 done:
+    qz_cover_stop(&cover);
     qz_audio_stop(&audio);
     qz_catalog_close(catalog);
     if(input>=0){close(input);unlink(SOCK);}
