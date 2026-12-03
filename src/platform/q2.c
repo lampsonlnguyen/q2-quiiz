@@ -19,6 +19,7 @@
 #include <stdint.h>
 #include <errno.h>
 #include "glyphs.h"
+#include "title.h"
 #define SOCK "/tmp/q2-quiiz.input.sock"
 #define W 375
 #define H 320
@@ -37,6 +38,19 @@ static void text(int x,int y,const char *s,uint32_t c,int max){
         if(ch<32||ch>126)ch='?';
         for(int row=0;row<8;row++)for(int col=0;col<8;col++)if(glyphs[ch-32][row]&(1u<<col))rect(x+i*12+col,y+row*2,1,2,c);
     }
+}
+static void title_screen(int loading){
+    rect(0,0,W,H,0x0c0825);
+    for(int y=0;y<264;y++)for(int x=0;x<W;x++){
+        uint16_t p=title_pixels[y*W+x];
+        unsigned r=(p>>11)&31,g=(p>>5)&63,b=p&31;
+        fb[x*stride+H-1-y]=((r*255/31)<<16)|((g*255/63)<<8)|(b*255/31);
+    }
+    if(loading){
+        text(100,279,"Loading library...",0xffffff,18);
+        rect(35,304,305,5,0x332b52);
+        rect(35,304,102,5,0x71ceef);
+    }else text(70,285,"Press Centre to Start",0xffffff,21);
 }
 static void wrap(int x,int y,const char *s,uint32_t c){
     for(int line=0;line<3&&*s;line++){
@@ -94,14 +108,16 @@ int main(void){
     input=socket(AF_UNIX,SOCK_DGRAM,0);if(input<0)goto done;
     struct sockaddr_un addr={.sun_family=AF_UNIX};strcpy(addr.sun_path,SOCK);unlink(SOCK);
     if(bind(input,(struct sockaddr *)&addr,sizeof addr))goto done;
+    title_screen(1);
     qz_catalog_open(&catalog,"/mnt/data/database.db");
     qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
-    struct pollfd p={.fd=input,.events=POLLIN};render(&u);
+    struct pollfd p={.fd=input,.events=POLLIN};
+    int title=1;title_screen(0);
     while(!stop&&!u.quit){
         int ready=poll(&p,1,u.view==UI_QUESTION&&!u.practice?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
-        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;qz_ui_input(&u,msg,now_ms());}}
-        qz_ui_tick(&u,now_ms());render(&u);
+        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u);}else if(key==170)u.quit=1;}}else qz_ui_input(&u,msg,now_ms());}}
+        if(!title&&!u.quit){qz_ui_tick(&u,now_ms());render(&u);}
     }
     rc=0;
 done:
