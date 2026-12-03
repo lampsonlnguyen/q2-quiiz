@@ -56,12 +56,26 @@ static void render(const qz_ui *u){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
         text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);
         for(int i=0;i<4;i++){
-            uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?0x24764a:i==(int)u->selected?sel:0x233349;
-            rect(10,124+i*40,355,35,color);text(20,134+i*40,u->question.choices[i],fg,28);
+            uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?0x24764a:
+                u->view==UI_FEEDBACK&&i==(int)u->selected&&!strcmp(u->message,"Incorrect.")?0x923f46:
+                i==(int)u->selected?sel:0x233349;
+            rect(10,124+i*36,355,32,color);
+            if(i==(int)u->selected)rect(10,124+i*36,3,32,0x71ceef);
+            char label[2]={(char)('A'+i),0};
+            text(19,132+i*36,label,dim,1);
+            text(40,132+i*36,u->question.choices[i],fg,27);
         }
-        if(u->view==UI_FEEDBACK)text(12,290,u->message,fg,28);
-        else if(!u->practice){unsigned left=u->elapsed<20000?20000-u->elapsed:0;rect(10,290,355,8,0x233349);rect(10,290,(int)(355u*left/20000u),8,0x71ceef);}
-        else text(12,290,"Untimed practice",dim,28);
+        if(u->view==UI_FEEDBACK)text(12,270,u->message,fg,28);
+        else if(!u->practice){
+            unsigned left=u->elapsed<20000?20000-u->elapsed:0;
+            rect(10,270,290,8,0x233349);
+            rect(10,270,(int)(290u*left/20000u),8,left<=5000?0xffbd64:0x71ceef);
+            snprintf(b,sizeof b,"%us",(left+999)/1000);
+            text(313,266,b,fg,4);
+        }else text(12,270,"Untimed practice",dim,28);
+        rect(0,292,W,28,0x203b5c);
+        snprintf(b,sizeof b,"Score:%u",u->session.score);text(12,298,b,fg,15);
+        snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,0xffdc82,12);
     }else if(u->view==UI_RESULT){
         char b[64];snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,90,b,fg,28);
         snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);text(12,190,"Centre: main menu",dim,28);
