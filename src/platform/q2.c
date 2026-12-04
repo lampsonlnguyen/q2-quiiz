@@ -66,10 +66,23 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","Exit"};
         text(12,48,"Local questions",dim,28);
         int first=u->menu>=10?(int)u->menu-9:0;
-        for(int i=0;i<10&&first+i<13;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+        for(int i=0;i<10&&first+i<14;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+    }else if(u->view==UI_SETTINGS){
+        char b[64];const char *difficulty[]={"Normal","Easy","Hard"};
+        const char *variety[]={"Multiple choice","Mixed","More variety"};
+        text(12,48,"Quiz Settings",dim,28);
+        for(int i=0;i<4;i++){
+            rect(10,76+i*48,355,42,u->settings_row==(unsigned)i?sel:0x233349);
+            if(i==0)snprintf(b,sizeof b,"Timer: %s",difficulty[u->difficulty]);
+            else if(i==1)snprintf(b,sizeof b,"Questions: %u",u->round_length);
+            else if(i==2)snprintf(b,sizeof b,"%s",variety[u->variety]);
+            else strcpy(b,"Done");
+            text(22,89+i*48,b,fg,27);
+        }
+        text(12,282,"Centre: change / select",dim,28);
     }else if(u->view==UI_SYNC_CONSENT){
         text(12,55,"Sync Music Trivia",fg,28);
         text(12,90,"Connect Wi-Fi first.",dim,28);
@@ -100,17 +113,28 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         }else if(art)text(12,130,"Loading...",dim,10);
         if(u->format==QZ_BOOLEAN){
             text(12,125,u->question.choices[u->truth_choice],fg,28);
-            for(int i=0;i<2;i++){rect(10,165+i*38,355,32,u->selected==(unsigned)i?sel:0x233349);text(22,173+i*38,i?"False":"True",fg,28);}
+            for(int i=0;i<2;i++){unsigned correct=u->truth_choice==u->question.correct?0:1;uint32_t c=u->view==UI_FEEDBACK&&(unsigned)i==correct?0x24764a:u->selected==(unsigned)i?sel:0x233349;rect(10,165+i*38,355,32,c);text(22,173+i*38,i?"False":"True",fg,28);}
         }else if(u->format!=QZ_MULTIPLE){
             text(12,120,u->format==QZ_SCRAMBLE?"Unscramble the answer":u->format==QZ_MISSING?"Fill missing letters":"Spell the answer",dim,28);
             if(u->format==QZ_SCRAMBLE)text(12,142,u->clue,fg,28);
             rect(10,166,355,25,0x233349);text(18,170,u->typed[0]?u->typed:"_",fg,28);
             if(u->view==UI_FEEDBACK)text(12,205,u->question.choices[u->question.correct],0x71ceef,28);
             else{
-                unsigned keys=(unsigned)strlen(QZ_KEYS);char key[2]={0,0};
-                if(u->keyboard<keys){key[0]=QZ_KEYS[u->keyboard];text(12,202,"Wheel: choose letter",dim,28);rect(292,194,64,32,sel);text(316,202,key[0]==' '?"SP":key,fg,2);}
-                else text(12,202,"Centre: submit answer",0x71ceef,28);
-                text(12,240,"Back: erase",dim,28);
+                unsigned keys=(unsigned)strlen(QZ_KEYS);
+                unsigned slots=keys+1;
+                for(int i=-3;i<=3;i++){
+                    unsigned k=(u->keyboard+slots+i)%slots;
+                    int x=12+(i+3)*50;
+                    char key[5]={0};
+                    if(k==keys)strcpy(key,"OK");
+                    else if(QZ_KEYS[k]==' ')strcpy(key,"SP");
+                    else key[0]=QZ_KEYS[k];
+                    rect(x,198,47,30,i==0?sel:0x233349);
+                    text(x+(strlen(key)==1?19:11),205,key,fg,2);
+                }
+                if(u->format==QZ_MISSING&&u->cursor<u->typed_len)rect(18+(int)u->cursor*12,188,9,2,0x71ceef);
+                else if(u->format!=QZ_MISSING&&u->typed_len<24)rect(18+(int)u->typed_len*12,188,9,2,0x71ceef);
+                text(12,240,"Back: erase  Play: submit",dim,28);
             }
         }else{
         int left=art?132:10;

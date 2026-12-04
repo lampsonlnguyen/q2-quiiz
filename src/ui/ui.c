@@ -5,6 +5,11 @@
 #include <ctype.h>
 #include <strings.h>
 #define ROUND_MS 20000u
+static unsigned duration_for(const qz_ui *u,int typing){
+    if(u->difficulty==QZ_EASY)return typing?90000u:30000u;
+    if(u->difficulty==QZ_HARD)return typing?45000u:12000u;
+    return typing?60000u:ROUND_MS;
+}
 static int spellable(const char *s){
     size_t n=strlen(s);
     if(n<2||n>24)return 0;
@@ -18,15 +23,16 @@ static int spellable(const char *s){
 }
 void qz_ui_format(qz_ui *u,qz_format format){
     const char *answer=u->question.choices[u->question.correct];
-    u->format=QZ_MULTIPLE;u->duration=ROUND_MS;u->keyboard=0;u->typed_len=0;u->cursor=0;
+    u->format=QZ_MULTIPLE;u->duration=duration_for(u,0);u->keyboard=0;u->typed_len=0;u->cursor=0;
     u->typed[0]=u->clue[0]=0;u->truth_choice=0;
     if(format==QZ_MULTIPLE||u->kind==QZ_COVER||u->question.audio_path[0])return;
     if(format==QZ_BOOLEAN){
         if(!*answer)return;
-        u->format=format;u->truth_choice=qz_random(&u->rng,4);return;
+        u->format=format;u->truth_choice=u->question.correct;
+        if(qz_random(&u->rng,2)){unsigned offset=1+qz_random(&u->rng,3);u->truth_choice=(u->question.correct+offset)%4;}return;
     }
     if(!spellable(answer))return;
-    u->format=format;u->duration=60000u;
+    u->format=format;u->duration=duration_for(u,1);
     if(format==QZ_MISSING){
         size_t n=strlen(answer);
         unsigned hidden=0;
@@ -86,19 +92,26 @@ static void next(qz_ui *u,unsigned now){
         u->view=UI_ERROR;return;
     }
     u->ids[u->count++]=u->question.id;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;
-    qz_ui_format(u,u->count%5==0?(qz_format)(1+qz_random(&u->rng,4)):QZ_MULTIPLE);
+    unsigned interval=u->variety==2?2:u->variety==1?5:0;
+    qz_ui_format(u,interval&&u->count%interval==0?(qz_format)(1+qz_random(&u->rng,4)):QZ_MULTIPLE);
 }
 void qz_ui_skip(qz_ui *u,unsigned now){if(u->view==UI_QUESTION)next(u,now);}
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
-    memset(u,0,sizeof *u);u->catalog=catalog;u->rng.state=seed;
+    memset(u,0,sizeof *u);u->catalog=catalog;u->rng.state=seed;u->round_length=10;u->variety=1;
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==12){u->quit=1;return;}
+        if(u->menu==13){u->quit=1;return;}
+        if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         u->practice=u->menu==2;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
-        qz_session_init(&u->session,10,u->practice);u->count=0;next(u,now);
+        qz_session_init(&u->session,u->round_length,u->practice);u->count=0;next(u,now);
+    }else if(u->view==UI_SETTINGS){
+        if(u->settings_row==0)u->difficulty=(qz_difficulty)((u->difficulty+1)%3);
+        else if(u->settings_row==1)u->round_length=u->round_length==5?10:u->round_length==10?20:5;
+        else if(u->settings_row==2)u->variety=(u->variety+1)%3;
+        else u->view=UI_MENU;
     }else if(u->view==UI_SYNC_CONSENT){u->view=UI_SYNC_RUNNING;
     }else if(u->view==UI_SYNC_RUNNING){return;
     }else if(u->view==UI_QUESTION){
@@ -116,15 +129,17 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_MENU&&u->view!=UI_QUESTION)return;
+        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?13:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?14:u->format==QZ_BOOLEAN?2:4;
+        if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=4;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
         while(u->wheel<=-50){*sel=(*sel+nsel-1)%nsel;u->wheel+=50;}
     }else if(sscanf(m,"k u %d %c",&n,&extra)==1&&m[0]=='k'){
         if(n==218)confirm(u,now);
+        if(n==171&&u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE)grade(u,now,0);
         if(n==170){if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_MENU)u->quit=1;else u->view=UI_MENU;u->wheel=0;}
     }
 }

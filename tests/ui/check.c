@@ -47,5 +47,15 @@ int main(void){
     u.view=UI_QUESTION;u.started=300;qz_ui_format(&u,QZ_BOOLEAN);
     u.selected=u.truth_choice==u.question.correct?0:1;qz_ui_input(&u,"k u 218",301);assert(u.session.correct==3);
     u.view=UI_QUESTION;u.started=400;qz_ui_format(&u,QZ_SPELL);qz_ui_tick(&u,60400);assert(u.view==UI_FEEDBACK&&u.session.answered==4);
+    qz_ui_init(&u,(qz_catalog *)&dummy,1);u.menu=12;
+    qz_ui_input(&u,"k u 218",70000);assert(u.view==UI_SETTINGS);
+    qz_ui_input(&u,"k u 218",70001);assert(u.difficulty==QZ_EASY);
+    qz_ui_input(&u,"w -50",70002);qz_ui_input(&u,"k u 218",70003);assert(u.round_length==20);
+    qz_ui_input(&u,"w -50",70004);qz_ui_input(&u,"k u 218",70005);assert(u.variety==2);
+    qz_ui_input(&u,"k u 170",70006);assert(u.view==UI_MENU);
+    u.menu=0;qz_ui_input(&u,"k u 218",70007);assert(u.session.limit==20&&u.duration==30000);
+    strcpy(u.question.choices[1],"AB");qz_ui_format(&u,QZ_SPELL);assert(u.duration==90000);
+    strcpy(u.typed,"AB");u.typed_len=2;qz_ui_input(&u,"k u 171",70008);
+    assert(u.view==UI_FEEDBACK&&u.session.correct==1);
     return 0;
 }
