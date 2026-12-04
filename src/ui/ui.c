@@ -121,8 +121,8 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->menu==13){u->score_row=0;u->view=UI_SCORES;return;}
         if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
-        if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
+        if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         u->daily=0;u->practice=0;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PRACTICE){

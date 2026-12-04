@@ -11,6 +11,7 @@
 #include <sys/un.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <time.h>
 #define REQUEST "/tmp/q2-quiiz.audio"
 #define TEMP "/tmp/q2-quiiz.audio.tmp"
 #define SINK "/tmp/q2sink.sock"
@@ -33,6 +34,10 @@ static void child_setup(void){
 }
 static void terminate(pid_t *p){
     if(*p>0){
+        /* Reap first: never signal a child already collected elsewhere. */
+        pid_t r;
+        do { r=waitpid(*p,NULL,WNOHANG); } while(r<0&&errno==EINTR);
+        if(r!=0){*p=0;return;}
         kill(*p,SIGKILL);
         while(waitpid(*p,NULL,0)<0&&errno==EINTR){}
         *p=0;
@@ -46,8 +51,28 @@ static int exited(pid_t *p){
     return r>0&&WIFEXITED(status)&&WEXITSTATUS(status)==0?1:-1;
 }
 static void release(qz_audio *a){
-    terminate(&a->decoder);terminate(&a->sink);
-    if(a->state==1||a->state==2)request("music\n");
+    terminate(&a->decoder);
+    /* Give the firmware sink a bounded chance to exit cooperatively. */
+    if(a->sink>0){
+        int fd=socket(AF_UNIX,SOCK_DGRAM|SOCK_CLOEXEC,0);
+        if(fd>=0){
+            struct sockaddr_un addr={.sun_family=AF_UNIX};strcpy(addr.sun_path,SINK);
+            unsigned char q='q';
+            if(sendto(fd,&q,1,MSG_DONTWAIT,(struct sockaddr *)&addr,sizeof addr)==1){
+                for(int i=0;i<10&&a->sink>0;i++){
+                    struct timespec delay={.tv_sec=0,.tv_nsec=20000000};
+                    nanosleep(&delay,NULL);exited(&a->sink);
+                }
+            }
+            close(fd);
+        }
+    }
+    terminate(&a->sink);
+    if(a->state==1||a->state==2){
+        /* Retry transient handoff failures before discarding ownership state. */
+        for(int i=0;i<3;i++)if(!request("music\n"))return;
+        perror("QUIIZ: audio handoff to music failed");
+    }
 }
 void qz_audio_stop(qz_audio *a){release(a);a->state=0;}
 int qz_audio_begin(qz_audio *a,const char *path,unsigned offset,unsigned now){

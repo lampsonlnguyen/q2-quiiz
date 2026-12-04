@@ -32,3 +32,12 @@ assert len(directors)==5
 assert cast==person_questions("movie","cast",{"results":{"bindings":list(reversed(credits))}})
 assert "wdt:P57" in person_sparql("movie",200,"director")
 assert "wdt:P161" in person_sparql("tv",200,"cast")
+
+# Expanded credit types must reject multi-credit works and preserve deterministic choices.
+for category, role, prop in [("movie","composer","P86"),("tv","creator","P170")]:
+    expanded=person_questions(category,role,payload)
+    assert len(expanded)==5
+    assert all(len({q["answer"],*q["wrong"]})==4 for q in expanded)
+    assert all("Title 1?" not in q["prompt"] for q in expanded)
+    assert expanded==person_questions(category,role,{"results":{"bindings":list(reversed(credits))}})
+    assert "wdt:"+prop in person_sparql(category,200,role)
