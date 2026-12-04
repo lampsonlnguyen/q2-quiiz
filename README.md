@@ -62,3 +62,6 @@ Daily Challenge uses the device's local calendar date, ten Normal-timer question
 
 ## Game feedback (M6.5)
 Original synthesized stereo PCM cues for correct/wrong answers, countdown, streaks and round completion use the same audio2 ownership handshake and firmware sink as song clips. Cues are short, low-amplitude and best-effort: they never require ffmpeg or network and are skipped if audio is busy. Countdown is suppressed for audio/cover and practice questions. Game sounds can be disabled in Settings and persist in a separate preferences table compatible with existing state.db. Visual feedback includes a short accent animation, animated score count and streak text. Audio routing, ownership latency and restoration need hardware verification; there is no confirmed firmware clickwheel-setting integration.
+
+## Achievements and statistics (M6.6)
+The Achievements menu shows seven unlockable milestones and a lifetime statistics page (wheel switches pages). Counters are updated atomically with completed competitive round records; practice, aborted and duplicate daily results are excluded. Lifetime totals begin with this version; existing daily records still count toward the seven-day achievement, but historical high-score summaries cannot reconstruct exact past answers or streaks. All data is local in state.db. No online leaderboard.

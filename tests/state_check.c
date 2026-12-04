@@ -20,5 +20,12 @@ int main(int argc,char **argv){
     u.session.score=1900;assert(!qz_daily_save(path,&u));
     v.day=u.day;assert(!qz_daily_load(path,&v)&&v.daily_done&&v.daily_points==1500);
     v.day=20261204;assert(!qz_daily_load(path,&v)&&!v.daily_done);
+    qz_stats stats;assert(!qz_stats_load(path,&stats));
+    assert(stats.rounds==3&&stats.answered==20&&stats.correct==15&&stats.daily==1&&stats.points==2900);
+    assert(qz_achievements(&stats)==1u);
+    u.daily=0;u.session=(qz_session){.limit=5,.answered=5,.correct=5,.score=1000};u.peak_streak=5;u.typed_correct=2;
+    assert(!qz_record_save(path,&u));
+    assert(!qz_stats_load(path,&stats)&&stats.perfect==1&&stats.streak==5&&stats.typed==2);
+    assert((qz_achievements(&stats)&7u)==7u);
     return 0;
 }

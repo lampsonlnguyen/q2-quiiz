@@ -68,10 +68,33 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Exit"};
         text(12,48,"Local questions",dim,28);
         int first=u->menu>=10?(int)u->menu-9:0;
-        for(int i=0;i<10&&first+i<16;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+        for(int i=0;i<10&&first+i<17;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+    }else if(u->view==UI_ACHIEVEMENTS){
+        qz_stats stats;char b[64];
+        text(12,48,u->achievement_row?"Lifetime Statistics":"Achievements",dim,28);
+        if(qz_stats_load(STATE_PATH,&stats))text(12,90,"Statistics unavailable",fg,28);
+        else if(!u->achievement_row){
+            static const char *names[]={"First round","Perfect round","Five in a row","100 correct answers","10 spelling answers","7 daily challenges","50 completed rounds"};
+            unsigned mask=qz_achievements(&stats);
+            for(unsigned i=0;i<7;i++){
+                unsigned earned=mask&(1u<<i);
+                rect(10,70+(int)i*29,355,26,earned?0x24533e:0x233349);
+                text(20,75+(int)i*29,earned?"+":"-",earned?0x71e7a1:dim,1);
+                text(42,75+(int)i*29,names[i],fg,26);
+            }
+        }else{
+            snprintf(b,sizeof b,"Rounds: %u",stats.rounds);text(12,78,b,fg,28);
+            snprintf(b,sizeof b,"Answers: %u",stats.answered);text(12,104,b,fg,28);
+            snprintf(b,sizeof b,"Correct: %u",stats.correct);text(12,130,b,fg,28);
+            snprintf(b,sizeof b,"Accuracy: %u%%",stats.answered?(unsigned)(100ULL*stats.correct/stats.answered):0);text(12,156,b,fg,28);
+            snprintf(b,sizeof b,"Best streak: %u",stats.streak);text(12,182,b,fg,28);
+            snprintf(b,sizeof b,"Letter answers: %u",stats.typed);text(12,208,b,fg,28);
+            snprintf(b,sizeof b,"Total points: %u",stats.points);text(12,234,b,fg,28);
+        }
+        text(12,287,"Wheel: switch  Back: menu",dim,28);
     }else if(u->view==UI_DAILY){
         char b[64];text(12,48,"Daily Challenge",dim,28);
         if(!u->day)text(12,78,"Set the device date first.",fg,28);

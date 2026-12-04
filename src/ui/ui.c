@@ -62,6 +62,8 @@ static void grade(qz_ui *u,unsigned now,int timeout){
     }
     u->previous_score=u->session.score;u->feedback_at=now;
     qz_answer(&u->session,&u->question,choice,elapsed,u->duration);
+    if(u->session.streak>u->peak_streak)u->peak_streak=u->session.streak;
+    if(choice==u->question.correct&&!timeout&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE)u->typed_correct++;
     strcpy(u->message,timeout?"Time is up!":choice==u->question.correct?"Correct!":"Incorrect.");
     u->view=UI_FEEDBACK;
 }
@@ -104,7 +106,7 @@ static void start_daily(qz_ui *u,unsigned now,int practice){
     if(!u->day||(!practice&&(!u->daily_available||u->daily_done)))return;
     u->daily=1;u->practice=practice;u->kind=u->daily_kind;
     u->rng.state=UINT64_C(0x515549495a000001)^((uint64_t)u->day*UINT64_C(0x9e3779b97f4a7c15));
-    qz_session_init(&u->session,10,practice);u->count=0;next(u,now);
+    qz_session_init(&u->session,10,practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
 }
 void qz_ui_skip(qz_ui *u,unsigned now){if(u->view==UI_QUESTION)next(u,now);}
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
@@ -112,14 +114,15 @@ void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==15){u->quit=1;return;}
+        if(u->menu==16){u->quit=1;return;}
+        if(u->menu==15){u->achievement_row=0;u->view=UI_ACHIEVEMENTS;return;}
         if(u->menu==14){u->daily_row=0;u->view=UI_DAILY;return;}
         if(u->menu==13){u->score_row=0;u->view=UI_SCORES;return;}
         if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         u->daily=0;u->practice=u->menu==2;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
-        qz_session_init(&u->session,u->round_length,u->practice);u->count=0;next(u,now);
+        qz_session_init(&u->session,u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_DAILY){
         if(u->daily_row==2)u->view=UI_MENU;
         else start_daily(u,now,u->daily_row==1);
@@ -146,13 +149,14 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY)return;
+        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?16:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?17:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
+        if(u->view==UI_ACHIEVEMENTS){sel=&u->achievement_row;nsel=2;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
         while(u->wheel<=-50){*sel=(*sel+nsel-1)%nsel;u->wheel+=50;}

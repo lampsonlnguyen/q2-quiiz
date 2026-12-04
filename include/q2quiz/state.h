@@ -8,4 +8,7 @@ int qz_record_load(const char *path,qz_kind kind,unsigned difficulty,unsigned le
 int qz_record_save(const char *path,const qz_ui *u);
 int qz_daily_load(const char *path,qz_ui *u);
 int qz_daily_save(const char *path,const qz_ui *u);
+typedef struct {unsigned rounds,answered,correct,perfect,streak,typed,daily,points;} qz_stats;
+int qz_stats_load(const char *path,qz_stats *out);
+unsigned qz_achievements(const qz_stats *s);
 #endif
