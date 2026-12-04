@@ -71,3 +71,40 @@ int qz_wd_fetch(const char *id,char **body,int (*cancel)(void *),void *ctx){
     if(len<0||len>=(int)sizeof q)return -1;
     return fetch("https://query.wikidata.org/sparql?format=json&query=",q,body,cancel,ctx);
 }
+
+/* Fixed first-party HTTPS endpoint. No redirects, no user metadata. */
+#include <unistd.h>
+#include <errno.h>
+#define PACK_LIMIT (32u*1024u*1024u)
+typedef struct {int fd;unsigned bytes;int (*cancel)(void *);void (*update)(void *,unsigned);void *ctx;} pack_response;
+static size_t pack_receive(char *p,size_t size,size_t n,void *opaque){
+    pack_response *r=opaque;
+    if((r->cancel&&r->cancel(r->ctx))||(size&&n>(PACK_LIMIT-r->bytes)/size))return 0;
+    size_t bytes=size*n,done=0;
+    while(done<bytes){
+        ssize_t k=write(r->fd,p+done,bytes-done);
+        if(k<0&&errno==EINTR)continue;
+        if(k<=0)return 0;
+        done+=(size_t)k;
+    }
+    r->bytes+=(unsigned)bytes;
+    if(r->update)r->update(r->ctx,r->bytes);
+    return bytes;
+}
+static int pack_progress(void *opaque,double total,double received,double a,double b){
+    pack_response *r=opaque;(void)received;(void)a;(void)b;
+    return total>PACK_LIMIT||(r->cancel&&r->cancel(r->ctx));
+}
+int qz_pack_download(int fd,int (*cancel)(void *),void (*update)(void *,unsigned),void *ctx){
+    void *h=curl_easy_init();if(!h)return -1;
+    pack_response r={.fd=fd,.cancel=cancel,.update=update,.ctx=ctx};int result=-1;long status=0;
+    if(curl_easy_setopt(h,10002,"https://raw.githubusercontent.com/lampsonlnguyen/q2-quiiz/main/packs/entertainment.db")||
+       curl_easy_setopt(h,10065,"/etc/scrobble-ca.pem")||curl_easy_setopt(h,64,1L)||curl_easy_setopt(h,81,2L)||
+       curl_easy_setopt(h,99,1L)||curl_easy_setopt(h,78,15L)||curl_easy_setopt(h,13,120L)||
+       curl_easy_setopt(h,52,0L)||curl_easy_setopt(h,10018,"QUIIZ/0.1")||
+       curl_easy_setopt(h,20011,pack_receive)||curl_easy_setopt(h,10001,&r)||
+       curl_easy_setopt(h,43,0L)||curl_easy_setopt(h,20056,pack_progress)||curl_easy_setopt(h,10057,&r))goto done;
+    if(curl_easy_perform(h)||curl_easy_getinfo(h,0x200002,&status))goto done;
+    result=status==200&&r.bytes?0:status==404?404:-1;
+done:curl_easy_cleanup(h);return result;
+}

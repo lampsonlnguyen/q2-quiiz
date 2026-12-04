@@ -25,12 +25,13 @@ static int source_ok(const char *s){
     for(;*s;s++)if(*s<'0'||*s>'9')return 0;
     return 1;
 }
-static int budget(void *ctx){unsigned *n=ctx;return ++*n>100000;}
-int qz_pack_validate(const char *path,qz_pack_info *info){
-    struct stat st;sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0,rc;unsigned steps=0;
+typedef struct {unsigned steps;int (*cancel)(void *);void *ctx;} validation_budget;
+static int budget(void *ctx){validation_budget *b=ctx;return ++b->steps>100000||(b->cancel&&b->cancel(b->ctx));}
+int qz_pack_validate_cancel(const char *path,qz_pack_info *info,int (*cancel)(void *),void *ctx){
+    struct stat st;sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0,rc;validation_budget steps={.cancel=cancel,.ctx=ctx};
     qz_pack_info out={0};
     if(info)*info=out;
-    if(!bounded(path,&st))return -1;
+    if((cancel&&cancel(ctx))||!bounded(path,&st))return -1;
     if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
     sqlite3_busy_timeout(db,100);
     sqlite3_progress_handler(db,1000,budget,&steps);
@@ -43,6 +44,7 @@ int qz_pack_validate(const char *path,qz_pack_info *info){
     if(sqlite3_prepare_v2(db,"SELECT id,category,prompt,answer,wrong1,wrong2,wrong3,source,license FROM questions ORDER BY id",-1,&s,NULL)!=SQLITE_OK)goto done;
     sqlite3_int64 previous=0;
     while((rc=sqlite3_step(s))==SQLITE_ROW){
+        if(cancel&&cancel(ctx))goto done;
         sqlite3_int64 id=sqlite3_column_int64(s,0);
         if(sqlite3_column_type(s,0)!=SQLITE_INTEGER||id<=previous||id>0x0fffffffffffffffLL||out.movies+out.tv>=50000)goto done;
         previous=id;
@@ -58,6 +60,7 @@ int qz_pack_validate(const char *path,qz_pack_info *info){
     out.bytes=(unsigned)st.st_size;ok=1;
 done:sqlite3_finalize(s);sqlite3_close(db);if(ok&&info)*info=out;return ok?0:-1;
 }
+int qz_pack_validate(const char *path,qz_pack_info *info){return qz_pack_validate_cancel(path,info,NULL,NULL);}
 int qz_pack_install(const char *source,const char *dest){
     struct stat st,existing;
     if(!bounded(source,&st))return -1;

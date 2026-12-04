@@ -9,6 +9,7 @@
 #include "q2quiz/sync_job.h"
 #include "q2quiz/state.h"
 #include "q2quiz/pack.h"
+#include "q2quiz/pack_job.h"
 #define PACK_PATH "/mnt/mmc/.quiiz/entertainment.db"
 #define PACK_STAGE "/mnt/mmc/.quiiz/incoming.db"
 #define STATE_PATH "/mnt/mmc/.quiiz/state.db"
@@ -79,13 +80,18 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         char b[64];text(12,48,"Quiz Packs",dim,28);
         if(u->pack_bytes){snprintf(b,sizeof b,"Movies: %u  TV: %u",u->pack_movies,u->pack_tv);text(12,77,b,fg,28);}
         else text(12,77,"No valid installed pack",dim,28);
-        const char *items[]={"Install / update from SD","Remove entertainment pack","Back"};
-        for(int i=0;i<3;i++){rect(10,110+i*44,355,40,u->pack_row==(unsigned)i?sel:0x233349);text(22,122+i*44,items[i],fg,27);}
+        const char *items[]={"Install / update from SD","Remove entertainment pack","Download / update online","Back"};
+        for(int i=0;i<4;i++){rect(10,102+i*36,355,32,u->pack_row==(unsigned)i?sel:0x233349);text(22,110+i*36,items[i],fg,27);}
         text(12,255,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
-        text(12,282,"Local files - no Wi-Fi needed",dim,28);
+        text(12,282,"Play offline after install",dim,28);
     }else if(u->view==UI_PACK_CONFIRM){
-        wrap(12,85,u->pack_action?"Remove installed entertainment pack?":"Validate incoming.db and replace installed pack?",fg);
+        wrap(12,85,u->pack_action==2?"Download official pack from GitHub? Wi-Fi required.":u->pack_action?"Remove installed entertainment pack?":"Validate incoming.db and replace installed pack?",fg);
         text(12,200,"Centre: confirm",fg,28);text(12,230,"Back: cancel",dim,28);
+    }else if(u->view==UI_PACK_DOWNLOAD){
+        char b[64];text(12,75,"Entertainment pack",fg,28);
+        snprintf(b,sizeof b,"Received: %u KiB",u->download_bytes/1024);text(12,120,b,dim,28);
+        text(12,165,u->download_cancel?"Cancelling...":u->download_validating?"Validating database...":"Downloading via HTTPS...",fg,28);
+        text(12,270,"Back: cancel",dim,28);
     }else if(u->view==UI_PACK_WORK){
         text(12,100,"Checking local pack...",fg,28);
     }else if(u->view==UI_PACK_RESULT){
@@ -260,7 +266,7 @@ int main(void){
     if(fd<0)return 1;
     struct fb_var_screeninfo v;struct fb_fix_screeninfo f;void *map=MAP_FAILED;
     qz_catalog *catalog=NULL;
-    qz_audio audio={0};qz_cover cover={.fd=-1};qz_sync_job job;qz_sync_job_init(&job);
+    qz_audio audio={0};qz_cover cover={.fd=-1};qz_sync_job job;qz_sync_job_init(&job);qz_pack_job pack_job;qz_pack_job_init(&pack_job);
     if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
@@ -278,9 +284,10 @@ int main(void){
     while(!stop&&!u.quit){
         qz_view previous=u.view;
         unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
-        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER)))?100:-1);
+        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER)))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover,&job);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
+            else if(u.view==UI_PACK_DOWNLOAD){if(!strcmp(msg,"k u 170"))qz_pack_job_cancel(&pack_job);}
             else if(u.view==UI_SYNC_RUNNING){if(!strcmp(msg,"k u 170"))qz_sync_job_cancel(&job);}
             else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
             else if(!(u.view==UI_QUESTION&&u.kind==QZ_COVER&&cover.state!=2&&!strcmp(msg,"k u 218")))qz_ui_input(&u,msg,now_ms());}}
@@ -328,6 +335,17 @@ int main(void){
             }
             if(previous!=UI_RESULT&&u.view==UI_RESULT&&u.sound){if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);qz_audio_cue(&audio,QZ_CUE_FINISH,now);}
             if(audio.cue!=QZ_CUE_NONE&&(u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
+            if(u.view==UI_PACK_DOWNLOAD){
+                int start=pack_job.running?0:qz_pack_job_start(&pack_job);
+                if(start){strcpy(u.message,start==-2?"Offline. Connect Wi-Fi to download.":"Could not start download.");u.view=UI_PACK_RESULT;}
+                else if(qz_pack_job_poll(&pack_job)){
+                    int result=atomic_load(&pack_job.result);
+                    strcpy(u.message,result==0?"Entertainment pack installed.":result==1?"Cancelled. Existing pack kept.":result==404?"Official pack not published yet.":"Download failed. Existing pack kept.");
+                    u.view=UI_PACK_RESULT;
+                }else{
+                    u.download_bytes=atomic_load(&pack_job.bytes);u.download_validating=atomic_load(&pack_job.validating);u.download_cancel=atomic_load(&pack_job.cancel);
+                }
+            }
             if(u.view==UI_PACK_WORK){
                 render(&u,&cover,&job);
                 int result=u.pack_action?qz_pack_remove(PACK_PATH):qz_pack_install(PACK_STAGE,PACK_PATH);
@@ -348,6 +366,7 @@ int main(void){
     }
     rc=0;
 done:
+    qz_pack_job_stop(&pack_job);
     qz_sync_job_stop(&job);
     qz_cover_stop(&cover);
     qz_audio_stop(&audio);
