@@ -1,6 +1,8 @@
 #include "q2quiz/pack_job.h"
 #include "q2quiz/net.h"
 #include "q2quiz/pack.h"
+#include "q2quiz/digest.h"
+#include <string.h>
 #include "q2quiz/sync_job.h"
 #include <unistd.h>
 #include <stdlib.h>
@@ -10,19 +12,25 @@ static int cancelled(void *ctx){qz_pack_job *j=ctx;return atomic_load(&j->cancel
 static void progress(void *ctx,unsigned bytes){qz_pack_job *j=ctx;atomic_store(&j->bytes,bytes);}
 static void *worker(void *ctx){
     qz_pack_job *j=ctx;char temp[]=DEST ".download.XXXXXX";
-    int fd=mkstemp(temp),result=-1;
+    char expected[65],actual[65];
+    int result=qz_pack_checksum(expected,cancelled,j);
+    if(!result&&!qz_digest_file(DEST,actual,cancelled,j)&&!strcmp(expected,actual)&&!qz_pack_validate_cancel(DEST,NULL,cancelled,j)){result=2;goto finished;}
+    if(result||cancelled(j))goto finished;
+    result=-1;int fd=mkstemp(temp);
     if(fd>=0){
         result=qz_pack_download(fd,cancelled,progress,j);
         if(!result&&fsync(fd))result=-1;
         if(close(fd)&&!result)result=-1;
         if(!result&&!cancelled(j)){
             atomic_store(&j->validating,1);
-            if(qz_pack_validate_cancel(temp,NULL,cancelled,j))result=-1;
+            if(qz_digest_file(temp,actual,cancelled,j)||strcmp(expected,actual))result=-3;
+            else if(qz_pack_validate_cancel(temp,NULL,cancelled,j))result=-1;
             else if(!cancelled(j)){if(rename(temp,DEST))result=-1;else result=0;}
             else result=1;
         }else if(cancelled(j))result=1;
         unlink(temp);
     }
+finished:
     if(result&&cancelled(j))result=1;
     atomic_store(&j->result,result);atomic_store(&j->done,1);return NULL;
 }

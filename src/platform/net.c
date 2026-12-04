@@ -108,3 +108,24 @@ int qz_pack_download(int fd,int (*cancel)(void *),void (*update)(void *,unsigned
     result=status==200&&r.bytes?0:status==404?404:-1;
 done:curl_easy_cleanup(h);return result;
 }
+
+#include "q2quiz/digest.h"
+typedef struct {char text[65];unsigned used;} checksum_response;
+static size_t checksum_receive(char *p,size_t size,size_t n,void *opaque){
+    checksum_response *r=opaque;
+    if(size&&n>(sizeof r->text-r->used)/size)return 0;
+    size_t bytes=size*n;memcpy(r->text+r->used,p,bytes);r->used+=(unsigned)bytes;return bytes;
+}
+int qz_pack_checksum(char hex[65],int (*cancel)(void *),void *ctx){
+    void *h=curl_easy_init();if(!h)return -1;
+    checksum_response r={0};response progress_ctx={.cancel=cancel,.ctx=ctx};int result=-1;long status=0;
+    if(curl_easy_setopt(h,10002,"https://raw.githubusercontent.com/lampsonlnguyen/q2-quiiz/main/packs/entertainment.sha256")||
+       curl_easy_setopt(h,10065,"/etc/scrobble-ca.pem")||curl_easy_setopt(h,64,1L)||curl_easy_setopt(h,81,2L)||
+       curl_easy_setopt(h,99,1L)||curl_easy_setopt(h,78,15L)||curl_easy_setopt(h,13,30L)||curl_easy_setopt(h,52,0L)||
+       curl_easy_setopt(h,10018,"QUIIZ/0.1")||curl_easy_setopt(h,20011,checksum_receive)||curl_easy_setopt(h,10001,&r)||
+       curl_easy_setopt(h,43,0L)||curl_easy_setopt(h,20056,progress)||curl_easy_setopt(h,10057,&progress_ctx))goto done;
+    if(curl_easy_perform(h)||curl_easy_getinfo(h,0x200002,&status))goto done;
+    if(status==404)result=404;
+    else if(status==200)result=qz_digest_parse(r.text,r.used,hex);
+done:curl_easy_cleanup(h);return result;
+}

@@ -340,7 +340,7 @@ int main(void){
                 if(start){strcpy(u.message,start==-2?"Offline. Connect Wi-Fi to download.":"Could not start download.");u.view=UI_PACK_RESULT;}
                 else if(qz_pack_job_poll(&pack_job)){
                     int result=atomic_load(&pack_job.result);
-                    strcpy(u.message,result==0?"Entertainment pack installed.":result==1?"Cancelled. Existing pack kept.":result==404?"Official pack not published yet.":"Download failed. Existing pack kept.");
+                    strcpy(u.message,result==0?"Entertainment pack installed.":result==1?"Cancelled. Existing pack kept.":result==2?"Installed pack is up to date.":result==-3?"Checksum mismatch. Existing pack kept.":result==404?"Official pack not published yet.":"Download failed. Existing pack kept.");
                     u.view=UI_PACK_RESULT;
                 }else{
                     u.download_bytes=atomic_load(&pack_job.bytes);u.download_validating=atomic_load(&pack_job.validating);u.download_cancel=atomic_load(&pack_job.cancel);

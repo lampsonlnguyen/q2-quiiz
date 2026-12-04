@@ -10,9 +10,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tests/import_check.py
       - run: python3 tools/import_entertainment.py build/entertainment.json --limit 200 --pack build/entertainment.db
+      - run: python3 -c "import hashlib,pathlib; p=pathlib.Path('build/entertainment.db'); p.with_suffix('.sha256').write_text(hashlib.sha256(p.read_bytes()).hexdigest()+'\\n')"
       - uses: actions/upload-artifact@v4
         with:
           name: entertainment-pack
           path: |
             build/entertainment.json
             build/entertainment.db
+            build/entertainment.sha256
