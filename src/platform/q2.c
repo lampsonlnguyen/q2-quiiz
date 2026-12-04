@@ -7,6 +7,8 @@
 #include "q2quiz/audio.h"
 #include "q2quiz/cover.h"
 #include "q2quiz/sync_job.h"
+#include "q2quiz/state.h"
+#define STATE_PATH "/mnt/mmc/.quiiz/state.db"
 #include <linux/fb.h>
 #include <sys/mman.h>
 #include <sys/ioctl.h>
@@ -66,10 +68,23 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Exit"};
         text(12,48,"Local questions",dim,28);
         int first=u->menu>=10?(int)u->menu-9:0;
-        for(int i=0;i<10&&first+i<14;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+        for(int i=0;i<10&&first+i<15;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+    }else if(u->view==UI_SCORES){
+        static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix"};
+        qz_record best;char b[64];
+        text(12,48,"High Scores",dim,28);
+        text(12,80,names[u->score_row],fg,28);
+        const char *levels[]={"Normal","Easy","Hard"};
+        snprintf(b,sizeof b,"%s / %u questions",levels[u->difficulty],u->round_length);text(12,110,b,dim,28);
+        if(!qz_record_load(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->round_length,u->variety,&best)){
+            snprintf(b,sizeof b,"Best points: %u",best.points);text(12,155,b,fg,28);
+            snprintf(b,sizeof b,"Best correct: %u",best.correct);text(12,185,b,fg,28);
+            snprintf(b,sizeof b,"Rounds played: %u",best.played);text(12,215,b,fg,28);
+        }else text(12,155,"Score storage unavailable",dim,28);
+        text(12,265,"Wheel: change category",dim,28);text(12,288,"Back: menu",dim,28);
     }else if(u->view==UI_SETTINGS){
         char b[64];const char *difficulty[]={"Normal","Easy","Hard"};
         const char *variety[]={"Multiple choice","Mixed","More variety"};
@@ -182,10 +197,13 @@ int main(void){
     title_screen(1);
     qz_catalog_open(&catalog,"/mnt/data/database.db");
     qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
+    qz_settings_load(STATE_PATH,&u);
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
     uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;
     while(!stop&&!u.quit){
+        qz_view previous=u.view;
+        unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety;
         int ready=poll(&p,1,(u.view==UI_SYNC_RUNNING||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER)))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover,&job);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
@@ -223,6 +241,8 @@ int main(void){
                 qz_audio_tick(&audio,now);
                 if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
+            if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety)qz_settings_save(STATE_PATH,&u);
+            if(previous!=UI_RESULT&&u.view==UI_RESULT)qz_record_save(STATE_PATH,&u);
             render(&u,&cover,&job);
             if(u.view==UI_QUESTION&&u.question.audio_path[0])
                 text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);

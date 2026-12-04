@@ -101,7 +101,8 @@ void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==13){u->quit=1;return;}
+        if(u->menu==14){u->quit=1;return;}
+        if(u->menu==13){u->score_row=0;u->view=UI_SCORES;return;}
         if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
@@ -129,11 +130,12 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS)return;
+        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?14:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?15:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=4;}
+        if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
         while(u->wheel<=-50){*sel=(*sel+nsel-1)%nsel;u->wheel+=50;}

@@ -53,3 +53,6 @@ Every fifth question attempts a randomly selected alternate format: spell the an
 
 ## Quiz settings (M6.2)
 Settings offers Easy/Normal/Hard timers (30/20/12 seconds for choice questions, 90/60/45 for typing), 5/10/20-question rounds, and Multiple Choice/Mixed/More Variety (alternate formats attempted never/every fifth/every second question). Practice remains untimed. Difficulty currently changes time pressure only, not content difficulty. Settings are session-local until persistence is added. The keyboard shows nearby characters, the insertion cursor and a submit slot; Play submits immediately on typing questions. True/false now balances true and false statements equally.
+
+## Persistent settings and records (M6.3)
+Settings and personal records are stored in `.quiiz/state.db`, separate from firmware and trivia databases. High Scores shows best points, best correct count and completed rounds by quiz category, current difficulty, round length and answer variety. Practice and incomplete rounds do not count. Settings are saved when changed. No account, network or cloud leaderboard is involved. SQLite storage errors are nonfatal; settings-save errors are not yet surfaced in UI.
