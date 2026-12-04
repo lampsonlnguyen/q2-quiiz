@@ -51,9 +51,13 @@ static void rect(int x,int y,int w,int h,uint32_t color){
 static void text(int x,int y,const char *s,uint32_t c,int max){
     for(int i=0;*s&&i<max;i++){
         unsigned ch=(unsigned char)*s++;
-        if(ch>=128){while(((unsigned char)*s&0xc0)==0x80)s++;ch='?';}
-        if(ch<32||ch>126)ch='?';
-        for(int row=0;row<8;row++)for(int col=0;col<8;col++)if(glyphs[ch-32][row]&(1u<<col))rect(x+i*12+col,y+row*2,1,2,c);
+        if(ch>=0xc2&&ch<=0xdf&&((unsigned char)*s&0xc0)==0x80){
+            ch=((ch&31)<<6)|((unsigned char)*s++&63);
+        }else if(ch>=0xe0&&ch<=0xef&&((unsigned char)s[0]&0xc0)==0x80&&((unsigned char)s[1]&0xc0)==0x80){
+            ch=((ch&15)<<12)|(((unsigned char)s[0]&63)<<6)|((unsigned char)s[1]&63);s+=2;
+        }else if(ch>=128){while(((unsigned char)*s&0xc0)==0x80)s++;ch='?';}
+        unsigned gi=ch>=32&&ch<=126?ch-32:ch>=160&&ch<=591?95+ch-160:ch>=0x1ea0&&ch<=0x1ef9?527+ch-0x1ea0:'?'-32;
+        for(int row=0;row<8;row++)for(int col=0;col<8;col++)if(glyphs[gi][row]&(1u<<col))rect(x+i*12+col,y+row*2,1,2,c);
     }
 }
 static void title_screen(int loading){
