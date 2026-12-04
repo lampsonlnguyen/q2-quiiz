@@ -13,3 +13,22 @@ assert all("Ambiguous" not in q["prompt"] and "Film 1 " not in q["prompt"] for q
 assert data==questions("movie",{"results":{"bindings":list(reversed(rows))}})
 assert "Q11424" in sparql("movie",200)
 assert "Q5398426" in sparql("tv",200)
+
+from import_entertainment import person_questions,person_sparql
+def credit(w,t,p,n):
+    return {"work":{"value":"http://www.wikidata.org/entity/Q"+str(w)},
+            "workLabel":{"value":t},"person":{"value":"http://www.wikidata.org/entity/Q"+str(p)},
+            "personLabel":{"value":n}}
+credits=[credit(i,"Title "+str(i),100+i,"Actor "+str(i)) for i in range(1,7)]
+credits.append(credit(1,"Title 1",102,"Actor 2"))
+payload={"results":{"bindings":credits}}
+cast=person_questions("movie","cast",payload)
+assert len(cast)==6
+q=next(q for q in cast if q["prompt"].endswith("Title 1?"))
+assert q["answer"] in ("Actor 1","Actor 2")
+assert not set(q["wrong"]) & {"Actor 1","Actor 2"}
+directors=person_questions("movie","director",payload)
+assert len(directors)==5
+assert cast==person_questions("movie","cast",{"results":{"bindings":list(reversed(credits))}})
+assert "wdt:P57" in person_sparql("movie",200,"director")
+assert "wdt:P161" in person_sparql("tv",200,"cast")

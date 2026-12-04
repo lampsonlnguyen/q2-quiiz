@@ -34,8 +34,8 @@ def sparql(category, limit):
       SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }}
     }} ORDER BY ?work"""
 
-def fetch(category, limit):
-    query = sparql(category, limit)
+def fetch(category, limit, role=None):
+    query = person_sparql(category, limit, role) if role else sparql(category, limit)
     url = "https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": query, "format": "json"})
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
     time.sleep(1.1)
@@ -82,6 +82,75 @@ def questions(category, payload, seed=2026):
                         source="https://www.wikidata.org/wiki/"+ident,license="CC0"))
     return out
 
+def person_sparql(category, limit, role):
+    kind = TYPES[category]
+    prop = {"director":"P57","cast":"P161"}[role]
+    # Limit works, not people: never truncate a cast list to manufacture distractors.
+    return f"""SELECT DISTINCT ?work ?workLabel ?person ?personLabel WHERE {{
+      {{ SELECT ?work WHERE {{
+         ?work wdt:P31 wd:{kind}; wikibase:sitelinks ?links .
+         FILTER(?links >= 20)
+      }} ORDER BY DESC(?links) ?work LIMIT {limit} }}
+      ?work wdt:{prop} ?person .
+      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }}
+    }} ORDER BY ?work ?person"""
+
+def person_questions(category, role, payload, seed=2026):
+    if role not in ("director","cast"):
+        raise ValueError("unsupported role")
+    rows = payload["results"]["bindings"]
+    if len(rows)>40000:
+        raise ValueError("too many person results")
+    titles=collections.defaultdict(set)
+    people=collections.defaultdict(set)
+    credits=collections.defaultdict(set)
+    def qid(url):
+        if url.startswith(PREFIX) and re.fullmatch(r"Q[1-9][0-9]*",url[len(PREFIX):]):
+            return url[len(PREFIX):]
+        raise ValueError("invalid entity URI")
+    def label_ok(label,ident,limit):
+        # Current device font is ASCII. Reject clipped or unreadable names.
+        return bool(label and label!=ident and len(label)<=limit and label.isascii()
+                    and all(32<=ord(c)<127 for c in label))
+    for row in rows:
+        work=qid(row["work"]["value"])
+        person=qid(row["person"]["value"])
+        title=row["workLabel"]["value"].strip()
+        name=row["personLabel"]["value"].strip()
+        titles[work].add(title)
+        people[person].add(name)
+        credits[work].add(person)
+    # Count title collisions even when one work has unusable people.
+    title_counts=collections.Counter(t.casefold() for ts in titles.values() for t in ts)
+    labels={p:next(iter(ns)) for p,ns in people.items() if len(ns)==1}
+    name_ids=collections.defaultdict(set)
+    for p,ns in people.items():
+        for name in ns:
+            name_ids[name.casefold()].add(p)
+    usable={p:n for p,n in labels.items() if label_ok(n,p,27) and len(name_ids[n.casefold()])==1}
+    rng=random.Random(seed)
+    out=[]
+    for work,ts in sorted(titles.items()):
+        if len(ts)!=1:
+            continue
+        title=next(iter(ts))
+        if not label_ok(title,work,55) or title_counts[title.casefold()]!=1:
+            continue
+        credited=credits[work]
+        if role=="director" and len(credited)!=1:
+            continue
+        correct=sorted(credited & usable.keys())
+        # Exclude every known credit, including people whose labels were rejected.
+        blocked={name.casefold() for p in credited for name in people[p]}
+        wrong=sorted(n for p,n in usable.items() if p not in credited and n.casefold() not in blocked)
+        if not correct or len(wrong)<3:
+            continue
+        answer=usable[rng.choice(correct)]
+        prompt=(f"Who directed {title}?" if role=="director" else f"Who is in the cast of {title}?")
+        out.append(dict(category=category,prompt=prompt,answer=answer,wrong=rng.sample(wrong,3),
+                        source="https://www.wikidata.org/wiki/"+work,license="CC0"))
+    return out
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("output",type=pathlib.Path,help="reviewable question JSON")
@@ -93,6 +162,9 @@ def main():
     data=[]
     for category in TYPES:
         data.extend(questions(category,fetch(category,a.limit)))
+        if category=='movie':
+            data.extend(person_questions(category,'director',fetch(category,a.limit,'director')))
+        data.extend(person_questions(category,'cast',fetch(category,a.limit,'cast')))
     if not data:
         raise ValueError("no unambiguous questions returned")
     a.output.parent.mkdir(parents=True,exist_ok=True)
