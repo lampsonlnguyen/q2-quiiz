@@ -84,7 +84,7 @@ def questions(category, payload, seed=2026):
 
 def person_sparql(category, limit, role):
     kind = TYPES[category]
-    prop = {"director":"P57","cast":"P161"}[role]
+    prop = {"director":"P57","cast":"P161","composer":"P86","creator":"P170"}[role]
     # Limit works, not people: never truncate a cast list to manufacture distractors.
     return f"""SELECT DISTINCT ?work ?workLabel ?person ?personLabel WHERE {{
       {{ SELECT ?work WHERE {{
@@ -96,7 +96,7 @@ def person_sparql(category, limit, role):
     }} ORDER BY ?work ?person"""
 
 def person_questions(category, role, payload, seed=2026):
-    if role not in ("director","cast"):
+    if role not in ("director","cast","composer","creator"):
         raise ValueError("unsupported role")
     rows = payload["results"]["bindings"]
     if len(rows)>40000:
@@ -137,7 +137,7 @@ def person_questions(category, role, payload, seed=2026):
         if not label_ok(title,work,55) or title_counts[title.casefold()]!=1:
             continue
         credited=credits[work]
-        if role=="director" and len(credited)!=1:
+        if role!="cast" and len(credited)!=1:
             continue
         correct=sorted(credited & usable.keys())
         # Exclude every known credit, including people whose labels were rejected.
@@ -146,7 +146,7 @@ def person_questions(category, role, payload, seed=2026):
         if not correct or len(wrong)<3:
             continue
         answer=usable[rng.choice(correct)]
-        prompt=(f"Who directed {title}?" if role=="director" else f"Who is in the cast of {title}?")
+        prompt={"director":f"Who directed {title}?","cast":f"Who is in the cast of {title}?","composer":f"Who composed music for {title}?","creator":f"Who created the TV show {title}?"}[role]
         out.append(dict(category=category,prompt=prompt,answer=answer,wrong=rng.sample(wrong,3),
                         source="https://www.wikidata.org/wiki/"+work,license="CC0"))
     return out
@@ -165,6 +165,8 @@ def main():
         if category=='movie':
             data.extend(person_questions(category,'director',fetch(category,a.limit,'director')))
         data.extend(person_questions(category,'cast',fetch(category,a.limit,'cast')))
+        role = 'composer' if category == 'movie' else 'creator'
+        data.extend(person_questions(category,role,fetch(category,a.limit,role)))
     if not data:
         raise ValueError("no unambiguous questions returned")
     a.output.parent.mkdir(parents=True,exist_ok=True)
