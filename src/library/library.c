@@ -170,6 +170,7 @@ static qz_status pack_question(qz_rng *r,qz_kind kind,const uint64_t *exclude,si
     if(stat(path,&st)||!S_ISREG(st.st_mode)||st.st_size>32*1024*1024)return QZ_UNAVAILABLE;
     if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK){result=QZ_UNAVAILABLE;goto done;}
     sqlite3_busy_timeout(db,250);
+    sqlite3_exec(db,"PRAGMA cache_size=-512; PRAGMA temp_store=FILE;",NULL,NULL,NULL);
     if(sqlite3_prepare_v2(db,"PRAGMA user_version",-1,&s,NULL)!=SQLITE_OK||sqlite3_step(s)!=SQLITE_ROW||sqlite3_column_int(s,0)!=1){result=QZ_INVALID;goto done;}
     sqlite3_finalize(s);s=NULL;
     if(sqlite3_prepare_v2(db,"SELECT id,prompt,answer,wrong1,wrong2,wrong3 FROM questions WHERE category IN ('movie','tv') AND (?='' OR category=?) ORDER BY id",-1,&s,NULL)!=SQLITE_OK)goto done;

@@ -38,7 +38,15 @@ static unsigned now_ms(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t)
 static uint32_t *fb;
 static unsigned stride;
 static void rect(int x,int y,int w,int h,uint32_t color){
-    for(int a=x;a<x+w&&a<W;a++)for(int b=y;b<y+h&&b<H;b++)if(a>=0&&b>=0)fb[a*stride+H-1-b]=color;
+    if(w<=0||h<=0)return;
+    int right=x+w<W?x+w:W,bottom=y+h<H?y+h:H;
+    if(x<0)x=0;
+    if(y<0)y=0;
+    if(x>=right||y>=bottom)return;
+    for(int a=x;a<right;a++){
+        uint32_t *dst=fb+(size_t)a*stride+H-bottom;
+        for(int b=y;b<bottom;b++)*dst++=color;
+    }
 }
 static void text(int x,int y,const char *s,uint32_t c,int max){
     for(int i=0;*s&&i<max;i++){
@@ -50,7 +58,7 @@ static void text(int x,int y,const char *s,uint32_t c,int max){
 }
 static void title_screen(int loading){
     rect(0,0,W,H,0x0c0825);
-    for(int y=0;y<264;y++)for(int x=0;x<W;x++){
+    for(int x=0;x<W;x++)for(int y=263;y>=0;y--){
         uint16_t p=title_pixels[y*W+x];
         unsigned r=(p>>11)&31,g=(p>>5)&63,b=p&31;
         fb[x*stride+H-1-y]=((r*255/31)<<16)|((g*255/63)<<8)|(b*255/31);
@@ -283,10 +291,13 @@ int main(void){
     uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
     while(!stop&&!u.quit){
         qz_view previous=u.view;
+        int old_audio=audio.state,old_cover=cover.state;
+        unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
+        int old_validating=u.download_validating,old_cancel=u.download_cancel;
         unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
-        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER)))?100:-1);
+        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||(u.kind==QZ_COVER&&cover.state!=2))))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
-        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover,&job);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
+        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(u.view==UI_PACK_DOWNLOAD){if(!strcmp(msg,"k u 170"))qz_pack_job_cancel(&pack_job);}
             else if(u.view==UI_SYNC_RUNNING){if(!strcmp(msg,"k u 170"))qz_sync_job_cancel(&job);}
             else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
@@ -359,8 +370,13 @@ int main(void){
                 if(u.daily){if(qz_daily_save(STATE_PATH,&u))strcpy(u.message,"Could not save daily result.");}
                 else qz_record_save(STATE_PATH,&u);
             }
-            render(&u,&cover,&job);
-            if(u.view==UI_QUESTION&&u.question.audio_path[0])
+            int redraw=ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
+                (u.view==UI_QUESTION&&!u.practice)||
+                (u.view==UI_FEEDBACK&&now-u.feedback_at<600)||
+                (u.view==UI_SYNC_RUNNING&&old_progress!=atomic_load(&job.completed))||
+                (u.view==UI_PACK_DOWNLOAD&&(old_download!=u.download_bytes||old_validating!=u.download_validating||old_cancel!=u.download_cancel));
+            if(redraw)render(&u,&cover,&job);
+            if(redraw&&u.view==UI_QUESTION&&u.question.audio_path[0])
                 text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
         }
     }

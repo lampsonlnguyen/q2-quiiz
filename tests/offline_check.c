@@ -3,6 +3,8 @@
 #include <sqlite3.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include <unistd.h>
 int main(int argc,char **argv){
     assert(argc==3);
     sqlite3 *db=NULL;assert(sqlite3_open(argv[1],&db)==SQLITE_OK);
@@ -18,5 +20,23 @@ int main(int argc,char **argv){
     sqlite3_close(db);
     assert(qz_catalog_question(c,&r,QZ_FACT,NULL,0,&q)==QZ_OK);
     assert(strstr(q.prompt,"Where did"));
+    char pack[1024];assert(snprintf(pack,sizeof pack,"%s.pack",argv[2])<(int)sizeof pack);
+    assert(!setenv("QUIIZ_PACK",pack,1));
+    assert(qz_catalog_question(c,&r,QZ_MOVIE,NULL,0,&q)==QZ_UNAVAILABLE);
+    assert(qz_catalog_question(c,&r,QZ_ARTIST,NULL,0,&q)==QZ_OK);
+    FILE *bad=fopen(pack,"wb");assert(bad);assert(fputs("broken database",bad)>=0);assert(!fclose(bad));
+    assert(qz_catalog_question(c,&r,QZ_ENTERTAINMENT,NULL,0,&q)!=QZ_OK);
+    assert(qz_catalog_question(c,&r,QZ_ALBUM,NULL,0,&q)==QZ_OK);
+    assert(!unlink(pack));
+    assert(sqlite3_open(pack,&db)==SQLITE_OK);
+    assert(sqlite3_exec(db,"PRAGMA user_version=1; CREATE TABLE questions(id INTEGER PRIMARY KEY,category,prompt,answer,wrong1,wrong2,wrong3); INSERT INTO questions VALUES(1,'movie','Movie?','A','B','C','D'),(2,'tv','TV?','E','F','G','H');",0,0,0)==SQLITE_OK);
+    sqlite3_close(db);
+    assert(qz_catalog_question(NULL,&r,QZ_MOVIE,NULL,0,&q)==QZ_OK);
+    assert(!strcmp(q.choices[q.correct],"A"));
+    uint64_t id=q.id;
+    assert(qz_catalog_question(NULL,&r,QZ_MOVIE,&id,1,&q)==QZ_EMPTY);
+    assert(qz_catalog_question(NULL,&r,QZ_TV,NULL,0,&q)==QZ_OK);
+    assert(!strcmp(q.choices[q.correct],"E"));
+    assert(!unlink(pack));
     qz_catalog_close(c);return 0;
 }
