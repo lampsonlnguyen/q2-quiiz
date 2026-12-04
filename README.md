@@ -86,3 +86,10 @@ Audio and artwork selection now samples up to 32 candidate paths before filesyst
 
 ## M8.1 — practice and media readiness
 Practice now opens an untimed category picker, including offline Movies, TV and Entertainment Mix without a music catalog. Practice rounds do not update competitive records. The question clock and answer confirmation wait for a cover or audio sink readiness; this is a software readiness signal, not measured audible onset. Hardware validation remains deferred to M7.
+
+
+## M7.4 device profiling
+
+Create an empty `.quiiz/profile.enable` file on the SD card, launch Quiiz, play a representative session, then exit normally. Read `.quiiz/profile.log`. Remove the marker to disable profiling. Each exit replaces the previous report. CPU utilization (one core = 100%) is `(self_cpu_us + child_cpu_us) / (elapsed_ms * 10)`. Child RSS is the maximum of reaped children, not combined concurrent memory; audio launch timing does not measure audible playback. No battery percentage or power estimate is inferred from CPU time.
+
+Device acceptance: compare idle menu, timed and practice trivia, album covers, 100 rounds, audio snippets and cues with wired/Bluetooth/USB output. Repeat with a 50,000-track library. Record firmware version, brightness, output, Wi-Fi state and battery start/end over matched-duration runs. Compare with profiling disabled. Check the 24 MiB working-memory and 100 ms response targets using device measurements; report audible startup separately against the 2 s target. Preserve the report before another run. A forced kill may prevent report creation.
