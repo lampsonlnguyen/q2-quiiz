@@ -33,6 +33,10 @@ static void child_setup(void){
 }
 static void terminate(pid_t *p){
     if(*p>0){
+        /* Reap first: never signal a child already collected elsewhere. */
+        pid_t r;
+        do { r=waitpid(*p,NULL,WNOHANG); } while(r<0&&errno==EINTR);
+        if(r!=0){*p=0;return;}
         kill(*p,SIGKILL);
         while(waitpid(*p,NULL,0)<0&&errno==EINTR){}
         *p=0;
@@ -47,7 +51,11 @@ static int exited(pid_t *p){
 }
 static void release(qz_audio *a){
     terminate(&a->decoder);terminate(&a->sink);
-    if(a->state==1||a->state==2)request("music\n");
+    if(a->state==1||a->state==2){
+        /* Retry transient handoff failures before discarding ownership state. */
+        for(int i=0;i<3;i++)if(!request("music\n"))return;
+        perror("QUIIZ: audio handoff to music failed");
+    }
 }
 void qz_audio_stop(qz_audio *a){release(a);a->state=0;}
 int qz_audio_begin(qz_audio *a,const char *path,unsigned offset,unsigned now){
