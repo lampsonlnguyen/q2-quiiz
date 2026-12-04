@@ -1,0 +1,51 @@
+name: Native Q2 build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make gcc binutils python3 python3-venv python3-pil fonts-dejavu-core libsqlite3-dev squashfs-tools curl zip unzip file
+      - name: Host checks
+        run: make check
+      - uses: actions/cache@v4
+        id: sysroot
+        with:
+          path: ~/.cache/q2/sysroot
+          key: q2-quiiz-v136-ubuntu24-v1
+      - name: Prepare firmware sysroot
+        if: steps.sysroot.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/downloader"
+          "$RUNNER_TEMP/downloader/bin/pip" install gdown==5.2.0
+          "$RUNNER_TEMP/downloader/bin/gdown" 1HyST2-QkhUa6BdJP_ljBjkICxd-u8act -O "$RUNNER_TEMP/stock.zip"
+          bash tools/mksysroot.sh "$RUNNER_TEMP/stock.zip" "$HOME/.cache/q2/sysroot"
+      - name: Compile native card app
+        run: make q2 Q2_SQLITE="$HOME/.cache/q2/sysroot/lib/libsqlite3.so.0" Q2_CURL="$HOME/.cache/q2/sysroot/lib/libcurl.so.4"
+      - name: Validate package
+        run: |
+          unzip -t dist/quiiz.zip
+          file dist/.quiiz/q2-quiiz | grep -E 'ELF 32-bit LSB.*MIPS'
+          readelf -l dist/.quiiz/q2-quiiz | grep -F '/lib/ld-linux-mipsn8.so.1'
+          readelf -d dist/.quiiz/q2-quiiz
+          python3 tools/verify_card.py dist/quiiz.zip
+          cd dist
+          sha256sum quiiz.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quiiz-card-app
+          path: |
+            dist/quiiz.zip
+            dist/SHA256SUMS
+          if-no-files-found: error

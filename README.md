@@ -77,3 +77,6 @@ The online installer first retrieves `packs/entertainment.sha256` over verified 
 
 ## Native performance pass (M7.1)
 Framebuffer fills clip once per rectangle and write contiguous physical scanline spans. Title rendering follows the rotated panel's memory order. Static screens avoid timeout-driven redraws when only background audio is being serviced; timed questions and feedback animations still refresh. The entertainment reader targets a 512 KiB SQLite page cache. Offline regression tests cover absent/corrupt entertainment packs, unaffected local music questions, and valid pack playback without a music catalog. Actual CPU, RAM and battery gains require physical measurement. Pack downloads remain optional; public-key signing is not required for the planned first release.
+
+## Automated native builds (M7.2)
+The Native Q2 build workflow runs host checks, prepares a firmware V1.36 sysroot using the same pinned stock archive and Debian headers as q2-utilities-app, builds the MIPS executable, verifies the install ZIP and uploads `quiiz-card-app` containing `quiiz.zip` and `SHA256SUMS`. No tag or release is automatically published yet. The native build must pass before a first alpha can be released. Physical testing remains necessary.
