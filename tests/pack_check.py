@@ -23,3 +23,19 @@ with tempfile.TemporaryDirectory() as d:
     else:
         raise AssertionError("duplicate accepted")
     assert out.read_bytes()==before
+
+    for invalid in (
+        json.dumps([{**q,"wrong":"BCD"}]),
+        json.dumps([{**q,"wrong":["B","C"]}]),
+        json.dumps([{**q,"extra":True}]),
+        json.dumps([{**q,"prompt":"bad\x7ftext"}]),
+        json.dumps([q]).replace('"category": "movie"', '"category": "tv", "category": "movie"'),
+    ):
+        src.write_text(invalid,encoding="utf-8")
+        try:
+            m.build(src,out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid community question accepted")
+        assert out.read_bytes()==before
