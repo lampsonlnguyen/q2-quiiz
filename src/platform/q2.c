@@ -293,10 +293,49 @@ static void daily_prepare(qz_ui *u){
     u->daily_kind=u->catalog?QZ_ARTIST:QZ_ENTERTAINMENT;
     qz_daily_load(STATE_PATH,u);
 }
+/* Opt-in diagnostics: no periodic wakeups or SD writes during gameplay.
+ * Create /mnt/mmc/.quiiz/profile.enable before launching to collect one summary.
+ * CPU includes reaped audio/cover children; RSS values are separate maxima,
+ * not a simultaneous total. Battery drain requires an external device run. */
+#include <sys/resource.h>
+#include <sys/stat.h>
+static struct {
+    int enabled;
+    unsigned start, frames, render_max, input_max, audio_starts, audio_errors, audio_launch_max;
+    struct rusage self, children;
+} profile;
+static void profile_init(void){
+    profile.enabled=access("/mnt/mmc/.quiiz/profile.enable",F_OK)==0;
+    if(!profile.enabled)return;
+    profile.start=now_ms();
+    getrusage(RUSAGE_SELF,&profile.self);
+    getrusage(RUSAGE_CHILDREN,&profile.children);
+}
+static unsigned long long cpu_us(const struct rusage *r){
+    return (unsigned long long)r->ru_utime.tv_sec*1000000ULL+r->ru_utime.tv_usec+
+           (unsigned long long)r->ru_stime.tv_sec*1000000ULL+r->ru_stime.tv_usec;
+}
+static void profile_finish(void){
+    if(!profile.enabled)return;
+    struct rusage self={0},children={0};
+    if(getrusage(RUSAGE_SELF,&self)||getrusage(RUSAGE_CHILDREN,&children))return;
+    FILE *out=fopen("/mnt/mmc/.quiiz/profile.log.tmp","w");
+    if(!out)return;
+    int n=fprintf(out,"elapsed_ms=%u\nself_cpu_us=%llu\nchild_cpu_us=%llu\nself_peak_rss_kib=%ld\nchild_peak_rss_kib=%ld\nredraws=%u\nmax_render_ms=%u\nmax_input_to_render_ms=%u\naudio_launches=%u\naudio_errors=%u\nmax_audio_request_to_launch_ms=%u\n",
+        now_ms()-profile.start,cpu_us(&self)-cpu_us(&profile.self),
+        cpu_us(&children)-cpu_us(&profile.children),self.ru_maxrss,children.ru_maxrss,
+        profile.frames,profile.render_max,profile.input_max,profile.audio_starts,
+        profile.audio_errors,profile.audio_launch_max);
+    int err=fclose(out);
+    if(n>=0&&!err)rename("/mnt/mmc/.quiiz/profile.log.tmp","/mnt/mmc/.quiiz/profile.log");
+    else unlink("/mnt/mmc/.quiiz/profile.log.tmp");
+}
+
 int main(void){
+    profile_init();
     signal(SIGTERM,term);signal(SIGINT,term);
     int fd=open("/dev/fb0",O_RDWR|O_CLOEXEC),input=-1,rc=1;
-    if(fd<0)return 1;
+    if(fd<0){profile_finish();return 1;}
     struct fb_var_screeninfo v;struct fb_fix_screeninfo f;void *map=MAP_FAILED;
     qz_catalog *catalog=NULL;
     qz_audio audio={0};qz_cover cover={.fd=-1};qz_sync_job job;qz_sync_job_init(&job);qz_pack_job pack_job;qz_pack_job_init(&pack_job);
@@ -323,6 +362,7 @@ int main(void){
         unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
         int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||(u.kind==QZ_COVER&&cover.state!=2))))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
+        unsigned input_at=profile.enabled&&ready>0?now_ms():0;
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(u.view==UI_PACK_DOWNLOAD){if(!strcmp(msg,"k u 170"))qz_pack_job_cancel(&pack_job);}
             else if(u.view==UI_SYNC_RUNNING){if(!strcmp(msg,"k u 170"))qz_sync_job_cancel(&job);}
@@ -402,9 +442,16 @@ int main(void){
                 (u.view==UI_FEEDBACK&&now-u.feedback_at<600)||
                 (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)))||
                 (u.view==UI_PACK_DOWNLOAD&&(old_download!=u.download_bytes||old_validating!=u.download_validating||old_cancel!=u.download_cancel));
+            unsigned render_at=profile.enabled&&redraw?now_ms():0;
             if(redraw)render(&u,&cover,&job);
             if(redraw&&u.view==UI_QUESTION&&u.question.audio_path[0])
                 text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
+            if(profile.enabled){
+                if(redraw){unsigned end=now_ms(),dt=end-render_at;profile.frames++;if(dt>profile.render_max)profile.render_max=dt;
+                    if(ready>0&&end-input_at>profile.input_max)profile.input_max=end-input_at;}
+                if(old_audio!=2&&audio.state==2){unsigned dt=audio.started_at-audio.requested_at;profile.audio_starts++;if(dt>profile.audio_launch_max)profile.audio_launch_max=dt;}
+                if(old_audio>=0&&audio.state<0)profile.audio_errors++;
+            }
         }
     }
     rc=0;
@@ -416,5 +463,5 @@ done:
     qz_catalog_close(catalog);
     if(input>=0){close(input);unlink(SOCK);}
     if(map!=MAP_FAILED)munmap(map,f.smem_len);
-    close(fd);return rc;
+    close(fd);profile_finish();return rc;
 }
