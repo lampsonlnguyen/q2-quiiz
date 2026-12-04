@@ -56,3 +56,6 @@ Settings offers Easy/Normal/Hard timers (30/20/12 seconds for choice questions, 
 
 ## Persistent settings and records (M6.3)
 Settings and personal records are stored in `.quiiz/state.db`, separate from firmware and trivia databases. High Scores shows best points, best correct count and completed rounds by quiz category, current difficulty, round length and answer variety. Practice and incomplete rounds do not count. Settings are saved when changed. No account, network or cloud leaderboard is involved. SQLite storage errors are nonfatal; settings-save errors are not yet surfaced in UI.
+
+## Daily Challenge (M6.4)
+Daily Challenge uses the device's local calendar date, ten Normal-timer questions and Mixed formats, independent of normal settings. It uses artist questions when a music catalog is available, otherwise the entertainment pack. Practice today's quiz is untimed and does not record a score. Only the first completed ten-question result per date is stored in state.db; incomplete runs can be retried. The seed is not displayed. Repeatability requires the same local data and app version: changes to the library or pack can change questions, and the local device clock is trusted. This is a local personal challenge, not a global leaderboard or tamper-proof contest.

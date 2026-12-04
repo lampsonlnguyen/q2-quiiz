@@ -1,7 +1,7 @@
 #ifndef Q2QUIZ_UI_H
 #define Q2QUIZ_UI_H
 #include "library.h"
-typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT, UI_SETTINGS, UI_SCORES } qz_view;
+typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT, UI_SETTINGS, UI_SCORES, UI_DAILY } qz_view;
 typedef enum { QZ_NORMAL, QZ_EASY, QZ_HARD } qz_difficulty;
 typedef enum { QZ_MULTIPLE, QZ_SPELL, QZ_MISSING, QZ_SCRAMBLE, QZ_BOOLEAN } qz_format;
 #define QZ_KEYS "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'&.?!"
@@ -15,8 +15,13 @@ typedef struct {
     unsigned keyboard, settings_row, round_length;
     qz_difficulty difficulty;
     unsigned variety, score_row;
+    unsigned day, daily_row, daily_done;
+    int daily, daily_available;
+    qz_kind daily_kind;
+    unsigned daily_points, daily_correct;
 
 } qz_ui;
+void qz_ui_daily_date(qz_ui *u,unsigned day);
 void qz_ui_format(qz_ui *u,qz_format format);
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed);
 void qz_ui_input(qz_ui *u,const char *message,unsigned now);

@@ -57,5 +57,14 @@ int main(void){
     strcpy(u.question.choices[1],"AB");qz_ui_format(&u,QZ_SPELL);assert(u.duration==90000);
     strcpy(u.typed,"AB");u.typed_len=2;qz_ui_input(&u,"k u 171",70008);
     assert(u.view==UI_FEEDBACK&&u.session.correct==1);
+    qz_ui_init(&u,(qz_catalog *)&dummy,7);u.menu=14;
+    qz_ui_daily_date(&u,20261203);u.daily_available=1;u.daily_kind=QZ_ARTIST;
+    qz_ui_input(&u,"k u 218",80000);assert(u.view==UI_DAILY);
+    qz_ui_input(&u,"k u 218",80001);assert(u.daily&&!u.practice&&u.session.limit==10);
+    uint64_t daily_seed=u.rng.state;
+    qz_ui_input(&u,"k u 170",80002);qz_ui_input(&u,"k u 218",80003);
+    u.daily_row=1;qz_ui_input(&u,"k u 218",80004);
+    assert(u.daily&&u.practice&&u.rng.state==daily_seed);
+    qz_ui_tick(&u,999999);assert(u.view==UI_QUESTION);
     return 0;
 }

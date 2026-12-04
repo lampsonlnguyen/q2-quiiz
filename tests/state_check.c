@@ -14,5 +14,11 @@ int main(int argc,char **argv){
     qz_record r;assert(!qz_record_load(path,QZ_MOVIE,QZ_HARD,5,2,&r));
     assert(r.points==800&&r.correct==4&&r.played==2);
     assert(!qz_record_load(path,QZ_MOVIE,QZ_EASY,5,2,&r)&&r.played==0);
+    u.day=20261203;u.daily=1;u.kind=QZ_ARTIST;
+    u.session=(qz_session){.limit=10,.answered=10,.correct=8,.score=1500};
+    assert(!qz_daily_save(path,&u));
+    u.session.score=1900;assert(!qz_daily_save(path,&u));
+    v.day=u.day;assert(!qz_daily_load(path,&v)&&v.daily_done&&v.daily_points==1500);
+    v.day=20261204;assert(!qz_daily_load(path,&v)&&!v.daily_done);
     return 0;
 }

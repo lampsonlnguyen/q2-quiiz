@@ -6,6 +6,7 @@
 #include <strings.h>
 #define ROUND_MS 20000u
 static unsigned duration_for(const qz_ui *u,int typing){
+    if(u->daily)return typing?60000u:ROUND_MS;
     if(u->difficulty==QZ_EASY)return typing?90000u:30000u;
     if(u->difficulty==QZ_HARD)return typing?45000u:12000u;
     return typing?60000u:ROUND_MS;
@@ -92,8 +93,17 @@ static void next(qz_ui *u,unsigned now){
         u->view=UI_ERROR;return;
     }
     u->ids[u->count++]=u->question.id;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;
-    unsigned interval=u->variety==2?2:u->variety==1?5:0;
+    unsigned interval=u->daily?5:u->variety==2?2:u->variety==1?5:0;
     qz_ui_format(u,interval&&u->count%interval==0?(qz_format)(1+qz_random(&u->rng,4)):QZ_MULTIPLE);
+}
+void qz_ui_daily_date(qz_ui *u,unsigned day){
+    if(u->day!=day){u->day=day;u->daily_done=0;u->daily_points=0;u->daily_correct=0;}
+}
+static void start_daily(qz_ui *u,unsigned now,int practice){
+    if(!u->day||(!practice&&(!u->daily_available||u->daily_done)))return;
+    u->daily=1;u->practice=practice;u->kind=u->daily_kind;
+    u->rng.state=UINT64_C(0x515549495a000001)^((uint64_t)u->day*UINT64_C(0x9e3779b97f4a7c15));
+    qz_session_init(&u->session,10,practice);u->count=0;next(u,now);
 }
 void qz_ui_skip(qz_ui *u,unsigned now){if(u->view==UI_QUESTION)next(u,now);}
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
@@ -101,13 +111,17 @@ void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==14){u->quit=1;return;}
+        if(u->menu==15){u->quit=1;return;}
+        if(u->menu==14){u->daily_row=0;u->view=UI_DAILY;return;}
         if(u->menu==13){u->score_row=0;u->view=UI_SCORES;return;}
         if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        u->practice=u->menu==2;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
+        u->daily=0;u->practice=u->menu==2;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);u->count=0;next(u,now);
+    }else if(u->view==UI_DAILY){
+        if(u->daily_row==2)u->view=UI_MENU;
+        else start_daily(u,now,u->daily_row==1);
     }else if(u->view==UI_SETTINGS){
         if(u->settings_row==0)u->difficulty=(qz_difficulty)((u->difficulty+1)%3);
         else if(u->settings_row==1)u->round_length=u->round_length==5?10:u->round_length==10?20:5;
@@ -130,12 +144,13 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES)return;
+        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?15:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?16:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=4;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
+        if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
         while(u->wheel<=-50){*sel=(*sel+nsel-1)%nsel;u->wheel+=50;}

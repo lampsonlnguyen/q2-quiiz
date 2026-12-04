@@ -68,10 +68,18 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Exit"};
         text(12,48,"Local questions",dim,28);
         int first=u->menu>=10?(int)u->menu-9:0;
-        for(int i=0;i<10&&first+i<15;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+        for(int i=0;i<10&&first+i<16;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+    }else if(u->view==UI_DAILY){
+        char b[64];text(12,48,"Daily Challenge",dim,28);
+        if(!u->day)text(12,78,"Set the device date first.",fg,28);
+        else if(u->daily_done){snprintf(b,sizeof b,"Today: %u pts / %u correct",u->daily_points,u->daily_correct);text(12,78,b,fg,28);}
+        else text(12,78,"10 questions - Normal",fg,28);
+        const char *items[]={u->daily_done?"Completed today":u->daily_available?"Play today's challenge":"Score storage unavailable","Practice today's quiz","Back"};
+        for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:0x233349);text(22,132+i*45,items[i],fg,27);}
+        text(12,275,"Offline - no seed shown",dim,28);
     }else if(u->view==UI_SCORES){
         static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix"};
         qz_record best;char b[64];
@@ -177,8 +185,18 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,0xffdc82,12);
     }else if(u->view==UI_RESULT){
         char b[64];snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,90,b,fg,28);
-        snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);text(12,190,"Centre: main menu",dim,28);
+        snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);if(u->daily)text(12,160,u->practice?"Daily practice":u->session.answered==10?"Daily challenge complete":"Incomplete daily round",dim,28);text(12,190,"Centre: main menu",dim,28);
     }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
+}
+static unsigned local_day(void){
+    time_t t=time(NULL);struct tm tm;
+    if(!localtime_r(&t,&tm)||tm.tm_year<120||tm.tm_year>199)return 0;
+    return (unsigned)(tm.tm_year+1900)*10000u+(unsigned)(tm.tm_mon+1)*100u+(unsigned)tm.tm_mday;
+}
+static void daily_prepare(qz_ui *u){
+    qz_ui_daily_date(u,local_day());
+    u->daily_kind=u->catalog?QZ_ARTIST:QZ_ENTERTAINMENT;
+    qz_daily_load(STATE_PATH,u);
 }
 int main(void){
     signal(SIGTERM,term);signal(SIGINT,term);
@@ -242,7 +260,11 @@ int main(void){
                 if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
             if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety)qz_settings_save(STATE_PATH,&u);
-            if(previous!=UI_RESULT&&u.view==UI_RESULT)qz_record_save(STATE_PATH,&u);
+            if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
+            if(previous!=UI_RESULT&&u.view==UI_RESULT){
+                if(u.daily){if(qz_daily_save(STATE_PATH,&u))strcpy(u.message,"Could not save daily result.");}
+                else qz_record_save(STATE_PATH,&u);
+            }
             render(&u,&cover,&job);
             if(u.view==UI_QUESTION&&u.question.audio_path[0])
                 text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);

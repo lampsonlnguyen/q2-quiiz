@@ -5,7 +5,7 @@ static int valid(unsigned d,unsigned n,unsigned v){return d<3&&(n==5||n==10||n==
 static int open_state(const char *path,sqlite3 **db){
     if(sqlite3_open_v2(path,db,SQLITE_OPEN_READWRITE|SQLITE_OPEN_CREATE,NULL)!=SQLITE_OK)return 0;
     sqlite3_busy_timeout(*db,250);
-    return sqlite3_exec(*db,"CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1),difficulty INTEGER NOT NULL,length INTEGER NOT NULL,variety INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS records(kind INTEGER,difficulty INTEGER,length INTEGER,variety INTEGER,points INTEGER,correct INTEGER,played INTEGER,PRIMARY KEY(kind,difficulty,length,variety));",NULL,NULL,NULL)==SQLITE_OK;
+    return sqlite3_exec(*db,"CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1),difficulty INTEGER NOT NULL,length INTEGER NOT NULL,variety INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS records(kind INTEGER,difficulty INTEGER,length INTEGER,variety INTEGER,points INTEGER,correct INTEGER,played INTEGER,PRIMARY KEY(kind,difficulty,length,variety));CREATE TABLE IF NOT EXISTS daily(day INTEGER PRIMARY KEY,kind INTEGER NOT NULL,points INTEGER NOT NULL,correct INTEGER NOT NULL);",NULL,NULL,NULL)==SQLITE_OK;
 }
 int qz_settings_load(const char *path,qz_ui *u){
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
@@ -43,7 +43,7 @@ int qz_record_load(const char *path,qz_kind kind,unsigned d,unsigned n,unsigned 
 done:sqlite3_finalize(s);sqlite3_close(db);return ok?0:-1;
 }
 int qz_record_save(const char *path,const qz_ui *u){
-    if(u->practice||u->session.answered!=u->session.limit)return 0;
+    if(u->daily||u->practice||u->session.answered!=u->session.limit)return 0;
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
     unsigned n=u->session.limit,d=u->difficulty,v=u->variety;
     if(!valid(d,n,v)||u->kind>QZ_ENTERTAINMENT||u->session.score>5000||u->session.correct>n||!open_state(path,&db))goto done;
@@ -58,5 +58,31 @@ int qz_record_save(const char *path,const qz_ui *u){
     if(sqlite3_exec(db,"COMMIT",NULL,NULL,NULL)!=SQLITE_OK)goto rollback;
     ok=1;goto done;
 rollback:sqlite3_finalize(s);s=NULL;sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);
+done:sqlite3_finalize(s);sqlite3_close(db);return ok?0:-1;
+}
+
+int qz_daily_load(const char *path,qz_ui *u){
+    sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
+    u->daily_done=0;u->daily_points=0;u->daily_correct=0;u->daily_available=0;
+    if(!u->day||!open_state(path,&db))goto done;
+    if(sqlite3_prepare_v2(db,"SELECT kind,points,correct FROM daily WHERE day=?",-1,&s,NULL)!=SQLITE_OK)goto done;
+    sqlite3_bind_int64(s,1,u->day);int rc=sqlite3_step(s);
+    if(rc==SQLITE_DONE)ok=1;
+    else if(rc==SQLITE_ROW){
+        int kind=sqlite3_column_int(s,0),points=sqlite3_column_int(s,1),correct=sqlite3_column_int(s,2);
+        if((kind==QZ_ARTIST||kind==QZ_ENTERTAINMENT)&&points>=0&&points<=2500&&correct>=0&&correct<=10){
+            u->daily_kind=(qz_kind)kind;u->daily_done=1;u->daily_points=(unsigned)points;u->daily_correct=(unsigned)correct;ok=1;
+        }
+    }
+done:sqlite3_finalize(s);sqlite3_close(db);u->daily_available=(unsigned)ok;return ok?0:-1;
+}
+int qz_daily_save(const char *path,const qz_ui *u){
+    if(!u->daily||u->practice||u->session.answered!=10)return 0;
+    sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
+    if(!u->day||u->session.limit!=10||u->session.score>2500||u->session.correct>10||
+       (u->kind!=QZ_ARTIST&&u->kind!=QZ_ENTERTAINMENT)||!open_state(path,&db))goto done;
+    if(sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO daily VALUES (?,?,?,?)",-1,&s,NULL)!=SQLITE_OK)goto done;
+    sqlite3_bind_int64(s,1,u->day);sqlite3_bind_int(s,2,u->kind);sqlite3_bind_int(s,3,(int)u->session.score);sqlite3_bind_int(s,4,(int)u->session.correct);
+    ok=sqlite3_step(s)==SQLITE_DONE;
 done:sqlite3_finalize(s);sqlite3_close(db);return ok?0:-1;
 }
