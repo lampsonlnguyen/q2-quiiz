@@ -1,0 +1,18 @@
+name: Build entertainment pack
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/import_check.py
+      - run: python3 tools/import_entertainment.py build/entertainment.json --limit 200 --pack build/entertainment.db
+      - uses: actions/upload-artifact@v4
+        with:
+          name: entertainment-pack
+          path: |
+            build/entertainment.json
+            build/entertainment.db
