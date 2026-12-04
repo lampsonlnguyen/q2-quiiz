@@ -114,7 +114,8 @@ void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==16){u->quit=1;return;}
+        if(u->menu==17){u->quit=1;return;}
+        if(u->menu==16){u->pack_row=0;u->view=UI_PACKS;return;}
         if(u->menu==15){u->achievement_row=0;u->view=UI_ACHIEVEMENTS;return;}
         if(u->menu==14){u->daily_row=0;u->view=UI_DAILY;return;}
         if(u->menu==13){u->score_row=0;u->view=UI_SCORES;return;}
@@ -123,6 +124,12 @@ static void confirm(qz_ui *u,unsigned now){
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         u->daily=0;u->practice=u->menu==2;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
+    }else if(u->view==UI_PACKS){
+        if(u->pack_row==2)u->view=UI_MENU;
+        else{u->pack_action=(int)u->pack_row;u->view=UI_PACK_CONFIRM;}
+    }else if(u->view==UI_PACK_CONFIRM){u->view=UI_PACK_WORK;
+    }else if(u->view==UI_PACK_WORK){return;
+    }else if(u->view==UI_PACK_RESULT){u->view=UI_PACKS;
     }else if(u->view==UI_DAILY){
         if(u->daily_row==2)u->view=UI_MENU;
         else start_daily(u,now,u->daily_row==1);
@@ -149,13 +156,14 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS)return;
+        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?17:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?18:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
+        if(u->view==UI_PACKS){sel=&u->pack_row;nsel=3;}
         if(u->view==UI_ACHIEVEMENTS){sel=&u->achievement_row;nsel=2;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
@@ -163,6 +171,6 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     }else if(sscanf(m,"k u %d %c",&n,&extra)==1&&m[0]=='k'){
         if(n==218)confirm(u,now);
         if(n==171&&u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE)grade(u,now,0);
-        if(n==170){if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_MENU)u->quit=1;else u->view=UI_MENU;u->wheel=0;}
+        if(n==170){if(u->view==UI_PACK_CONFIRM||u->view==UI_PACK_RESULT){u->view=UI_PACKS;return;}if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_MENU)u->quit=1;else u->view=UI_MENU;u->wheel=0;}
     }
 }

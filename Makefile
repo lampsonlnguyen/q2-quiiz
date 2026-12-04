@@ -18,6 +18,8 @@ check: quiz
 	./build/ui-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/state-test tests/state_check.c src/library/state.c -lsqlite3
 	python3 tests/run_state.py
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -o build/pack-test tests/pack_native.c src/library/pack.c -lsqlite3
+	python3 tests/run_pack.py
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o build/offline-test tests/offline_check.c src/library/library.c src/engine/engine.c -lsqlite3
 	python3 tests/run_offline.py
 	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -c src/platform/sync_job.c -o build/sync-job-host.o

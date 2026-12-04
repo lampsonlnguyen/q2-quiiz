@@ -8,6 +8,9 @@
 #include "q2quiz/cover.h"
 #include "q2quiz/sync_job.h"
 #include "q2quiz/state.h"
+#include "q2quiz/pack.h"
+#define PACK_PATH "/mnt/mmc/.quiiz/entertainment.db"
+#define PACK_STAGE "/mnt/mmc/.quiiz/incoming.db"
 #define STATE_PATH "/mnt/mmc/.quiiz/state.db"
 #include <linux/fb.h>
 #include <sys/mman.h>
@@ -68,10 +71,25 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Exit"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","Exit"};
         text(12,48,"Local questions",dim,28);
         int first=u->menu>=10?(int)u->menu-9:0;
-        for(int i=0;i<10&&first+i<17;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+        for(int i=0;i<10&&first+i<18;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+    }else if(u->view==UI_PACKS){
+        char b[64];text(12,48,"Quiz Packs",dim,28);
+        if(u->pack_bytes){snprintf(b,sizeof b,"Movies: %u  TV: %u",u->pack_movies,u->pack_tv);text(12,77,b,fg,28);}
+        else text(12,77,"No valid installed pack",dim,28);
+        const char *items[]={"Install / update from SD","Remove entertainment pack","Back"};
+        for(int i=0;i<3;i++){rect(10,110+i*44,355,40,u->pack_row==(unsigned)i?sel:0x233349);text(22,122+i*44,items[i],fg,27);}
+        text(12,255,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
+        text(12,282,"Local files - no Wi-Fi needed",dim,28);
+    }else if(u->view==UI_PACK_CONFIRM){
+        wrap(12,85,u->pack_action?"Remove installed entertainment pack?":"Validate incoming.db and replace installed pack?",fg);
+        text(12,200,"Centre: confirm",fg,28);text(12,230,"Back: cancel",dim,28);
+    }else if(u->view==UI_PACK_WORK){
+        text(12,100,"Checking local pack...",fg,28);
+    }else if(u->view==UI_PACK_RESULT){
+        wrap(12,85,u->message,fg);text(12,190,"Centre: Quiz Packs",dim,28);
     }else if(u->view==UI_ACHIEVEMENTS){
         qz_stats stats;char b[64];
         text(12,48,u->achievement_row?"Lifetime Statistics":"Achievements",dim,28);
@@ -220,6 +238,12 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);if(u->daily)text(12,160,u->practice?"Daily practice":u->session.answered==10?"Daily challenge complete":"Incomplete daily round",dim,28);text(12,190,"Centre: main menu",dim,28);
     }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
 }
+static void pack_refresh(qz_ui *u){
+    qz_pack_info info;
+    qz_pack_validate(PACK_PATH,&info);
+    u->pack_movies=info.movies;u->pack_tv=info.tv;u->pack_bytes=info.bytes;
+    u->pack_staged=access(PACK_STAGE,R_OK)==0;
+}
 static unsigned local_day(void){
     time_t t=time(NULL);struct tm tm;
     if(!localtime_r(&t,&tm)||tm.tm_year<120||tm.tm_year>199)return 0;
@@ -304,6 +328,13 @@ int main(void){
             }
             if(previous!=UI_RESULT&&u.view==UI_RESULT&&u.sound){if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);qz_audio_cue(&audio,QZ_CUE_FINISH,now);}
             if(audio.cue!=QZ_CUE_NONE&&(u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
+            if(u.view==UI_PACK_WORK){
+                render(&u,&cover,&job);
+                int result=u.pack_action?qz_pack_remove(PACK_PATH):qz_pack_install(PACK_STAGE,PACK_PATH);
+                strcpy(u.message,result?"Pack operation failed. Existing pack kept.":u.pack_action?"Entertainment pack removed.":"Entertainment pack installed.");
+                u.view=UI_PACK_RESULT;
+            }
+            if(previous!=UI_PACKS&&u.view==UI_PACKS)pack_refresh(&u);
             if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety||old_sound!=u.sound)qz_settings_save(STATE_PATH,&u);
             if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
             if(previous!=UI_RESULT&&u.view==UI_RESULT){
