@@ -56,9 +56,49 @@ int qz_audio_begin(qz_audio *a,const char *path,unsigned offset,unsigned now){
        access(path,R_OK)||access("/usr/bin/ffmpeg",X_OK)||access("/usr/bin/q2video",X_OK)){
         a->state=-1;return -1;
     }
-    strcpy(a->path,path);a->offset=offset;
+    a->cue=QZ_CUE_NONE;strcpy(a->path,path);a->offset=offset;
     if(request("game\n")){a->state=-1;return -1;}
     a->requested_at=now;a->state=1;return 0;
+}
+/* Original short synthesized tones, no files or external decoder needed. */
+unsigned qz_cue_pcm(qz_cue cue,unsigned offset,short *pcm,unsigned frames){
+    static const unsigned notes[][4]={{0,0,0,0},{660,880,0,0},{330,220,0,0},{880,0,0,0},{523,659,784,1047},{523,659,784,1047}};
+    static const unsigned counts[]={0,2,2,1,4,4};
+    if(cue<=QZ_CUE_NONE||cue>QZ_CUE_FINISH||!pcm)return 0;
+    unsigned unit=cue==QZ_CUE_TICK?2646:cue==QZ_CUE_FINISH?5292:3528;
+    unsigned total=unit*counts[cue];
+    if(offset>=total)return 0;
+    if(frames>total-offset)frames=total-offset;
+    for(unsigned i=0;i<frames;i++){
+        unsigned pos=offset+i,local=pos%unit,hz=notes[cue][pos/unit];
+        unsigned phase=(local*hz)%44100u;
+        int triangle=phase<22050u?(int)phase-11025:33075-(int)phase;
+        unsigned envelope=local<220?local:unit-local<220?unit-local:220;
+        short value=(short)(triangle*(int)envelope/660);
+        pcm[i*2]=pcm[i*2+1]=value;
+    }
+    return frames;
+}
+int qz_audio_cue(qz_audio *a,qz_cue cue,unsigned now){
+    if(cue<=QZ_CUE_NONE||cue>QZ_CUE_FINISH||a->state==1||a->state==2)return -1;
+    if(access("/usr/bin/q2video",X_OK))return -1;
+    a->cue=cue;
+    if(request("game\n")){a->state=-1;return -1;}
+    a->requested_at=now;a->state=1;return 0;
+}
+static void play_cue(qz_cue cue){
+    short pcm[512];unsigned offset=0,n;
+    while((n=qz_cue_pcm(cue,offset,pcm,256))){
+        size_t bytes=n*2*sizeof(short),done=0;
+        while(done<bytes){
+            ssize_t k=write(1,(const char*)pcm+done,bytes-done);
+            if(k<0&&errno==EINTR)continue;
+            if(k<=0)_exit(1);
+            done+=(size_t)k;
+        }
+        offset+=n;
+    }
+    _exit(0);
 }
 static int launch(qz_audio *a){
     int fd[2];if(pipe2(fd,O_CLOEXEC))return -1;
@@ -71,6 +111,7 @@ static int launch(qz_audio *a){
     a->decoder=fork();
     if(!a->decoder){
         child_setup();dup2(fd[1],1);close(fd[0]);close(fd[1]);
+        if(a->cue!=QZ_CUE_NONE)play_cue(a->cue);
         char offset[16];snprintf(offset,sizeof offset,"%u",a->offset);
         execl("/usr/bin/ffmpeg","ffmpeg","-nostdin","-v","error","-ss",offset,"-i",a->path,
               "-t","10","-map","0:a:0","-vn","-ac","2","-ar","44100","-f","s16le","pipe:1",(char *)0);
@@ -92,11 +133,11 @@ void qz_audio_tick(qz_audio *a,unsigned now){
             strcpy(a->device,dev);strcpy(a->volume,vol);
             if(launch(a))goto fail;
             a->state=2;a->started_at=now;
-        }else if(now-a->requested_at>=3000)goto fail;
+        }else if(now-a->requested_at>=(a->cue==QZ_CUE_TICK?700u:3000u))goto fail;
     }else if(a->state==2){
         int d=exited(&a->decoder),s=exited(&a->sink);
         if(d<0||s<0||now-a->started_at>=18000)goto fail;
-        if(!a->sink){if(a->decoder)goto fail;release(a);a->state=3;}
+        if(!a->sink&&!a->decoder){release(a);a->state=3;}
     }
     return;
 fail:

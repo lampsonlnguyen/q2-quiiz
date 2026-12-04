@@ -19,6 +19,7 @@ typedef struct {
     int daily, daily_available;
     qz_kind daily_kind;
     unsigned daily_points, daily_correct;
+    unsigned sound, feedback_at, previous_score;
 
 } qz_ui;
 void qz_ui_daily_date(qz_ui *u,unsigned day);

@@ -60,6 +60,7 @@ static void grade(qz_ui *u,unsigned now,int timeout){
             if((u->selected==0)==(u->truth_choice==u->question.correct))choice=u->question.correct;
         }else if(!strcasecmp(u->typed,u->question.choices[u->question.correct]))choice=u->question.correct;
     }
+    u->previous_score=u->session.score;u->feedback_at=now;
     qz_answer(&u->session,&u->question,choice,elapsed,u->duration);
     strcpy(u->message,timeout?"Time is up!":choice==u->question.correct?"Correct!":"Incorrect.");
     u->view=UI_FEEDBACK;
@@ -107,7 +108,7 @@ static void start_daily(qz_ui *u,unsigned now,int practice){
 }
 void qz_ui_skip(qz_ui *u,unsigned now){if(u->view==UI_QUESTION)next(u,now);}
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
-    memset(u,0,sizeof *u);u->catalog=catalog;u->rng.state=seed;u->round_length=10;u->variety=1;
+    memset(u,0,sizeof *u);u->catalog=catalog;u->rng.state=seed;u->round_length=10;u->variety=1;u->sound=1;
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
@@ -126,6 +127,7 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->settings_row==0)u->difficulty=(qz_difficulty)((u->difficulty+1)%3);
         else if(u->settings_row==1)u->round_length=u->round_length==5?10:u->round_length==10?20:5;
         else if(u->settings_row==2)u->variety=(u->variety+1)%3;
+        else if(u->settings_row==3)u->sound=!u->sound;
         else u->view=UI_MENU;
     }else if(u->view==UI_SYNC_CONSENT){u->view=UI_SYNC_RUNNING;
     }else if(u->view==UI_SYNC_RUNNING){return;
@@ -148,7 +150,7 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
         unsigned nsel=u->view==UI_MENU?16:u->format==QZ_BOOLEAN?2:4;
-        if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=4;}
+        if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}

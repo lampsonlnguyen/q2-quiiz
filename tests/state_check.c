@@ -2,10 +2,10 @@
 #include <assert.h>
 int main(int argc,char **argv){
     assert(argc==2);const char *path=argv[1];
-    qz_ui u={.difficulty=QZ_HARD,.round_length=5,.variety=2,.kind=QZ_MOVIE};
+    qz_ui u={.difficulty=QZ_HARD,.round_length=5,.variety=2,.sound=1,.kind=QZ_MOVIE};
     assert(!qz_settings_save(path,&u));
     qz_ui v={0};assert(!qz_settings_load(path,&v));
-    assert(v.difficulty==QZ_HARD&&v.round_length==5&&v.variety==2);
+    assert(v.difficulty==QZ_HARD&&v.round_length==5&&v.variety==2&&v.sound==1);
     u.session=(qz_session){.limit=5,.answered=5,.correct=4,.score=800};
     assert(!qz_record_save(path,&u));
     u.session.score=600;u.session.correct=3;assert(!qz_record_save(path,&u));

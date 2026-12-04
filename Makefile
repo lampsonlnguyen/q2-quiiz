@@ -26,6 +26,8 @@ check: quiz
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -c src/library/sync.c -o build/sync-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c src/platform/net.c -o build/net-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/audio.c -o build/audio-host.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -o build/cue-test tests/cue_check.c src/platform/audio.c
+	./build/cue-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/cover.c -o build/cover-host.o
 clean:
 	rm -rf quiz build dist

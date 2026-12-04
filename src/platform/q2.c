@@ -97,13 +97,14 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         char b[64];const char *difficulty[]={"Normal","Easy","Hard"};
         const char *variety[]={"Multiple choice","Mixed","More variety"};
         text(12,48,"Quiz Settings",dim,28);
-        for(int i=0;i<4;i++){
-            rect(10,76+i*48,355,42,u->settings_row==(unsigned)i?sel:0x233349);
+        for(int i=0;i<5;i++){
+            rect(10,68+i*40,355,36,u->settings_row==(unsigned)i?sel:0x233349);
             if(i==0)snprintf(b,sizeof b,"Timer: %s",difficulty[u->difficulty]);
             else if(i==1)snprintf(b,sizeof b,"Questions: %u",u->round_length);
             else if(i==2)snprintf(b,sizeof b,"%s",variety[u->variety]);
+            else if(i==3)snprintf(b,sizeof b,"Game sounds: %s",u->sound?"On":"Off");
             else strcpy(b,"Done");
-            text(22,89+i*48,b,fg,27);
+            text(22,78+i*40,b,fg,27);
         }
         text(12,282,"Centre: change / select",dim,28);
     }else if(u->view==UI_SYNC_CONSENT){
@@ -172,7 +173,13 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             text(left+30,132+i*36,u->question.choices[i],fg,art?16:27);
         }
         }
-        if(u->view==UI_FEEDBACK)text(12,270,u->message,fg,28);
+        if(u->view==UI_FEEDBACK){
+            unsigned age=now_ms()-u->feedback_at;
+            uint32_t c=!strcmp(u->message,"Correct!")?0x71e7a1:0xff9696;
+            text(12,270,u->message,c,28);
+            if(u->session.streak>=3&&!strcmp(u->message,"Correct!")){char streak[24];snprintf(streak,sizeof streak,"%u in a row!",u->session.streak);text(180,270,streak,0xffdc82,16);}
+            if(age<450)rect(0,34,(int)(W*(450-age)/450),3,c);
+        }
         else if(!u->practice){
             unsigned left=u->elapsed<u->duration?u->duration-u->elapsed:0;
             rect(10,270,290,8,0x233349);
@@ -181,7 +188,9 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             text(313,266,b,fg,4);
         }else text(12,270,"Untimed practice",dim,28);
         rect(0,292,W,28,0x203b5c);
-        snprintf(b,sizeof b,"Score:%u",u->session.score);text(12,298,b,fg,15);
+        unsigned shown=u->session.score;
+        if(u->view==UI_FEEDBACK){unsigned age=now_ms()-u->feedback_at;if(age<450)shown=u->previous_score+(u->session.score-u->previous_score)*age/450;}
+        snprintf(b,sizeof b,"Score:%u",shown);text(12,298,b,fg,15);
         snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,0xffdc82,12);
     }else if(u->view==UI_RESULT){
         char b[64];snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,90,b,fg,28);
@@ -218,11 +227,11 @@ int main(void){
     qz_settings_load(STATE_PATH,&u);
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
-    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;
+    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
     while(!stop&&!u.quit){
         qz_view previous=u.view;
-        unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety;
-        int ready=poll(&p,1,(u.view==UI_SYNC_RUNNING||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER)))?100:-1);
+        unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
+        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||u.kind==QZ_COVER)))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;render(&u,&cover,&job);}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(u.view==UI_SYNC_RUNNING){if(!strcmp(msg,"k u 170"))qz_sync_job_cancel(&job);}
@@ -259,7 +268,20 @@ int main(void){
                 qz_audio_tick(&audio,now);
                 if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
-            if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety)qz_settings_save(STATE_PATH,&u);
+            if(audio.cue!=QZ_CUE_NONE&&(audio.state==1||audio.state==2))qz_audio_tick(&audio,now);
+            if(u.view==UI_QUESTION&&u.question.id!=tick_id){tick_id=u.question.id;tick_second=0;}
+            if(u.view==UI_QUESTION&&previous!=UI_QUESTION){tick_id=u.question.id;tick_second=0;}
+            if(u.sound&&u.view==UI_QUESTION&&!u.practice&&!u.question.audio_path[0]&&u.kind!=QZ_COVER){
+                unsigned left=u.elapsed<u.duration?(u.duration-u.elapsed+999)/1000:0;
+                if(left>0&&left<=3&&left!=tick_second){tick_second=left;qz_audio_cue(&audio,QZ_CUE_TICK,now);}
+            }
+            if(previous!=UI_FEEDBACK&&u.view==UI_FEEDBACK&&u.sound){
+                if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
+                qz_audio_cue(&audio,!strcmp(u.message,"Correct!")?(u.session.streak>=3&&u.session.streak%3==0?QZ_CUE_STREAK:QZ_CUE_RIGHT):QZ_CUE_WRONG,now);
+            }
+            if(previous!=UI_RESULT&&u.view==UI_RESULT&&u.sound){if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);qz_audio_cue(&audio,QZ_CUE_FINISH,now);}
+            if(audio.cue!=QZ_CUE_NONE&&(u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
+            if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety||old_sound!=u.sound)qz_settings_save(STATE_PATH,&u);
             if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
             if(previous!=UI_RESULT&&u.view==UI_RESULT){
                 if(u.daily){if(qz_daily_save(STATE_PATH,&u))strcpy(u.message,"Could not save daily result.");}
