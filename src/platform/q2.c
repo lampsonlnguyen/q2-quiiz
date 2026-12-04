@@ -81,9 +81,24 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
         static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","Exit"};
-        text(12,48,"Local questions",dim,28);
-        int first=u->menu>=10?(int)u->menu-9:0;
-        for(int i=0;i<10&&first+i<18;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Options"};
+        char page[16];
+        snprintf(page,sizeof page,"%u / 18",u->menu+1);
+        text(12,44,groups[u->menu],dim,22);text(275,44,page,dim,8);
+        int first=(int)u->menu-3;
+        if(first<0)first=0;
+        if(first>11)first=11;
+        for(int i=0;i<7;i++){
+            int index=first+i,y=68+i*30;
+            int active=index==(int)u->menu;
+            rect(10,y,355,27,active?sel:0x233349);
+            if(active)rect(10,y,4,27,0x71ceef);
+            text(24,y+6,items[index],fg,26);
+            if(active)text(344,y+6,">",fg,1);
+        }
+        rect(371,68,2,207,0x233349);
+        rect(371,68+first*8,2,119,0x71ceef);
+        text(12,292,"Centre: select  Back: exit",dim,28);
     }else if(u->view==UI_PRACTICE){
         static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","Back"};
         text(12,45,"Untimed practice",dim,28);
@@ -139,7 +154,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         else text(12,78,"10 questions - Normal",fg,28);
         const char *items[]={u->daily_done?"Completed today":u->daily_available?"Play today's challenge":"Score storage unavailable","Practice today's quiz","Back"};
         for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:0x233349);text(22,132+i*45,items[i],fg,27);}
-        text(12,275,"Offline - no seed shown",dim,28);
+        text(12,275,"Play offline",dim,28);
     }else if(u->view==UI_SCORES){
         static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix"};
         qz_record best;char b[64];
