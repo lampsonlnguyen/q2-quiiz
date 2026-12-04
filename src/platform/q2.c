@@ -98,6 +98,21 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
                 rect(12+x,120+y,1,1,((uint32_t)rgb[0]<<16)|((uint32_t)rgb[1]<<8)|rgb[2]);
             }
         }else if(art)text(12,130,"Loading...",dim,10);
+        if(u->format==QZ_BOOLEAN){
+            text(12,125,u->question.choices[u->truth_choice],fg,28);
+            for(int i=0;i<2;i++){rect(10,165+i*38,355,32,u->selected==(unsigned)i?sel:0x233349);text(22,173+i*38,i?"False":"True",fg,28);}
+        }else if(u->format!=QZ_MULTIPLE){
+            text(12,120,u->format==QZ_SCRAMBLE?"Unscramble the answer":u->format==QZ_MISSING?"Fill missing letters":"Spell the answer",dim,28);
+            if(u->format==QZ_SCRAMBLE)text(12,142,u->clue,fg,28);
+            rect(10,166,355,25,0x233349);text(18,170,u->typed[0]?u->typed:"_",fg,28);
+            if(u->view==UI_FEEDBACK)text(12,205,u->question.choices[u->question.correct],0x71ceef,28);
+            else{
+                unsigned keys=(unsigned)strlen(QZ_KEYS);char key[2]={0,0};
+                if(u->keyboard<keys){key[0]=QZ_KEYS[u->keyboard];text(12,202,"Wheel: choose letter",dim,28);rect(292,194,64,32,sel);text(316,202,key[0]==' '?"SP":key,fg,2);}
+                else text(12,202,"Centre: submit answer",0x71ceef,28);
+                text(12,240,"Back: erase",dim,28);
+            }
+        }else{
         int left=art?132:10;
         for(int i=0;i<4;i++){
             uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?0x24764a:
@@ -109,11 +124,12 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             text(left+9,132+i*36,label,dim,1);
             text(left+30,132+i*36,u->question.choices[i],fg,art?16:27);
         }
+        }
         if(u->view==UI_FEEDBACK)text(12,270,u->message,fg,28);
         else if(!u->practice){
-            unsigned left=u->elapsed<20000?20000-u->elapsed:0;
+            unsigned left=u->elapsed<u->duration?u->duration-u->elapsed:0;
             rect(10,270,290,8,0x233349);
-            rect(10,270,(int)(290u*left/20000u),8,left<=5000?0xffbd64:0x71ceef);
+            rect(10,270,(int)(290u*left/u->duration),8,left<=5000?0xffbd64:0x71ceef);
             snprintf(b,sizeof b,"%us",(left+999)/1000);
             text(313,266,b,fg,4);
         }else text(12,270,"Untimed practice",dim,28);

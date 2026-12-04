@@ -1,5 +1,6 @@
 #include "q2quiz/ui.h"
 #include <assert.h>
+#include <string.h>
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind k,const uint64_t *x,size_t n,qz_question *q){(void)c;(void)r;(void)k;(void)x;*q=(qz_question){.id=n+1,.correct=1};return QZ_OK;}
 int main(void){
     qz_ui u;int dummy;
@@ -30,5 +31,21 @@ int main(void){
     qz_ui_input(&u,"k u 218",100015);assert(u.kind==QZ_MOVIE&&u.view==UI_QUESTION);
     qz_ui_input(&u,"k u 170",100016);u.menu=10;
     qz_ui_input(&u,"k u 218",100017);assert(u.kind==QZ_TV);
+    qz_ui_init(&u,(qz_catalog *)&dummy,1);
+    u.view=UI_QUESTION;u.kind=QZ_ARTIST;u.question.correct=1;
+    strcpy(u.question.choices[1],"AB");qz_session_init(&u.session,10,0);u.started=100;
+    qz_ui_format(&u,QZ_SPELL);assert(u.duration==60000);
+    qz_ui_input(&u,"k u 218",101);assert(!strcmp(u.typed,"A"));
+    qz_ui_input(&u,"w -50",102);qz_ui_input(&u,"k u 218",103);assert(!strcmp(u.typed,"AB"));
+    qz_ui_input(&u,"k u 170",104);assert(!strcmp(u.typed,"A"));
+    qz_ui_input(&u,"k u 218",105);u.keyboard=(unsigned)strlen(QZ_KEYS);
+    qz_ui_input(&u,"k u 218",106);assert(u.view==UI_FEEDBACK&&u.session.correct==1);
+    u.view=UI_QUESTION;u.started=200;strcpy(u.question.choices[1],"ABC");
+    qz_ui_format(&u,QZ_MISSING);assert(!strcmp(u.typed,"A_C"));
+    u.keyboard=1;qz_ui_input(&u,"k u 218",201);assert(!strcmp(u.typed,"ABC"));
+    qz_ui_input(&u,"k u 218",202);assert(u.session.correct==2);
+    u.view=UI_QUESTION;u.started=300;qz_ui_format(&u,QZ_BOOLEAN);
+    u.selected=u.truth_choice==u.question.correct?0:1;qz_ui_input(&u,"k u 218",301);assert(u.session.correct==3);
+    u.view=UI_QUESTION;u.started=400;qz_ui_format(&u,QZ_SPELL);qz_ui_tick(&u,60400);assert(u.view==UI_FEEDBACK&&u.session.answered==4);
     return 0;
 }

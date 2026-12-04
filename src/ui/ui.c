@@ -2,7 +2,81 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
+#include <strings.h>
 #define ROUND_MS 20000u
+static int spellable(const char *s){
+    size_t n=strlen(s);
+    if(n<2||n>24)return 0;
+    unsigned letters=0;
+    for(size_t i=0;i<n;i++){
+        unsigned char c=(unsigned char)s[i];
+        if(c>=128||!strchr(QZ_KEYS,toupper(c)))return 0;
+        if(isalpha(c))letters++;
+    }
+    return letters>=2;
+}
+void qz_ui_format(qz_ui *u,qz_format format){
+    const char *answer=u->question.choices[u->question.correct];
+    u->format=QZ_MULTIPLE;u->duration=ROUND_MS;u->keyboard=0;u->typed_len=0;u->cursor=0;
+    u->typed[0]=u->clue[0]=0;u->truth_choice=0;
+    if(format==QZ_MULTIPLE||u->kind==QZ_COVER||u->question.audio_path[0])return;
+    if(format==QZ_BOOLEAN){
+        if(!*answer)return;
+        u->format=format;u->truth_choice=qz_random(&u->rng,4);return;
+    }
+    if(!spellable(answer))return;
+    u->format=format;u->duration=60000u;
+    if(format==QZ_MISSING){
+        size_t n=strlen(answer);
+        unsigned hidden=0;
+        for(size_t i=0;i<n;i++){
+            unsigned char c=(unsigned char)answer[i];
+            u->clue[i]=(char)(isalpha(c)&&i%3==1?'_':toupper(c));
+            if(u->clue[i]=='_')hidden++;
+        }
+        if(!hidden){u->format=QZ_SPELL;u->clue[0]=0;}
+        else{u->clue[n]=0;strcpy(u->typed,u->clue);u->typed_len=(unsigned)n;while(u->typed[u->cursor]!='_')u->cursor++;}
+    }else if(format==QZ_SCRAMBLE){
+        size_t n=strlen(answer);
+        for(size_t i=0;i<n;i++)u->clue[i]=(char)toupper((unsigned char)answer[i]);
+        u->clue[n]=0;
+        for(size_t i=n-1;i>0;i--){unsigned j=qz_random(&u->rng,(unsigned)i+1);char c=u->clue[i];u->clue[i]=u->clue[j];u->clue[j]=c;}
+        if(!strcasecmp(u->clue,answer)){u->format=QZ_SPELL;u->clue[0]=0;}
+    }
+}
+static void grade(qz_ui *u,unsigned now,int timeout){
+    unsigned elapsed=now-u->started,choice=4;
+    if(!timeout){
+        if(u->format==QZ_MULTIPLE)choice=u->selected;
+        else if(u->format==QZ_BOOLEAN){
+            if((u->selected==0)==(u->truth_choice==u->question.correct))choice=u->question.correct;
+        }else if(!strcasecmp(u->typed,u->question.choices[u->question.correct]))choice=u->question.correct;
+    }
+    qz_answer(&u->session,&u->question,choice,elapsed,u->duration);
+    strcpy(u->message,timeout?"Time is up!":choice==u->question.correct?"Correct!":"Incorrect.");
+    u->view=UI_FEEDBACK;
+}
+static void type_key(qz_ui *u,unsigned now){
+    unsigned keys=(unsigned)strlen(QZ_KEYS);
+    if(u->keyboard==keys){grade(u,now,0);return;}
+    char c=QZ_KEYS[u->keyboard];
+    if(u->format==QZ_MISSING){
+        if(u->cursor>=u->typed_len)return;
+        u->typed[u->cursor++]=c;
+        while(u->cursor<u->typed_len&&u->clue[u->cursor]!='_')u->cursor++;
+        if(u->cursor==u->typed_len)u->keyboard=keys;
+    }else if(u->typed_len<24){u->typed[u->typed_len++]=c;u->typed[u->typed_len]=0;}
+}
+static int erase(qz_ui *u){
+    if(u->format==QZ_MISSING){
+        unsigned p=u->cursor;
+        while(p){p--;if(u->clue[p]=='_'){u->typed[p]='_';u->cursor=p;return 1;}}
+        return 0;
+    }
+    if(!u->typed_len)return 0;
+    u->typed[--u->typed_len]=0;return 1;
+}
 static void next(qz_ui *u,unsigned now){
     if(u->count>=QZ_MAX_ROUND||u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
     qz_status s=qz_catalog_question(u->catalog,&u->rng,u->kind,u->ids,u->count,&u->question);
@@ -12,6 +86,7 @@ static void next(qz_ui *u,unsigned now){
         u->view=UI_ERROR;return;
     }
     u->ids[u->count++]=u->question.id;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;
+    qz_ui_format(u,u->count%5==0?(qz_format)(1+qz_random(&u->rng,4)):QZ_MULTIPLE);
 }
 void qz_ui_skip(qz_ui *u,unsigned now){if(u->view==UI_QUESTION)next(u,now);}
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
@@ -27,30 +102,29 @@ static void confirm(qz_ui *u,unsigned now){
     }else if(u->view==UI_SYNC_CONSENT){u->view=UI_SYNC_RUNNING;
     }else if(u->view==UI_SYNC_RUNNING){return;
     }else if(u->view==UI_QUESTION){
-        unsigned elapsed=now-u->started;
-        unsigned choice=(!u->practice&&elapsed>=ROUND_MS)?4:u->selected;
-        qz_answer(&u->session,&u->question,choice,elapsed,ROUND_MS);
-        strcpy(u->message,choice==u->question.correct?"Correct!":choice==4?"Time is up!":"Incorrect.");
-        u->view=UI_FEEDBACK;
+        if(u->format==QZ_MULTIPLE||u->format==QZ_BOOLEAN)grade(u,now,0);
+        else type_key(u,now);
     }else if(u->view==UI_FEEDBACK)next(u,now);
     else u->view=UI_MENU;
 }
 void qz_ui_tick(qz_ui *u,unsigned now){
-    if(u->view==UI_QUESTION){u->elapsed=now-u->started;if(!u->practice&&u->elapsed>=ROUND_MS)confirm(u,now);}
+    if(u->view==UI_QUESTION){u->elapsed=now-u->started;if(!u->practice&&u->elapsed>=u->duration)grade(u,now,1);}
 }
 void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     int n; char extra;
     if(!m)return;
-    qz_ui_tick(u,now);
+    qz_view before=u->view;qz_ui_tick(u,now);
+    if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
         if(u->view!=UI_MENU&&u->view!=UI_QUESTION)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?13:4;
+        unsigned nsel=u->view==UI_MENU?13:u->format==QZ_BOOLEAN?2:4;
+        if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
         while(u->wheel<=-50){*sel=(*sel+nsel-1)%nsel;u->wheel+=50;}
     }else if(sscanf(m,"k u %d %c",&n,&extra)==1&&m[0]=='k'){
         if(n==218)confirm(u,now);
-        if(n==170){if(u->view==UI_MENU)u->quit=1;else u->view=UI_MENU;u->wheel=0;}
+        if(n==170){if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_MENU)u->quit=1;else u->view=UI_MENU;u->wheel=0;}
     }
 }
