@@ -12,7 +12,7 @@ int main(void){
     qz_ui_tick(&u,20103);assert(u.view==UI_FEEDBACK&&u.session.answered==2);
     qz_ui_input(&u,"k u 170",20104);assert(u.view==UI_MENU);
     qz_ui_input(&u,"w -100",20105);assert(u.menu==2);
-    qz_ui_input(&u,"k u 218",20106);qz_ui_tick(&u,99999);assert(u.practice&&u.view==UI_QUESTION);
+    qz_ui_input(&u,"k u 218",20106);assert(u.view==UI_PRACTICE);qz_ui_input(&u,"k u 218",20107);qz_ui_tick(&u,99999);assert(u.practice&&u.view==UI_QUESTION);
     qz_ui_input(&u,"k u 170",100000);assert(u.view==UI_MENU);
     qz_ui_input(&u,"w -100",100001);assert(u.menu==4);
     qz_ui_input(&u,"k u 218",100002);assert(u.kind==QZ_AUDIO_ARTIST);
@@ -66,5 +66,7 @@ int main(void){
     u.daily_row=1;qz_ui_input(&u,"k u 218",80004);
     assert(u.daily&&u.practice&&u.rng.state==daily_seed);
     qz_ui_tick(&u,999999);assert(u.view==UI_QUESTION);
+    qz_ui_init(&u,NULL,1);u.menu=2;qz_ui_input(&u,"k u 218",1);assert(u.view==UI_PRACTICE);u.practice_row=QZ_MOVIE;qz_ui_input(&u,"k u 218",2);assert(u.view==UI_QUESTION&&u.kind==QZ_MOVIE&&u.practice);
+    u.practice=0;u.media_wait=1;u.started=0;qz_ui_tick(&u,100000);assert(u.view==UI_QUESTION);qz_ui_input(&u,"k u 218",100000);assert(u.view==UI_QUESTION);qz_ui_media_ready(&u,100001);assert(!u.media_wait&&u.started==100001);qz_ui_tick(&u,100002);assert(u.elapsed==1);
     return 0;
 }

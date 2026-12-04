@@ -66,3 +66,6 @@ No agent edits another's owned files without coordination. Branch names agent/A1
 
 ## 8. Decisions and open issues
 Proposed decisions: independent native app; read existing catalog instead of decoding every song; opt-in network; no required backend; offline-first; GPL-compatible source; modular packs; default 10 questions. Exact audio ownership, card manifest/protocol, cover API, firmware glyph support, sysroot ABI and library scope implementation still require source/device verification. Exact score constants, folder name and performance budgets are provisional; A0 records changes. Full global catalog and original iQuiz pack compatibility not blockers for alpha. No implementation or test execution is implied by this planning commit.
+
+## 9. User-prioritized follow-up milestones
+M8.1: native UI, library/media identification, category practice and offline alpha. M8.2: explicit online trivia sync, entertainment database, personalization and international display. M8.3: community packs, polish and international validation. M7 hardware profiling and final device validation deferred at user request. The existing README M7.1/M7.2 improvements are retained. Do not claim stable release without physical validation.

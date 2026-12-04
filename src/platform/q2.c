@@ -84,6 +84,11 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         text(12,48,"Local questions",dim,28);
         int first=u->menu>=10?(int)u->menu-9:0;
         for(int i=0;i<10&&first+i<18;i++){int index=first+i;rect(10,60+i*25,355,23,index==(int)u->menu?sel:0x233349);text(22,63+i*25,items[index],fg,27);}
+    }else if(u->view==UI_PRACTICE){
+        static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","Back"};
+        text(12,45,"Untimed practice",dim,28);
+        int first=u->practice_row>=8?(int)u->practice_row-7:0;
+        for(int i=0;i<8&&first+i<11;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:0x233349);text(22,72+i*30,items[k],fg,27);}
     }else if(u->view==UI_PACKS){
         char b[64];text(12,48,"Quiz Packs",dim,28);
         if(u->pack_bytes){snprintf(b,sizeof b,"Movies: %u  TV: %u",u->pack_movies,u->pack_tv);text(12,77,b,fg,28);}
@@ -235,6 +240,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             if(u->session.streak>=3&&!strcmp(u->message,"Correct!")){char streak[24];snprintf(streak,sizeof streak,"%u in a row!",u->session.streak);text(180,270,streak,0xffdc82,16);}
             if(age<450)rect(0,34,(int)(W*(450-age)/450),3,c);
         }
+        else if(u->media_wait)text(12,270,"Preparing question...",dim,28);
         else if(!u->practice){
             unsigned left=u->elapsed<u->duration?u->duration-u->elapsed:0;
             rect(10,270,290,8,0x233349);
@@ -317,14 +323,14 @@ int main(void){
                     u.view=UI_SYNC_RESULT;
                 }
             }
-            if(u.view==UI_QUESTION&&u.kind==QZ_COVER&&cover.state!=2){u.started=now;u.elapsed=0;}else qz_ui_tick(&u,now);
+            qz_ui_tick(&u,now);
             if((u.view==UI_QUESTION||u.view==UI_FEEDBACK)&&u.kind==QZ_COVER){
                 if(!cover_active||cover_id!=u.question.id){cover_active=1;cover_id=u.question.id;qz_cover_begin(&cover,u.question.cover_path,u.question.cover_embedded,now);}
                 qz_cover_tick(&cover,now);
                 if(cover.state<0){
                     if(++cover_skips<8&&u.count<QZ_MAX_ROUND){qz_ui_skip(&u,now);cover_active=0;}
                     else{strcpy(u.message,"Not enough readable covers.");u.view=UI_ERROR;}
-                }else if(cover.state==2)cover_skips=0;
+                }else if(cover.state==2){cover_skips=0;qz_ui_media_ready(&u,now);}
             }else{if(cover_active)qz_cover_stop(&cover);cover_active=0;cover_skips=0;}
             if(u.view==UI_QUESTION&&u.question.audio_path[0]){
                 if(!audio_active||audio_id!=u.question.id){
@@ -332,6 +338,7 @@ int main(void){
                     qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now);
                 }
                 qz_audio_tick(&audio,now);
+                if(audio.state==2||audio.state==3)qz_ui_media_ready(&u,now);
                 if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
             if(audio.cue!=QZ_CUE_NONE&&(audio.state==1||audio.state==2))qz_audio_tick(&audio,now);

@@ -95,7 +95,7 @@ static void next(qz_ui *u,unsigned now){
         snprintf(u->message,sizeof u->message,"%s",s==QZ_BUSY?"Library busy. Try again.":u->kind==QZ_FACT?"Not enough saved music facts. Try a library quiz.":u->kind>=QZ_MOVIE?"No eligible local trivia pack. Install entertainment.db.":"Not enough eligible songs.");
         u->view=UI_ERROR;return;
     }
-    u->ids[u->count++]=u->question.id;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;
+    u->ids[u->count++]=u->question.id;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;u->media_wait=u->question.audio_path[0]!=0||u->kind==QZ_COVER;
     unsigned interval=u->daily?5:u->variety==2?2:u->variety==1?5:0;
     qz_ui_format(u,interval&&u->count%interval==0?(qz_format)(1+qz_random(&u->rng,4)):QZ_MULTIPLE);
 }
@@ -122,8 +122,14 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        u->daily=0;u->practice=u->menu==2;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
+        if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
+        u->daily=0;u->practice=0;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
+    }else if(u->view==UI_PRACTICE){
+        if(u->practice_row>=10){u->view=UI_MENU;return;}
+        u->daily=0;u->practice=1;u->kind=(qz_kind)u->practice_row;
+        if(!u->catalog&&u->kind<QZ_MOVIE){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
+        qz_session_init(&u->session,u->round_length,1);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PACKS){
         if(u->pack_row==3)u->view=UI_MENU;
         else{u->pack_action=(int)u->pack_row;u->view=UI_PACK_CONFIRM;}
@@ -143,13 +149,15 @@ static void confirm(qz_ui *u,unsigned now){
     }else if(u->view==UI_SYNC_CONSENT){u->view=UI_SYNC_RUNNING;
     }else if(u->view==UI_SYNC_RUNNING){return;
     }else if(u->view==UI_QUESTION){
+        if(u->media_wait)return;
         if(u->format==QZ_MULTIPLE||u->format==QZ_BOOLEAN)grade(u,now,0);
         else type_key(u,now);
     }else if(u->view==UI_FEEDBACK)next(u,now);
     else u->view=UI_MENU;
 }
+void qz_ui_media_ready(qz_ui *u,unsigned now){if(u->view==UI_QUESTION&&u->media_wait){u->media_wait=0;u->started=now;u->elapsed=0;}}
 void qz_ui_tick(qz_ui *u,unsigned now){
-    if(u->view==UI_QUESTION){u->elapsed=now-u->started;if(!u->practice&&u->elapsed>=u->duration)grade(u,now,1);}
+    if(u->view==UI_QUESTION&&!u->media_wait){u->elapsed=now-u->started;if(!u->practice&&u->elapsed>=u->duration)grade(u,now,1);}
 }
 void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     int n; char extra;
@@ -157,13 +165,14 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS)return;
+        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS&&u->view!=UI_PRACTICE)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
         unsigned nsel=u->view==UI_MENU?18:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
+        if(u->view==UI_PRACTICE){sel=&u->practice_row;nsel=11;}
         if(u->view==UI_PACKS){sel=&u->pack_row;nsel=4;}
         if(u->view==UI_ACHIEVEMENTS){sel=&u->achievement_row;nsel=2;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
