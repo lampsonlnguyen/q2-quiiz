@@ -18,6 +18,7 @@ qz_status qz_catalog_open(qz_catalog **out,const char *path) {
     int rc=sqlite3_open_v2(path,&c->db,SQLITE_OPEN_READONLY,NULL);
     if(rc!=SQLITE_OK) {qz_catalog_close(c);return status(rc);}
     sqlite3_busy_timeout(c->db,250);
+    sqlite3_exec(c->db,"PRAGMA cache_size=-1024; PRAGMA temp_store=FILE;",NULL,NULL,NULL);
     sqlite3_stmt *s=NULL;
     rc=sqlite3_prepare_v2(c->db,"SELECT name,songer FROM songtable LIMIT 0",-1,&s,NULL);
     sqlite3_finalize(s);
@@ -71,16 +72,29 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
     qz_question q={.kind=kind};
     char answer[QZ_TEXT]="";
     uint32_t seen=0;
+    /* Uniform reservoir of up to 32 paths; defer SD metadata reads until selection. */
+    struct audio_pick {char answer[QZ_TEXT],path[1024];uint64_t id;} *picks=calloc(32,sizeof *picks);
+    if(!picks){sqlite3_finalize(s);return QZ_IO;}
     while((rc=sqlite3_step(s))==SQLITE_ROW){
         char t[QZ_TEXT]; const char *p=(const char *)sqlite3_column_text(s,1);
-        struct stat st;
         if(!copy(t,sqlite3_column_text(s,0))||!p||strncmp(p,"/mnt/mmc/",9)||strlen(p)>=sizeof q.audio_path)continue;
         if(!strncmp(p,"/mnt/mmc/audiobooks/",19)||!strncmp(p,"/mnt/mmc/podcasts/",18))continue;
         const char *ext=strrchr(p,'.');if(ext&&!strcasecmp(ext,".m4b"))continue;
         uint64_t id=hash(p)^((uint64_t)kind<<60);
         size_t i=0;while(i<count&&exclude[i]!=id)i++;if(i<count)continue;
+        uint32_t slot=seen<32?seen:qz_random(r,seen+1);seen++;
+        if(slot<32){strcpy(picks[slot].answer,t);strcpy(picks[slot].path,p);picks[slot].id=id;}
+    }
+    sqlite3_finalize(s);s=NULL;
+    if(rc!=SQLITE_DONE){free(picks);return status(rc);}
+    unsigned remaining=seen<32?seen:32;
+    int found=0;
+    while(remaining){
+        unsigned slot=qz_random(r,remaining);
+        struct audio_pick pick=picks[slot];picks[slot]=picks[--remaining];
+        const char *p=pick.path;struct stat st;
         if(stat(p,&st)||!S_ISREG(st.st_mode))continue;
-        char cover[1024]="";
+        char cover[1024]="";uint64_t id=pick.id;
         if(kind==QZ_COVER){
             const char *slash=strrchr(p,'/');
             static const char *names[]={"cover.jpg","folder.jpg","front.jpg","cover.png","folder.png","front.png","Cover.jpg","Folder.jpg","Front.jpg"};
@@ -94,11 +108,11 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
             id=hash(cover)^((uint64_t)kind<<60);
             size_t j=0;while(j<count&&exclude[j]!=id)j++;if(j<count)continue;
         }
-        if(qz_random(r,++seen)==0){strcpy(answer,t);strcpy(q.audio_path,p);strcpy(q.cover_path,cover);q.cover_embedded=kind==QZ_COVER&&!strcmp(cover,p);q.id=id;}
+        strcpy(answer,pick.answer);strcpy(q.audio_path,p);strcpy(q.cover_path,cover);
+        q.cover_embedded=kind==QZ_COVER&&!strcmp(cover,p);q.id=id;found=1;break;
     }
-    sqlite3_finalize(s);s=NULL;
-    if(rc!=SQLITE_DONE)return status(rc);
-    if(!seen)return QZ_EMPTY;
+    free(picks);
+    if(!found)return QZ_EMPTY;
     snprintf(sql,sizeof sql,"SELECT min(%s) FROM songtable WHERE trim(%s)<>'' AND %s<>? COLLATE NOCASE GROUP BY %s COLLATE NOCASE ORDER BY %s COLLATE NOCASE",field,field,field,field,field);
     rc=sqlite3_prepare_v2(c->db,sql,-1,&s,NULL);
     if(rc!=SQLITE_OK){sqlite3_finalize(s);return status(rc);}
@@ -128,7 +142,7 @@ static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz
     if(!path||!*path)path="/mnt/mmc/.quiiz/musicbrainz.db";
     if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK){result=QZ_UNAVAILABLE;goto done;}
     sqlite3_busy_timeout(db,250);
-    const char *sql="SELECT min(artist),min(value),predicate FROM facts WHERE predicate IN ('begin_area','formation_year','birth_year') AND license='CC0' GROUP BY artist COLLATE NOCASE,predicate HAVING count(DISTINCT value COLLATE NOCASE)=1 AND (SELECT count(DISTINCT f.value COLLATE NOCASE) FROM facts f WHERE f.predicate=facts.predicate AND f.license='CC0' AND length(f.value) BETWEEN 1 AND 511)>=4 ORDER BY artist COLLATE NOCASE,predicate";
+    const char *sql="SELECT min(artist),min(value),predicate FROM facts WHERE predicate IN ('begin_area','formation_year','birth_year') AND license='CC0' GROUP BY artist COLLATE NOCASE,predicate HAVING count(DISTINCT value COLLATE NOCASE)=1 AND predicate IN (SELECT predicate FROM facts WHERE license='CC0' AND length(value) BETWEEN 1 AND 511 GROUP BY predicate HAVING count(DISTINCT value COLLATE NOCASE)>=4) ORDER BY artist COLLATE NOCASE,predicate";
     if(sqlite3_prepare_v2(db,sql,-1,&s,NULL)!=SQLITE_OK)goto done;
     qz_question q={.kind=QZ_FACT};char artist[QZ_TEXT],answer[QZ_TEXT],predicate[32]="";unsigned seen=0;int rc;
     while((rc=sqlite3_step(s))==SQLITE_ROW){

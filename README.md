@@ -80,3 +80,6 @@ Framebuffer fills clip once per rectangle and write contiguous physical scanline
 
 ## Automated native builds (M7.2)
 The Native Q2 build workflow runs host checks, prepares a firmware V1.36 sysroot using the same pinned stock archive and Debian headers as q2-utilities-app, builds the MIPS executable, verifies the install ZIP and uploads `quiiz-card-app` containing `quiiz.zip` and `SHA256SUMS`. No tag or release is automatically published yet. The native build must pass before a first alpha can be released. Physical testing remains necessary.
+
+## Performance pass 2
+Audio and artwork selection now samples up to 32 candidate paths before filesystem checks, avoiding a stat and repeated cover probes for every track on the SD card. The temporary reservoir is approximately 49 KiB and freed immediately. If every sampled path is missing or excluded, the mode can end early even if another eligible path exists; ordinary metadata quizzes remain unaffected. Music facts use a grouped predicate eligibility query instead of a correlated count, and the stock-library SQLite page cache targets 1 MiB. Timed redraws are suppressed when the visible timer has not changed; untimed audio questions no longer poll after playback stops. These are code-level optimizations, not measured device benchmarks.

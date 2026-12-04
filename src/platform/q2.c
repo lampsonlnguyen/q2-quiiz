@@ -165,8 +165,8 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     }else if(u->view==UI_SYNC_CONSENT){
         text(12,55,"Sync Music Trivia",fg,28);
         text(12,90,"Connect Wi-Fi first.",dim,28);
-        text(12,120,"Send artist names only",fg,28);
-        text(12,142,"to MusicBrainz/Wikidata?",fg,28);
+        text(12,120,"Artist names: MusicBrainz",fg,28);
+        text(12,142,"Artist IDs: Wikidata",fg,28);
         text(12,172,"No audio or file paths.",dim,28);
         text(12,210,"Up to 25 per service",dim,28);
         text(12,260,"Centre: agree and sync",fg,28);
@@ -293,9 +293,10 @@ int main(void){
         qz_view previous=u.view;
         int old_audio=audio.state,old_cover=cover.state;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
+        unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
         int old_validating=u.download_validating,old_cancel=u.download_cancel;
         unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
-        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||u.question.audio_path[0]||(u.kind==QZ_COVER&&cover.state!=2))))?100:-1);
+        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||(u.kind==QZ_COVER&&cover.state!=2))))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(u.view==UI_PACK_DOWNLOAD){if(!strcmp(msg,"k u 170"))qz_pack_job_cancel(&pack_job);}
@@ -371,9 +372,9 @@ int main(void){
                 else qz_record_save(STATE_PATH,&u);
             }
             int redraw=ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
-                (u.view==UI_QUESTION&&!u.practice)||
+                (u.view==UI_QUESTION&&!u.practice&&u.duration&&((uint64_t)old_elapsed*290/u.duration!=(uint64_t)u.elapsed*290/u.duration||old_elapsed/1000!=u.elapsed/1000))||
                 (u.view==UI_FEEDBACK&&now-u.feedback_at<600)||
-                (u.view==UI_SYNC_RUNNING&&old_progress!=atomic_load(&job.completed))||
+                (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)))||
                 (u.view==UI_PACK_DOWNLOAD&&(old_download!=u.download_bytes||old_validating!=u.download_validating||old_cancel!=u.download_cancel));
             if(redraw)render(&u,&cover,&job);
             if(redraw&&u.view==UI_QUESTION&&u.question.audio_path[0])
