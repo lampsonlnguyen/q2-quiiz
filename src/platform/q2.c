@@ -48,16 +48,90 @@ static void rect(int x,int y,int w,int h,uint32_t color){
         for(int b=y;b<bottom;b++)*dst++=color;
     }
 }
+/* Firmware font fallback, inspired by Carbon-66/Q2-Hero src/sysfont.c.
+ * Only the trusted stock font is mapped; fixed 128-slot cache uses ~32 KiB. */
+#include <sys/stat.h>
+#define STBTT_STATIC
+#define STB_TRUETYPE_IMPLEMENTATION
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunused-function"
+#include "third_party/stb_truetype.h"
+#pragma clang diagnostic pop
+static stbtt_fontinfo sysfont;
+static void *font_map=MAP_FAILED;
+static size_t font_len;
+static int font_tried,font_ok;
+static struct {unsigned cp;int valid;unsigned char pixels[16*16];} font_cache[128];
+static int font_open(void){
+    if(font_tried)return font_ok;
+    font_tried=1;
+    int fd=open("/release/assets/default/raw/fonts/default.ttf",O_RDONLY|O_CLOEXEC);
+    if(fd<0)return 0;
+    struct stat st;
+    if(!fstat(fd,&st)&&st.st_size>=12&&st.st_size<=64*1024*1024){
+        font_len=(size_t)st.st_size;
+        font_map=mmap(NULL,font_len,PROT_READ,MAP_PRIVATE,fd,0);
+    }
+    close(fd);
+    if(font_map==MAP_FAILED)return 0;
+    int off=stbtt_GetFontOffsetForIndex(font_map,0);
+    if(off>=0&&(size_t)off<font_len)font_ok=stbtt_InitFont(&sysfont,font_map,off);
+    return font_ok;
+}
+static int fallback_glyph(int x,int y,unsigned cp,uint32_t color){
+    if(!font_open())return 0;
+    unsigned slot=(cp*2654435761u)%128;
+    if(font_cache[slot].cp!=cp){
+        font_cache[slot].cp=cp; font_cache[slot].valid=0;
+        memset(font_cache[slot].pixels,0,256);
+        int glyph=stbtt_FindGlyphIndex(&sysfont,(int)cp);
+        if(glyph){
+            float scale=stbtt_ScaleForMappingEmToPixels(&sysfont,14);
+            int x0,y0,x1,y1;
+            stbtt_GetGlyphBitmapBox(&sysfont,glyph,scale,scale,&x0,&y0,&x1,&y1);
+            int w=x1-x0,h=y1-y0;
+            if(w>=0&&h>=0&&w<=16&&h<=16){
+                unsigned char pix[256]={0};
+                if(w&&h)stbtt_MakeGlyphBitmap(&sysfont,pix,w,h,w,scale,scale,glyph);
+                for(int j=0;j<h;j++)for(int i=0;i<w;i++){
+                    int xx=(16-w)/2+i,yy=13+y0+j;
+                    if(xx>=0&&xx<16&&yy>=0&&yy<16)font_cache[slot].pixels[yy*16+xx]=pix[j*w+i];
+                }
+                font_cache[slot].valid=1;
+            }
+        }
+    }
+    if(!font_cache[slot].valid)return 0;
+    for(int j=0;j<16;j++)for(int i=0;i<16;i++)
+        if(font_cache[slot].pixels[j*16+i]>=96)rect(x+i,y+j,1,1,color);
+    return 1;
+}
+static unsigned utf8_next(const char **p){
+    const unsigned char *s=(const unsigned char *)*p;
+    unsigned cp=*s++,n=0,min=0;
+    if(cp<128){*p=(const char *)s;return cp;}
+    if(cp>=0xc2&&cp<=0xdf){cp&=31;n=1;min=128;}
+    else if(cp>=0xe0&&cp<=0xef){cp&=15;n=2;min=2048;}
+    else if(cp>=0xf0&&cp<=0xf4){cp&=7;n=3;min=65536;}
+    else {*p=(const char *)s;return '?';}
+    while(n--){if((*s&0xc0)!=0x80){*p=(const char *)s;return '?';}cp=(cp<<6)|(*s++&63);}
+    *p=(const char *)s;
+    return cp<min||cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff)?'?':cp;
+}
+static int builtin_index(unsigned ch){
+    return ch>=32&&ch<=126?(int)ch-32:ch>=160&&ch<=591?95+(int)ch-160:ch>=0x370&&ch<0x530?527+(int)ch-0x370:ch>=0x1ea0&&ch<=0x1ef9?975+(int)ch-0x1ea0:-1;
+}
+static int glyph_width(unsigned ch){return builtin_index(ch)>=0?12:16;}
 static void text(int x,int y,const char *s,uint32_t c,int max){
     for(int i=0;*s&&i<max;i++){
-        unsigned ch=(unsigned char)*s++;
-        if(ch>=0xc2&&ch<=0xdf&&((unsigned char)*s&0xc0)==0x80){
-            ch=((ch&31)<<6)|((unsigned char)*s++&63);
-        }else if(ch>=0xe0&&ch<=0xef&&((unsigned char)s[0]&0xc0)==0x80&&((unsigned char)s[1]&0xc0)==0x80){
-            ch=((ch&15)<<12)|(((unsigned char)s[0]&63)<<6)|((unsigned char)s[1]&63);s+=2;
-        }else if(ch>=128){while(((unsigned char)*s&0xc0)==0x80)s++;ch='?';}
-        unsigned gi=ch>=32&&ch<=126?ch-32:ch>=160&&ch<=591?95+ch-160:ch>=0x370&&ch<0x530?527+ch-0x370:ch>=0x1ea0&&ch<=0x1ef9?975+ch-0x1ea0:'?'-32;
-        for(int row=0;row<16;row++)for(int col=0;col<8;col++)if(glyphs[gi][row]&(1u<<col))rect(x+i*12+col,y+row,1,1,c);
+        unsigned ch=utf8_next(&s);
+        int gi=builtin_index(ch),width=glyph_width(ch);
+        if(x+width>W)break;
+        if(gi<0&&fallback_glyph(x,y,ch,c)){x+=width;continue;}
+        if(gi<0)gi='?'-32;
+        for(int row=0;row<16;row++)for(int col=0;col<8;col++)
+            if(glyphs[gi][row]&(1u<<col))rect(x+col,y+row,1,1,c);
+        x+=width;
     }
 }
 static void title_screen(int loading){
@@ -76,7 +150,13 @@ static void title_screen(int loading){
 static void wrap(int x,int y,const char *s,uint32_t c){
     for(int line=0;line<3&&*s;line++){
         char buf[128];size_t n=0;unsigned chars=0;
-        while(s[n]&&chars<28&&n<sizeof buf-4){n++;while(s[n]&&((unsigned char)s[n]&0xc0)==0x80&&n<sizeof buf-1)n++;chars++;}
+        int width=0;
+        while(s[n]&&chars<28&&n<sizeof buf-4){
+            const char *next=s+n;unsigned cp=utf8_next(&next);int advance=glyph_width(cp);
+            if(width+advance>W-x-12)break;
+            width+=advance;n=(size_t)(next-s);chars++;
+        }
+        if(!n)break;
         memcpy(buf,s,n);buf[n]=0;text(x,y+line*19,buf,c,28);s+=n;
     }
 }
@@ -463,5 +543,5 @@ done:
     qz_catalog_close(catalog);
     if(input>=0){close(input);unlink(SOCK);}
     if(map!=MAP_FAILED)munmap(map,f.smem_len);
-    close(fd);profile_finish();return rc;
+    close(fd);if(font_map!=MAP_FAILED)munmap(font_map,font_len);profile_finish();return rc;
 }
