@@ -6,6 +6,10 @@ on:
         description: Publish generated pack to main (after reviewing a preview)
         type: boolean
         default: false
+      preview_run_id:
+        description: Successful reviewed preview workflow run ID (required to publish)
+        type: string
+        default: ''
       reviewed_sha256:
         description: SHA-256 of reviewed preview database (required to publish)
         type: string
@@ -14,6 +18,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: ${{ !inputs.publish }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,16 +34,33 @@ jobs:
             build/entertainment.sha256
   publish:
     if: inputs.publish && github.ref == 'refs/heads/main'
-    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
+      - name: Verify preview run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_RUN_ID: ${{ inputs.preview_run_id }}
+        run: |
+          [[ "$PREVIEW_RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIEW_RUN_ID" > /tmp/preview-run.json
+          python3 - <<'PY'
+          import json
+          r = json.load(open('/tmp/preview-run.json'))
+          assert r['conclusion'] == 'success'
+          assert r['path'].split('@')[0] == '.github/workflows/build-entertainment.yml'
+          assert r['head_branch'] == 'main'
+          assert r['event'] == 'workflow_dispatch'
+          PY
       - uses: actions/download-artifact@v4
         with:
           name: entertainment-pack
           path: build
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
       - name: Verify reviewed pack
         env:
           REVIEWED_SHA256: ${{ inputs.reviewed_sha256 }}
