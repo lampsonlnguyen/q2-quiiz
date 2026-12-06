@@ -303,9 +303,10 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         qz_record best;char b[64];
         text(12,48,"High Scores",dim,28);
         text(12,80,names[u->score_row],fg,28);
+        if(u->score_row>=QZ_MOVIE){snprintf(b,sizeof b,u->active_pack?"Community pack %u":"Official pack",u->active_pack);text(12,230,b,dim,28);}
         const char *levels[]={"Normal","Easy","Hard"};
         snprintf(b,sizeof b,"%s / %u questions",levels[u->difficulty],u->round_length);text(12,110,b,dim,28);
-        if(!qz_record_load(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->round_length,u->variety,&best)){
+        if(!qz_record_load_slot(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->round_length,u->variety,u->active_pack,&best)){
             snprintf(b,sizeof b,"Best points: %u",best.points);text(12,155,b,fg,28);
             snprintf(b,sizeof b,"Best correct: %u",best.correct);text(12,185,b,fg,28);
             snprintf(b,sizeof b,"Rounds played: %u",best.played);text(12,215,b,fg,28);
