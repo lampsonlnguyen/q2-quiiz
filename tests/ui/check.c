@@ -68,5 +68,7 @@ int main(void){
     qz_ui_tick(&u,999999);assert(u.view==UI_QUESTION);
     qz_ui_init(&u,NULL,1);u.menu=2;qz_ui_input(&u,"k u 218",1);assert(u.view==UI_PRACTICE);u.practice_row=QZ_MOVIE;qz_ui_input(&u,"k u 218",2);assert(u.view==UI_QUESTION&&u.kind==QZ_MOVIE&&u.practice);
     u.practice=0;u.media_wait=1;u.started=0;qz_ui_tick(&u,100000);assert(u.view==UI_QUESTION);qz_ui_input(&u,"k u 218",100000);assert(u.view==UI_QUESTION);qz_ui_media_ready(&u,100001);assert(!u.media_wait&&u.started==100001);qz_ui_tick(&u,100002);assert(u.elapsed==1);
+    qz_ui_init(&u,NULL,1);u.menu=18;qz_ui_input(&u,"k u 218",1);assert(u.kind==QZ_GEOGRAPHY&&u.view==UI_QUESTION);
+    qz_ui_init(&u,NULL,1);u.menu=23;qz_ui_input(&u,"k u 218",1);assert(u.quit);
     return 0;
 }
