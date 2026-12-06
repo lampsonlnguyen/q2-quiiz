@@ -69,7 +69,7 @@ int main(void){
     qz_ui_init(&u,NULL,1);u.menu=2;qz_ui_input(&u,"k u 218",1);assert(u.view==UI_PRACTICE);u.practice_row=QZ_MOVIE;qz_ui_input(&u,"k u 218",2);assert(u.view==UI_QUESTION&&u.kind==QZ_MOVIE&&u.practice);
     u.practice=0;u.media_wait=1;u.started=0;qz_ui_tick(&u,100000);assert(u.view==UI_QUESTION);qz_ui_input(&u,"k u 218",100000);assert(u.view==UI_QUESTION);qz_ui_media_ready(&u,100001);assert(!u.media_wait&&u.started==100001);qz_ui_tick(&u,100002);assert(u.elapsed==1);
     qz_ui_init(&u,NULL,1);u.menu=18;qz_ui_input(&u,"k u 218",1);assert(u.kind==QZ_GEOGRAPHY&&u.view==UI_QUESTION);
-    qz_ui_init(&u,NULL,1);u.menu=24;qz_ui_input(&u,"k u 218",1);assert(u.quit);
+    qz_ui_init(&u,NULL,1);u.menu=25;qz_ui_input(&u,"k u 218",1);assert(u.quit);
     qz_ui_init(&u,NULL,1);u.view=UI_QUESTION;u.practice=1;u.kind=QZ_MOVIE;
     u.question.correct=1;strcpy(u.question.choices[1],"ÁB");qz_session_init(&u.session,10,1);
     qz_ui_format(&u,QZ_MISSING);assert(u.format==QZ_SPELL);
@@ -86,5 +86,15 @@ int main(void){
     qz_ui_input(&u,"k u 218",7);qz_ui_tick(&u,20007);assert(u.lives==1);
     qz_ui_input(&u,"k u 218",20008);qz_ui_input(&u,"k u 218",20009);assert(!u.lives);
     qz_ui_input(&u,"k u 218",20010);assert(u.view==UI_RESULT);
+    assert(u.history_count==4&&u.history[0].correct&&!u.history[1].correct);
+    u.result_row=1;qz_ui_input(&u,"k u 218",20011);assert(u.view==UI_REVIEW&&u.review_row==1);
+    qz_ui_input(&u,"k u 170",20012);assert(u.view==UI_RESULT);
+    u.result_row=2;qz_ui_input(&u,"k u 218",20013);assert(u.replay&&u.practice&&u.question.id==u.history[0].question.id);
+    qz_ui_init(&u,(qz_catalog *)&dummy,1);u.menu=24;qz_ui_input(&u,"k u 218",1);assert(u.view==UI_MULTIPLAYER);
+    qz_ui_input(&u,"k u 218",2);assert(u.view==UI_HANDOFF&&u.player==0);
+    qz_ui_input(&u,"k u 218",3);qz_ui_input(&u,"w -50",4);qz_ui_input(&u,"k u 218",5);
+    assert(u.player_points[0]>0&&u.player_points[1]==0);
+    qz_ui_input(&u,"k u 218",6);assert(u.view==UI_HANDOFF&&u.player==1);
+    qz_ui_input(&u,"k u 218",7);assert(u.view==UI_QUESTION);
     return 0;
 }
