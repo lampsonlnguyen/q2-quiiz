@@ -187,7 +187,7 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->menu==16){u->pack_row=0;u->view=UI_PACKS;return;}
         if(u->menu==15){u->achievement_row=0;u->view=UI_ACHIEVEMENTS;return;}
         if(u->menu==14){u->daily_row=0;u->view=UI_DAILY;return;}
-        if(u->menu==13){u->score_row=0;u->view=UI_SCORES;return;}
+        if(u->menu==13){u->score_survival=0;u->score_row=0;u->view=UI_SCORES;return;}
         if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
@@ -200,6 +200,7 @@ static void confirm(qz_ui *u,unsigned now){
         u->daily=0;u->practice=!u->survival&&!u->multiplayer;u->kind=(qz_kind)u->practice_row;
         if(!u->catalog&&u->kind<QZ_MOVIE){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         qz_session_init(&u->session,u->survival?QZ_MAX_ROUND:u->multiplayer?10:u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;if(u->multiplayer)u->view=UI_HANDOFF;else next(u,now);
+    }else if(u->view==UI_SCORES){u->score_survival=!u->score_survival;
     }else if(u->view==UI_PACKS){
         if(u->pack_row==5)u->view=UI_MENU;
         else if(u->pack_row==4){u->pack_slot=(u->pack_slot+1)%5;}
@@ -249,7 +250,7 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
         unsigned nsel=u->view==UI_MENU?26:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_RESULT){sel=&u->result_row;nsel=3;}
-        if(u->view==UI_REVIEW){int dir=n<0?1:-1;int i=(int)u->review_row;for(int j=0;j<(int)u->history_count;j++){i=(i+dir+(int)u->history_count)%(int)u->history_count;if(u->history[i].answered&&!u->history[i].correct){u->review_row=(unsigned)i;break;}}u->wheel=0;return;}
+        if(u->view==UI_REVIEW){if(!n||u->review_row>=u->history_count)return;int dir=n<0?1:-1;int i=(int)u->review_row;for(int j=0;j<(int)u->history_count;j++){i=(i+dir+(int)u->history_count)%(int)u->history_count;if(u->history[i].answered&&!u->history[i].correct){u->review_row=(unsigned)i;break;}}u->wheel=0;return;}
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=QZ_KIND_COUNT;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
