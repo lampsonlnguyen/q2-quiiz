@@ -91,3 +91,32 @@ done:close(in);if(out>=0)close(out);if(!ok&&out!=-1)unlink(tmp);
     return ok?0:-1;
 }
 int qz_pack_remove(const char *path){return unlink(path)&&errno!=ENOENT?-1:0;}
+
+int qz_pack_slot_path(char *out,unsigned size,const char *dir,unsigned slot){
+    if(!out||!size||!dir||slot>=QZ_PACK_SLOTS)return -1;
+    int n=slot?snprintf(out,size,"%s/community-%u.db",dir,slot):snprintf(out,size,"%s/entertainment.db",dir);
+    return n<0||(unsigned)n>=size?-1:0;
+}
+unsigned qz_pack_slot_load(const char *dir){
+    char path[1024];int n=snprintf(path,sizeof path,"%s/active-pack",dir);
+    if(n<0||(size_t)n>=sizeof path)return 0;
+    int fd=open(path,O_RDONLY|O_NOFOLLOW|O_NONBLOCK);
+    if(fd<0)return 0;
+    char b[4];ssize_t len=read(fd,b,sizeof b);close(fd);
+    return len==2&&b[1]=='\n'&&b[0]>='0'&&b[0]<'0'+QZ_PACK_SLOTS?(unsigned)(b[0]-'0'):0;
+}
+int qz_pack_slot_save(const char *dir,unsigned slot){
+    if(slot>=QZ_PACK_SLOTS)return -1;
+    char path[1024],tmp[1024];
+    int n=snprintf(path,sizeof path,"%s/active-pack",dir);
+    int m=snprintf(tmp,sizeof tmp,"%s/active-pack.tmp.XXXXXX",dir);
+    if(n<0||m<0||(size_t)n>=sizeof path||(size_t)m>=sizeof tmp)return -1;
+    int fd=mkstemp(tmp);if(fd<0)return -1;
+    char b[2]={(char)('0'+slot),'\n'};
+    int failed=write(fd,b,sizeof b)!=(ssize_t)sizeof b;
+    if(!failed&&fsync(fd))failed=1;
+    if(close(fd))failed=1;
+    if(!failed&&rename(tmp,path))failed=1;
+    if(failed)unlink(tmp);
+    return failed?-1:0;
+}
