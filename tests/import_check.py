@@ -41,3 +41,19 @@ for category, role, prop in [("movie","composer","P86"),("tv","creator","P170")]
     assert all("Title 1?" not in q["prompt"] for q in expanded)
     assert expanded==person_questions(category,role,{"results":{"bindings":list(reversed(credits))}})
     assert "wdt:"+prop in person_sparql(category,200,role)
+
+from import_entertainment import FACTS,fact_questions,fact_sparql
+def fact(s,sl,v,vl):
+    return {"subject":{"value":"http://www.wikidata.org/entity/Q"+str(s)},
+            "subjectLabel":{"value":sl},"value":{"value":"http://www.wikidata.org/entity/Q"+str(v)},
+            "valueLabel":{"value":vl}}
+rows=[fact(i,"Subject "+str(i),100+i,"Value "+str(i)) for i in range(1,7)]
+rows.append(fact(1,"Subject 1",102,"Value 2"))
+rows.append(fact(7,"Subject 2",103,"Value 3"))
+for category,(kind,prop,_) in FACTS.items():
+    result=fact_questions(category,{"results":{"bindings":rows}})
+    assert len(result)==4
+    assert all(len({q["answer"],*q["wrong"]})==4 and q["category"]==category for q in result)
+    assert not any("Subject 1?" in q["prompt"] or "Subject 2?" in q["prompt"] for q in result)
+    assert result==fact_questions(category,{"results":{"bindings":list(reversed(rows))}})
+    assert "wd:"+kind in fact_sparql(category,200) and "wdt:"+prop in fact_sparql(category,200)
