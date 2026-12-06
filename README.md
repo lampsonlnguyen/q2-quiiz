@@ -96,4 +96,7 @@ Device acceptance: compare idle menu, timed and practice trivia, album covers, 1
 
 
 ## Expanded trivia categories
-Community JSON packs accept `general`, `geography`, `history`, `science` and `sports` in addition to `movie` and `tv`. The new modes read only matching questions; All Trivia samples across every supported category in the active pack. Entertainment Mix remains movie/TV only. Existing v1 packs still work, but new categories require author-supplied reviewed CC0 Wikidata facts; the official importer still generates film and TV content. Old firmware app builds will reject packs containing the new categories. Existing score category IDs are unchanged.
+Community JSON packs accept `general`, `geography`, `history`, `science` and `sports` in addition to `movie` and `tv`. The new modes read only matching questions; All Trivia samples across every supported category in the active pack. Entertainment Mix remains movie/TV only. Existing v1 packs still work, but new categories require author-supplied reviewed CC0 Wikidata facts; the official importer defaults to film and TV content. Old firmware app builds will reject packs containing the new categories. Existing score category IDs are unchanged.
+
+
+To generate an expanded preview, run `python3 tools/import_entertainment.py build/entertainment.json --limit 200 --expanded --pack build/entertainment.db`. Review generated questions and verify the checksum before publishing. Templates cover capitals, birthplaces, discoverers/inventors, sports-team countries and book authors. Live Wikidata requests and factual coverage remain to be verified.
