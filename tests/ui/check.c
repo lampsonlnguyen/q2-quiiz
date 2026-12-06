@@ -70,5 +70,14 @@ int main(void){
     u.practice=0;u.media_wait=1;u.started=0;qz_ui_tick(&u,100000);assert(u.view==UI_QUESTION);qz_ui_input(&u,"k u 218",100000);assert(u.view==UI_QUESTION);qz_ui_media_ready(&u,100001);assert(!u.media_wait&&u.started==100001);qz_ui_tick(&u,100002);assert(u.elapsed==1);
     qz_ui_init(&u,NULL,1);u.menu=18;qz_ui_input(&u,"k u 218",1);assert(u.kind==QZ_GEOGRAPHY&&u.view==UI_QUESTION);
     qz_ui_init(&u,NULL,1);u.menu=23;qz_ui_input(&u,"k u 218",1);assert(u.quit);
+    qz_ui_init(&u,NULL,1);u.view=UI_QUESTION;u.practice=1;u.kind=QZ_MOVIE;
+    u.question.correct=1;strcpy(u.question.choices[1],"ÁB");qz_session_init(&u.session,10,1);
+    qz_ui_format(&u,QZ_MISSING);assert(u.format==QZ_SPELL);
+    u.keyboard=qz_ui_key_count(&u)-1;qz_ui_input(&u,"k u 218",1);assert(u.keyboard_page==1);
+    u.keyboard=0xe1-0xc0;qz_ui_input(&u,"k u 218",2);assert(!strcmp(u.typed,"á")&&u.typed_len==2);
+    qz_ui_input(&u,"k u 170",3);assert(!u.typed_len&&!u.typed[0]);
+    qz_ui_input(&u,"k u 218",4);u.keyboard_page=0;u.keyboard=1;qz_ui_input(&u,"k u 218",5);
+    qz_ui_input(&u,"k u 171",6);assert(u.session.correct==1);
+    u.view=UI_QUESTION;strcpy(u.question.choices[1],"日本");qz_ui_format(&u,QZ_SPELL);assert(u.format==QZ_MULTIPLE);
     return 0;
 }
