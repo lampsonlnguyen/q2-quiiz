@@ -151,11 +151,88 @@ def person_questions(category, role, payload, seed=2026):
                         source="https://www.wikidata.org/wiki/"+work,license="CC0"))
     return out
 
+# Each template uses a single best-rank entity-valued property, and rejects
+# subjects with multiple values. Limit subjects before collecting all values.
+FACTS = {
+    "geography": ("Q6256", "P36", "What is the capital of {subject}?"),
+    "history": ("Q5", "P19", "Where was {subject} born?"),
+    "science": ("Q11344", "P61", "Who discovered or invented {subject}?"),
+    "sports": ("Q476028", "P17", "Which country is {subject} based in?"),
+    "general": ("Q571", "P50", "Who wrote {subject}?"),
+}
+def fact_sparql(category, limit):
+    kind, prop, _ = FACTS[category]
+    if not 1 <= limit <= 1000:
+        raise ValueError("invalid limit")
+    # Limit only eligible subjects, not their answer rows.
+    return f"""SELECT DISTINCT ?subject ?subjectLabel ?value ?valueLabel WHERE {{
+      {{ SELECT ?subject WHERE {{
+          ?subject wdt:P31 wd:{kind}; wikibase:sitelinks ?links .
+          FILTER(?links >= 20)
+          FILTER EXISTS {{ ?subject wdt:{prop} ?v }}
+      }} ORDER BY DESC(?links) ?subject LIMIT {limit} }}
+      ?subject wdt:{prop} ?value .
+      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }}
+    }} ORDER BY ?subject ?value"""
+
+def fact_questions(category, payload, seed=2026):
+    _, _, template = FACTS[category]
+    rows = payload["results"]["bindings"]
+    if len(rows)>10000:
+        raise ValueError("too many fact results")
+    def qid(uri):
+        return uri[len(PREFIX):] if uri.startswith(PREFIX) and re.fullmatch(r"Q[1-9][0-9]*",uri[len(PREFIX):]) else None
+    def usable(label, ident, limit):
+        return bool(label and label!=ident and len(label.encode("utf-8"))<=limit
+                    and all(32<=ord(c)!=127 for c in label))
+    subjects=collections.defaultdict(set)
+    values=collections.defaultdict(set)
+    facts=collections.defaultdict(set)
+    for row in rows:
+        subject=qid(row["subject"]["value"])
+        value=qid(row["value"]["value"])
+        if not subject or not value:
+            raise ValueError("non-entity fact")
+        subjects[subject].add(row["subjectLabel"]["value"].strip())
+        values[value].add(row["valueLabel"]["value"].strip())
+        facts[subject].add(value)
+    subject_names=collections.Counter(x.casefold() for names in subjects.values() for x in names)
+    value_names=collections.Counter(x.casefold() for names in values.values() for x in names)
+    pool={v:next(iter(names)) for v,names in values.items() if len(names)==1
+          and usable(next(iter(names)),v,100) and value_names[next(iter(names)).casefold()]==1}
+    rng=random.Random(seed)
+    out=[]
+    for subject,names in sorted(subjects.items()):
+        if len(names)!=1 or len(facts[subject])!=1:
+            continue
+        label=next(iter(names))
+        value=next(iter(facts[subject]))
+        if not usable(label,subject,140) or subject_names[label.casefold()]!=1 or value not in pool:
+            continue
+        wrong=sorted(n for v,n in pool.items() if v!=value)
+        if len(wrong)<3:
+            continue
+        out.append(dict(category=category,prompt=template.format(subject=label),
+                        answer=pool[value],wrong=rng.sample(wrong,3),
+                        source="https://www.wikidata.org/wiki/"+subject,license="CC0"))
+    return out
+
+def fetch_facts(category, limit):
+    url="https://query.wikidata.org/sparql?"+urllib.parse.urlencode({"query":fact_sparql(category,limit),"format":"json"})
+    req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/sparql-results+json"})
+    time.sleep(1.1)
+    with urllib.request.urlopen(req,timeout=90) as response:
+        raw=response.read(4*1024*1024+1)
+    if len(raw)>4*1024*1024:
+        raise ValueError("response exceeds limit")
+    return json.loads(raw)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("output",type=pathlib.Path,help="reviewable question JSON")
     p.add_argument("--limit",type=int,default=200)
     p.add_argument("--pack",type=pathlib.Path,help="also build SQLite pack")
+    p.add_argument("--expanded",action="store_true",help="include five additional trivia categories")
     a=p.parse_args()
     if not 10<=a.limit<=1000:
         p.error("limit must be 10–1000 per category")
@@ -167,6 +244,9 @@ def main():
         data.extend(person_questions(category,'cast',fetch(category,a.limit,'cast')))
         role = 'composer' if category == 'movie' else 'creator'
         data.extend(person_questions(category,role,fetch(category,a.limit,role)))
+    if a.expanded:
+        for category in FACTS:
+            data.extend(fact_questions(category,fetch_facts(category,a.limit)))
     if not data:
         raise ValueError("no unambiguous questions returned")
     a.output.parent.mkdir(parents=True,exist_ok=True)
