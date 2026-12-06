@@ -7,6 +7,7 @@ quiz: $(SRC) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(SRC) -lsqlite3
 check: quiz
 	python3 tests/check.py
+	python3 tests/glyph_check.py
 	python3 tests/musicbrainz_check.py
 	python3 tests/wikidata_check.py
 	python3 tests/pack_check.py
