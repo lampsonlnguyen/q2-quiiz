@@ -220,14 +220,14 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=theme.bg,fg=theme.fg,sel=theme.sel,dim=theme.dim;
     rect(0,0,W,H,bg);rect(0,0,W,34,theme.header);text(12,9,"QU",fg,2);text(36,9,"II",theme.accent,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Exit"};
-        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Trivia","Trivia","Trivia","Trivia","Trivia","Trivia","Options"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Exit"};
+        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Trivia","Trivia","Trivia","Trivia","Trivia","Trivia","Challenge","Options"};
         char page[16];
-        snprintf(page,sizeof page,"%u / 24",u->menu+1);
+        snprintf(page,sizeof page,"%u / 25",u->menu+1);
         text(12,44,groups[u->menu],dim,22);text(275,44,page,dim,8);
         int first=(int)u->menu-3;
         if(first<0)first=0;
-        if(first>17)first=17;
+        if(first>18)first=18;
         for(int i=0;i<7;i++){
             int index=first+i,y=68+i*30;
             int active=index==(int)u->menu;
@@ -237,11 +237,11 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             if(active)text(344,y+6,">",theme.selected_ink,1);
         }
         rect(371,68,2,207,theme.row);
-        rect(371,68+first*8,2,71,theme.accent);
+        rect(371,68+first*8,2,63,theme.accent);
         text(12,292,"Centre: select  Back: exit",dim,28);
-    }else if(u->view==UI_PRACTICE){
+    }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL){
         static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia","Back"};
-        text(12,45,"Untimed practice",dim,28);
+        text(12,45,u->view==UI_SURVIVAL?"Survival: three lives":"Untimed practice",dim,28);
         int first=u->practice_row>=8?(int)u->practice_row-7:0;
         for(int i=0;i<8&&first+i<QZ_KIND_COUNT+1;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:theme.row);text(22,72+i*30,items[k],k==(int)u->practice_row?theme.selected_ink:fg,27);}
     }else if(u->view==UI_PACKS){
@@ -346,7 +346,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         wrap(12,85,u->message,fg);text(12,190,"Centre: main menu",dim,28);
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
-        text(12,42,b,dim,28);wrap_box(12,65,u->question.prompt,fg,W-24,u->question.audio_path[0]?2:3,19);
+        text(12,42,b,dim,28);if(u->survival){snprintf(b,sizeof b,"Lives:%u",u->lives);text(267,42,b,dim,9);}wrap_box(12,65,u->question.prompt,fg,W-24,u->question.audio_path[0]?2:3,19);
         int art=u->question.kind==QZ_COVER;
         if(art&&cover->state==2){
             for(int y=0;y<QZ_COVER_SIZE;y++)for(int x=0;x<QZ_COVER_SIZE;x++){
@@ -409,7 +409,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,theme.fg,12);
     }else if(u->view==UI_RESULT){
         char b[64];snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,90,b,fg,28);
-        snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);if(u->daily)text(12,160,u->practice?"Daily practice":u->session.answered==10?"Daily challenge complete":"Incomplete daily round",dim,28);text(12,190,"Centre: main menu",dim,28);
+        snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);if(u->daily)text(12,160,u->practice?"Daily practice":u->session.answered==10?"Daily challenge complete":"Incomplete daily round",dim,28);if(u->survival)text(12,160,u->lives?"Survival complete":"No lives remaining",dim,28);text(12,190,"Centre: main menu",dim,28);
     }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
 }
 static int pack_activate(qz_ui *u,unsigned slot){
