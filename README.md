@@ -100,3 +100,7 @@ Community JSON packs accept `general`, `geography`, `history`, `science` and `sp
 
 
 To generate an expanded preview, run `python3 tools/import_entertainment.py build/entertainment.json --limit 200 --expanded --pack build/entertainment.db`. Review generated questions and verify the checksum before publishing. Templates cover capitals, birthplaces, discoverers/inventors, sports-team countries and book authors. Live Wikidata requests and factual coverage remain to be verified.
+
+
+## Community pack slots (M8)
+Quiz Packs now offers the official slot (`entertainment.db`) and four community slots (`community-1.db` through `community-4.db`). Copy a reviewed pack to `.quiiz/incoming.db`, choose Next pack slot, Install / update from SD, and Use selected pack. Only one pack supplies trivia at a time. Selection is stored in `.quiiz/active-pack`; missing or invalid saved community packs fall back to the official slot on launch. Online updates only target the official slot. Removing the active community slot returns selection to the official slot. Existing databases need no migration. All packs retain the v1 schema and the existing validation limits. Device testing and per-pack score isolation remain outstanding.
