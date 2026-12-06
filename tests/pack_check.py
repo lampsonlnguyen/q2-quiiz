@@ -39,3 +39,9 @@ with tempfile.TemporaryDirectory() as d:
         else:
             raise AssertionError("invalid community question accepted")
         assert out.read_bytes()==before
+
+    for category in ("general","geography","history","science","sports"):
+        src.write_text(json.dumps([{**q,"category":category}]))
+        m.build(src,out)
+        with sqlite3.connect(out) as db:
+            assert db.execute("SELECT category FROM questions").fetchone()==(category,)
