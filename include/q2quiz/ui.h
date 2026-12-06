@@ -1,7 +1,7 @@
 #ifndef Q2QUIZ_UI_H
 #define Q2QUIZ_UI_H
 #include "library.h"
-typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT, UI_SETTINGS, UI_SCORES, UI_DAILY, UI_ACHIEVEMENTS, UI_PACKS, UI_PACK_CONFIRM, UI_PACK_WORK, UI_PACK_RESULT, UI_PACK_DOWNLOAD, UI_PRACTICE, UI_SURVIVAL } qz_view;
+typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT, UI_SETTINGS, UI_SCORES, UI_DAILY, UI_ACHIEVEMENTS, UI_PACKS, UI_PACK_CONFIRM, UI_PACK_WORK, UI_PACK_RESULT, UI_PACK_DOWNLOAD, UI_PRACTICE, UI_SURVIVAL, UI_REVIEW, UI_MULTIPLAYER, UI_HANDOFF } qz_view;
 typedef enum { QZ_NORMAL, QZ_EASY, QZ_HARD } qz_difficulty;
 typedef enum { QZ_MULTIPLE, QZ_SPELL, QZ_MISSING, QZ_SCRAMBLE, QZ_BOOLEAN } qz_format;
 #define QZ_KEYS "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'&.?!"
@@ -19,6 +19,10 @@ typedef struct {
     unsigned day, daily_row, daily_done;
     int daily, daily_available, survival;
     unsigned lives;
+    int multiplayer,replay,score_survival;
+    unsigned player,player_points[2],player_correct[2],result_row,review_row;
+    unsigned history_count,replay_pos;
+    struct { qz_question question; unsigned answered,correct; char response[QZ_TEXT]; } history[QZ_MAX_ROUND];
     qz_kind daily_kind;
     unsigned daily_points, daily_correct;
     unsigned sound, feedback_at, previous_score;
