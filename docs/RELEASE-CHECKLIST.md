@@ -48,4 +48,6 @@ git push origin v0.1.0-alpha.1
 
 The tag triggers Native Q2 build, which runs host tests and validates the MIPS card archive. The separate publication job runs only for alpha tags matching vMAJOR.MINOR.PATCH-alpha.N, requires the tagged commit to be an ancestor of main, downloads the exact workflow artifact, checks its SHA-256 and package layout, and creates a prerelease with quiiz.zip and SHA256SUMS. Existing releases are never overwritten. Publication has repository write permission only in the tag-gated job. Ordinary pushes and PRs do not publish, and stable tags do not automatically publish. If publication fails, inspect the run and any existing release before retrying; do not replace a released asset silently.
 
+Beta tags (vMAJOR.MINOR.PATCH-beta.N) go through the same checks and publish as a full release marked latest, titled with (Beta), so Q2 Pod's App Store offers them as normal updates.
+
 This is an explicit opt-in publication operation, not a hardware certification. Review the device checklist and known limitations before tagging. Official trivia packs are published separately.

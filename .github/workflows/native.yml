@@ -50,8 +50,8 @@ jobs:
             dist/SHA256SUMS
           if-no-files-found: error
 
-  publish-alpha:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-alpha.')
+  publish-release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && (contains(github.ref_name, '-alpha.') || contains(github.ref_name, '-beta.'))
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -69,7 +69,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$ ]]
           git merge-base --is-ancestor HEAD origin/main
           test "$(git rev-parse HEAD)" = "$(git rev-parse "$GITHUB_REF_NAME^{commit}")"
       - uses: actions/download-artifact@v4
@@ -82,7 +82,7 @@ jobs:
           sha256sum --strict -c SHA256SUMS
           unzip -t quiiz.zip
           python3 ../tools/verify_card.py quiiz.zip
-      - name: Publish prerelease
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -92,8 +92,15 @@ jobs:
             echo "Release already exists; refusing to overwrite assets."
             exit 1
           fi
-          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
-          **Experimental alpha — physical Q2 validation is incomplete.**
+          # Alpha tags publish as prereleases; beta tags publish as full
+          # releases (marked latest) with a beta label and the same checks.
+          if [[ "$GITHUB_REF_NAME" == *-beta.* ]]; then
+            stage=Beta; flags=(--latest)
+          else
+            stage=Alpha; flags=(--prerelease --latest=false)
+          fi
+          echo "**$stage — physical Q2 validation is incomplete.**" > "$RUNNER_TEMP/notes.md"
+          cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
 
           Built against the Q2 V1.36 sysroot. Automated host tests and native package checks passed in this workflow. Firmware compatibility, audio restoration, battery life, memory usage and device controls have not been certified.
 
@@ -102,5 +109,5 @@ jobs:
           Features include local music quizzes, offline trivia packs, practice, daily challenges, multilingual display, survival, answer review, replay and local two-player mode. Trivia content is separate from the executable package; expanded official content may not yet be published. See README and docs/RELEASE-CHECKLIST.md for limitations.
           EOF
           gh release create "$GITHUB_REF_NAME" release/quiiz.zip release/SHA256SUMS \
-            --verify-tag --prerelease --latest=false \
-            --title "Quiiz $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+            --verify-tag "${flags[@]}" \
+            --title "Quiiz $GITHUB_REF_NAME ($stage)" --notes-file "$RUNNER_TEMP/notes.md"
