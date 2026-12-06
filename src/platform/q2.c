@@ -577,7 +577,7 @@ int main(void){
                 if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
                 qz_audio_cue(&audio,!strcmp(u.message,"Correct!")?(u.session.streak>=3&&u.session.streak%3==0?QZ_CUE_STREAK:QZ_CUE_RIGHT):QZ_CUE_WRONG,now);
             }
-            if(previous!=UI_RESULT&&u.view==UI_RESULT&&u.sound){if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);qz_audio_cue(&audio,QZ_CUE_FINISH,now);}
+            if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT&&u.sound){if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);qz_audio_cue(&audio,QZ_CUE_FINISH,now);}
             if(audio.cue!=QZ_CUE_NONE&&(u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
             if(u.view==UI_PACK_DOWNLOAD){
                 int start=pack_job.running?0:qz_pack_job_start(&pack_job);
@@ -609,7 +609,7 @@ int main(void){
             if(u.view==UI_PACKS&&(previous!=UI_PACKS||old_pack_slot!=u.pack_slot))pack_refresh(&u);
             if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety||old_sound!=u.sound)qz_settings_save(STATE_PATH,&u);
             if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
-            if(previous!=UI_RESULT&&u.view==UI_RESULT){
+            if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT){
                 if(u.daily){if(qz_daily_save(STATE_PATH,&u))strcpy(u.message,"Could not save daily result.");}
                 else if(u.survival)qz_survival_save(STATE_PATH,&u);
                 else qz_record_save(STATE_PATH,&u);
