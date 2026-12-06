@@ -164,14 +164,14 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
     rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","Exit"};
-        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Options"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Exit"};
+        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Trivia","Trivia","Trivia","Trivia","Trivia","Trivia","Options"};
         char page[16];
-        snprintf(page,sizeof page,"%u / 18",u->menu+1);
+        snprintf(page,sizeof page,"%u / 24",u->menu+1);
         text(12,44,groups[u->menu],dim,22);text(275,44,page,dim,8);
         int first=(int)u->menu-3;
         if(first<0)first=0;
-        if(first>11)first=11;
+        if(first>17)first=17;
         for(int i=0;i<7;i++){
             int index=first+i,y=68+i*30;
             int active=index==(int)u->menu;
@@ -181,16 +181,16 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             if(active)text(344,y+6,">",fg,1);
         }
         rect(371,68,2,207,0x233349);
-        rect(371,68+first*8,2,119,0x71ceef);
+        rect(371,68+first*8,2,71,0x71ceef);
         text(12,292,"Centre: select  Back: exit",dim,28);
     }else if(u->view==UI_PRACTICE){
-        static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","Back"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia","Back"};
         text(12,45,"Untimed practice",dim,28);
         int first=u->practice_row>=8?(int)u->practice_row-7:0;
-        for(int i=0;i<8&&first+i<11;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:0x233349);text(22,72+i*30,items[k],fg,27);}
+        for(int i=0;i<8&&first+i<QZ_KIND_COUNT+1;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:0x233349);text(22,72+i*30,items[k],fg,27);}
     }else if(u->view==UI_PACKS){
         char b[64];text(12,48,"Quiz Packs",dim,28);
-        if(u->pack_bytes){snprintf(b,sizeof b,"Movies: %u  TV: %u",u->pack_movies,u->pack_tv);text(12,77,b,fg,28);}
+        if(u->pack_bytes){snprintf(b,sizeof b,"Film:%u TV:%u Other:%u",u->pack_movies,u->pack_tv,u->pack_other);text(12,77,b,fg,28);}
         else text(12,77,"No valid installed pack",dim,28);
         const char *items[]={"Install / update from SD","Remove entertainment pack","Download / update online","Back"};
         for(int i=0;i<4;i++){rect(10,102+i*36,355,32,u->pack_row==(unsigned)i?sel:0x233349);text(22,110+i*36,items[i],fg,27);}
@@ -240,7 +240,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:0x233349);text(22,132+i*45,items[i],fg,27);}
         text(12,275,"Play offline",dim,28);
     }else if(u->view==UI_SCORES){
-        static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix"};
+        static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia"};
         qz_record best;char b[64];
         text(12,48,"High Scores",dim,28);
         text(12,80,names[u->score_row],fg,28);
@@ -360,7 +360,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
 static void pack_refresh(qz_ui *u){
     qz_pack_info info;
     qz_pack_validate(PACK_PATH,&info);
-    u->pack_movies=info.movies;u->pack_tv=info.tv;u->pack_bytes=info.bytes;
+    u->pack_other=info.other;u->pack_movies=info.movies;u->pack_tv=info.tv;u->pack_bytes=info.bytes;
     u->pack_staged=access(PACK_STAGE,R_OK)==0;
 }
 static unsigned local_day(void){
