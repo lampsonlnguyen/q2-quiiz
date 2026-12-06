@@ -11,6 +11,7 @@
 #include "q2quiz/pack.h"
 #include "q2quiz/pack_job.h"
 #define PACK_PATH "/mnt/mmc/.quiiz/entertainment.db"
+#define PACK_DIR "/mnt/mmc/.quiiz"
 #define PACK_STAGE "/mnt/mmc/.quiiz/incoming.db"
 #define STATE_PATH "/mnt/mmc/.quiiz/state.db"
 #include <linux/fb.h>
@@ -189,15 +190,18 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         int first=u->practice_row>=8?(int)u->practice_row-7:0;
         for(int i=0;i<8&&first+i<11;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:0x233349);text(22,72+i*30,items[k],fg,27);}
     }else if(u->view==UI_PACKS){
-        char b[64];text(12,48,"Quiz Packs",dim,28);
-        if(u->pack_bytes){snprintf(b,sizeof b,"Movies: %u  TV: %u",u->pack_movies,u->pack_tv);text(12,77,b,fg,28);}
-        else text(12,77,"No valid installed pack",dim,28);
-        const char *items[]={"Install / update from SD","Remove entertainment pack","Download / update online","Back"};
-        for(int i=0;i<4;i++){rect(10,102+i*36,355,32,u->pack_row==(unsigned)i?sel:0x233349);text(22,110+i*36,items[i],fg,27);}
-        text(12,255,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
-        text(12,282,"Play offline after install",dim,28);
+        char b[64];
+        if(u->pack_slot)snprintf(b,sizeof b,"Community %u%s",u->pack_slot,u->pack_slot==u->active_pack?" (active)":"");
+        else snprintf(b,sizeof b,"Official%s",u->active_pack==0?" (active)":"");
+        text(12,43,b,fg,28);
+        if(u->pack_bytes)snprintf(b,sizeof b,"Movies: %u  TV: %u",u->pack_movies,u->pack_tv);
+        else strcpy(b,"Empty or invalid slot");
+        text(12,64,b,dim,28);
+        const char *items[]={"Install / update from SD","Remove selected pack","Download official pack","Use selected pack","Next pack slot","Back"};
+        for(int i=0;i<6;i++){rect(10,86+i*31,355,28,u->pack_row==(unsigned)i?sel:0x233349);text(22,92+i*31,items[i],fg,27);}
+        text(12,282,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
     }else if(u->view==UI_PACK_CONFIRM){
-        wrap(12,85,u->pack_action==2?"Download official pack from GitHub? Wi-Fi required.":u->pack_action?"Remove installed entertainment pack?":"Validate incoming.db and replace installed pack?",fg);
+        wrap(12,85,u->pack_action==2?"Download official pack from GitHub?":u->pack_action==1?"Remove selected pack?":u->pack_action==3?"Use selected pack for trivia?":"Validate incoming.db and replace selected slot?",fg);
         text(12,200,"Centre: confirm",fg,28);text(12,230,"Back: cancel",dim,28);
     }else if(u->view==UI_PACK_DOWNLOAD){
         char b[64];text(12,75,"Entertainment pack",fg,28);
@@ -357,9 +361,15 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);if(u->daily)text(12,160,u->practice?"Daily practice":u->session.answered==10?"Daily challenge complete":"Incomplete daily round",dim,28);text(12,190,"Centre: main menu",dim,28);
     }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
 }
+static int pack_activate(qz_ui *u,unsigned slot){
+    char path[256];if(qz_pack_slot_path(path,sizeof path,PACK_DIR,slot)||qz_pack_validate(path,NULL))return -1;
+    if(qz_pack_slot_save(PACK_DIR,slot))return -1;
+    if(setenv("QUIIZ_PACK",path,1))return -1;
+    u->active_pack=slot;return 0;
+}
 static void pack_refresh(qz_ui *u){
-    qz_pack_info info;
-    qz_pack_validate(PACK_PATH,&info);
+    char path[256];qz_pack_info info={0};
+    if(!qz_pack_slot_path(path,sizeof path,PACK_DIR,u->pack_slot))qz_pack_validate(path,&info);
     u->pack_movies=info.movies;u->pack_tv=info.tv;u->pack_bytes=info.bytes;
     u->pack_staged=access(PACK_STAGE,R_OK)==0;
 }
@@ -430,11 +440,14 @@ int main(void){
     qz_catalog_open(&catalog,"/mnt/data/database.db");
     qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
     qz_settings_load(STATE_PATH,&u);
+    unsigned saved_slot=qz_pack_slot_load(PACK_DIR);
+    if(saved_slot){char path[256];if(!qz_pack_slot_path(path,sizeof path,PACK_DIR,saved_slot)&&!qz_pack_validate(path,NULL)&&!setenv("QUIIZ_PACK",path,1))u.active_pack=saved_slot;}
+    u.pack_slot=u.active_pack;
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
     uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
     while(!stop&&!u.quit){
-        qz_view previous=u.view;
+        qz_view previous=u.view;unsigned old_pack_slot=u.pack_slot;
         int old_audio=audio.state,old_cover=cover.state;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
         unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
@@ -506,11 +519,21 @@ int main(void){
             }
             if(u.view==UI_PACK_WORK){
                 render(&u,&cover,&job);
-                int result=u.pack_action?qz_pack_remove(PACK_PATH):qz_pack_install(PACK_STAGE,PACK_PATH);
-                strcpy(u.message,result?"Pack operation failed. Existing pack kept.":u.pack_action?"Entertainment pack removed.":"Entertainment pack installed.");
+                char path[256];int result=qz_pack_slot_path(path,sizeof path,PACK_DIR,u.pack_slot);
+                if(!result){
+                    if(u.pack_action==3)result=pack_activate(&u,u.pack_slot);
+                    else if(u.pack_action==1){
+                        if(u.pack_slot==u.active_pack&&u.pack_slot!=0){
+                            result=qz_pack_slot_save(PACK_DIR,0);
+                            if(!result){unsetenv("QUIIZ_PACK");u.active_pack=0;}
+                        }
+                        if(!result)result=qz_pack_remove(path);
+                    }else result=qz_pack_install(PACK_STAGE,path);
+                }
+                strcpy(u.message,result?"Pack operation failed. Check selected slot.":u.pack_action==3?"Selected pack is now active.":u.pack_action==1?"Selected pack removed.":"Pack installed. Select Use to activate.");
                 u.view=UI_PACK_RESULT;
             }
-            if(previous!=UI_PACKS&&u.view==UI_PACKS)pack_refresh(&u);
+            if(u.view==UI_PACKS&&(previous!=UI_PACKS||old_pack_slot!=u.pack_slot))pack_refresh(&u);
             if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety||old_sound!=u.sound)qz_settings_save(STATE_PATH,&u);
             if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
             if(previous!=UI_RESULT&&u.view==UI_RESULT){
