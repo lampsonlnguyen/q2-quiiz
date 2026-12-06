@@ -104,3 +104,7 @@ To generate an expanded preview, run `python3 tools/import_entertainment.py buil
 
 ## Community pack slots (M8)
 Quiz Packs now offers the official slot (`entertainment.db`) and four community slots (`community-1.db` through `community-4.db`). Copy a reviewed pack to `.quiiz/incoming.db`, choose Next pack slot, Install / update from SD, and Use selected pack. Only one pack supplies trivia at a time. Selection is stored in `.quiiz/active-pack`; missing or invalid saved community packs fall back to the official slot on launch. Online updates only target the official slot. Removing the active community slot returns selection to the official slot. Existing databases need no migration. All packs retain the v1 schema and the existing validation limits. Device testing and per-pack score isolation remain outstanding.
+
+
+## Pack-specific high scores
+Competitive trivia records are isolated by installed slot (official and community 1–4), category, difficulty, round length and question variety. Existing official and local-library scores retain their keys. Library scores and lifetime achievements remain shared. Daily challenge records remain one per calendar day. Scores belong to slots, not database fingerprints: replacing or removing a pack retains the slot's historical records. No database migration is required.
