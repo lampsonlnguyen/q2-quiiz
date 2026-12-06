@@ -301,12 +301,12 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     }else if(u->view==UI_SCORES){
         static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia"};
         qz_record best;char b[64];
-        text(12,48,"High Scores",dim,28);
+        text(12,48,u->score_survival?"Survival Records":"High Scores",dim,28);
         text(12,80,names[u->score_row],fg,28);
         if(u->score_row>=QZ_MOVIE){snprintf(b,sizeof b,u->active_pack?"Community pack %u":"Official pack",u->active_pack);text(12,230,b,dim,28);}
         const char *levels[]={"Normal","Easy","Hard"};
-        snprintf(b,sizeof b,"%s / %u questions",levels[u->difficulty],u->round_length);text(12,110,b,dim,28);
-        if(!qz_record_load_slot(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->round_length,u->variety,u->active_pack,&best)){
+        snprintf(b,sizeof b,"%s / %u questions",levels[u->difficulty],u->score_survival?20:u->round_length);text(12,110,b,dim,28);
+        if(!(u->score_survival?qz_survival_load(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->variety,u->active_pack,&best):qz_record_load_slot(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->round_length,u->variety,u->active_pack,&best))){
             snprintf(b,sizeof b,"Best points: %u",best.points);text(12,155,b,fg,28);
             snprintf(b,sizeof b,"Best correct: %u",best.correct);text(12,185,b,fg,28);
             snprintf(b,sizeof b,"Rounds played: %u",best.played);text(12,215,b,fg,28);
@@ -611,6 +611,7 @@ int main(void){
             if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
             if(previous!=UI_RESULT&&u.view==UI_RESULT){
                 if(u.daily){if(qz_daily_save(STATE_PATH,&u))strcpy(u.message,"Could not save daily result.");}
+                else if(u.survival)qz_survival_save(STATE_PATH,&u);
                 else qz_record_save(STATE_PATH,&u);
             }
             int redraw=old_result_row!=u.result_row||old_review_row!=u.review_row||ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
