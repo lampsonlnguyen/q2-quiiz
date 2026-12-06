@@ -27,5 +27,12 @@ int main(int argc,char **argv){
     assert(!qz_record_save(path,&u));
     assert(!qz_stats_load(path,&stats)&&stats.perfect==1&&stats.streak==5&&stats.typed==2);
     assert((qz_achievements(&stats)&7u)==7u);
+    u.kind=QZ_MOVIE;u.active_pack=1;u.session.score=900;
+    assert(!qz_record_save(path,&u));
+    assert(!qz_record_load_slot(path,QZ_MOVIE,QZ_HARD,5,2,1,&r)&&r.points==900&&r.played==1);
+    assert(!qz_record_load_slot(path,QZ_MOVIE,QZ_HARD,5,2,2,&r)&&r.played==0);
+    assert(!qz_record_load(path,QZ_MOVIE,QZ_HARD,5,2,&r)&&r.points==800&&r.played==2);
+    u.kind=QZ_ARTIST;assert(!qz_record_save(path,&u));
+    assert(!qz_record_load_slot(path,QZ_ARTIST,QZ_HARD,5,2,3,&r)&&r.played==2);
     return 0;
 }
