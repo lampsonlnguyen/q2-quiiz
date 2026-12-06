@@ -7,7 +7,10 @@ Hardware-inspired palette: champagne gold `#E4C9A3`, purple `#B9A5E5`, burgundy 
 
 **Two I's. One music quiz.** The double I represents Roman numeral II, a nod to the Q2.
 
-An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod. Development preview: the first milestone is a desktop-playable C trivia engine and read-only Q2 library adapter, not yet an installable Q2 game.
+An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod: music quizzes built from your own library, offline trivia packs, practice, daily challenges, survival and local two-player mode. Experimental alpha; physical Q2 validation is incomplete.
+
+## Install (alpha)
+Download `quiiz.zip` and `SHA256SUMS` from the latest prerelease on the Releases page, check `sha256sum -c SHA256SUMS`, then extract `quiiz.zip` to the SD card root so the `.quiiz` folder sits at the top level. QUIIZ appears in the Games row. Back up `.quiiz` (settings, scores and packs) before updating. Trivia packs are installed separately from Quiz Packs.
 
 ## Roadmap
 1. M1: native C engine, deterministic scoring, host tests, read-only songtable adapter.
@@ -17,6 +20,9 @@ An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod. Development preview
 5. M5: desktop/server database builder, versioned signed SQLite packs, music/movie/TV categories, source provenance.
 6. M6: personalized question templates, difficulty, ambiguity rejection, multilingual aliases, daily/practice modes.
 7. M7: hardware profiling, audio restoration, release CI and community packs.
+8. M8: native UI polish, community pack slots and pack-specific high scores.
+9. M9: survival, missed-answer review, replay and two-player pass-and-play.
+10. M10: verified alpha publication from release tags.
 
 ## Host prototype
 Install a C compiler and SQLite development headers. Run make check, then ./quiz /path/to/database.db .
@@ -112,3 +118,6 @@ Competitive trivia records are isolated by installed slot (official and communit
 
 ## M9 gameplay
 Survival starts with three lives and ends after three wrong answers/timeouts or at most 20 unique questions. High Scores: Centre toggles normal and Survival records, wheel chooses category. Survival records are independent per category, pack slot, difficulty and variety. Multiplayer is offline two-player pass-and-play on one device, alternating individual questions for up to ten questions with a handoff screen; points are separate and ordinary score records are not affected. Results offer missed-answer review and replay of answered questions as untimed multiple-choice practice. History is held only in memory for the current round; replay preserves original prompts, choices and media references but not typed/boolean format, and does not award competitive scores. Device validation remains required.
+
+## Alpha releases (M10.1)
+Pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes it as a GitHub prerelease with `quiiz.zip` and `SHA256SUMS`. Existing releases are never overwritten, and stable tags are not published automatically. See docs/RELEASE-CHECKLIST.md for the device gate that must pass before a stable release.

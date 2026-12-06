@@ -33,4 +33,19 @@ Targets: <=24 MiB working app RAM, <100 ms UI response and <2 s audible clip ons
 
 After automated checks, a clearly labelled alpha may be prepared only with its unverified capabilities stated and no known broken audio restoration or library writes. Stable publication requires device gate completion. Upload `quiiz.zip` and `SHA256SUMS` from the exact tagged native build; include supported firmware, changes, installation steps and known limitations. No automatic stable publishing.
 
-Current limitations: one entertainment pack at a time, movie/TV categories, no independent signature verification, incomplete multilingual coverage and unverified hardware audio restoration/performance. No device test results are asserted by this document.
+Current limitations: one active pack at a time (five slots), expanded trivia content not yet published, no independent signature verification, incomplete multilingual input and unverified hardware audio restoration/performance. No device test results are asserted by this document.
+
+## Automated alpha publication (M10.1)
+
+Once the release candidate is reviewed and both CI workflows pass on main, create an explicit version tag on the reviewed commit. Example for the initial alpha (choose a version that is not already used):
+
+```sh
+git checkout main
+git pull --ff-only
+git tag -a v0.1.0-alpha.1 -m "Quiiz initial alpha"
+git push origin v0.1.0-alpha.1
+```
+
+The tag triggers Native Q2 build, which runs host tests and validates the MIPS card archive. The separate publication job runs only for alpha tags matching vMAJOR.MINOR.PATCH-alpha.N, requires the tagged commit to be an ancestor of main, downloads the exact workflow artifact, checks its SHA-256 and package layout, and creates a prerelease with quiiz.zip and SHA256SUMS. Existing releases are never overwritten. Publication has repository write permission only in the tag-gated job. Ordinary pushes and PRs do not publish, and stable tags do not automatically publish. If publication fails, inspect the run and any existing release before retrying; do not replace a released asset silently.
+
+This is an explicit opt-in publication operation, not a hardware certification. Review the device checklist and known limitations before tagging. Official trivia packs are published separately.
