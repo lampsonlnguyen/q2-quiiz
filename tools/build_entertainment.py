@@ -35,7 +35,7 @@ def build(source, output):
         if not isinstance(q["wrong"],list) or len(q["wrong"])!=3:
             raise ValueError("expected three distractors")
         category=q["category"]
-        if category not in ("movie","tv") or q["license"]!="CC0":
+        if category not in ("movie","tv","general","geography","history","science","sports") or q["license"]!="CC0":
             raise ValueError("unsupported category or license")
         src=q["source"]
         if not isinstance(src,str) or not re.fullmatch(r"https://www\.wikidata\.org/wiki/Q[1-9][0-9]*",src):
