@@ -193,13 +193,13 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         u->survival=0;u->multiplayer=0;u->daily=0;u->practice=0;u->kind=u->menu>=17?(qz_kind)(QZ_GENERAL+u->menu-17):u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
-        qz_session_init(&u->session,u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
+        qz_session_init(&u->session,u->round_length,u->practice);reset_round(u);u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
         if(u->practice_row>=QZ_KIND_COUNT){u->view=UI_MENU;return;}
         u->multiplayer=u->view==UI_MULTIPLAYER;u->survival=u->view==UI_SURVIVAL;u->lives=u->survival?3:0;
         u->daily=0;u->practice=!u->survival&&!u->multiplayer;u->kind=(qz_kind)u->practice_row;
         if(!u->catalog&&u->kind<QZ_MOVIE){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        qz_session_init(&u->session,u->survival?QZ_MAX_ROUND:u->multiplayer?10:u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;if(u->multiplayer)u->view=UI_HANDOFF;else next(u,now);
+        qz_session_init(&u->session,u->survival?QZ_MAX_ROUND:u->multiplayer?10:u->round_length,u->practice);reset_round(u);u->peak_streak=0;u->typed_correct=0;if(u->multiplayer)u->view=UI_HANDOFF;else next(u,now);
     }else if(u->view==UI_SCORES){u->score_survival=!u->score_survival;
     }else if(u->view==UI_PACKS){
         if(u->pack_row==5)u->view=UI_MENU;
