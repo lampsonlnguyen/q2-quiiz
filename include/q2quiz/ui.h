@@ -22,7 +22,7 @@ typedef struct {
     unsigned daily_points, daily_correct;
     unsigned sound, feedback_at, previous_score;
     unsigned achievement_row, peak_streak, typed_correct;
-    unsigned pack_row, pack_movies, pack_tv, pack_bytes, download_bytes;
+    unsigned pack_slot, active_pack, pack_row, pack_movies, pack_tv, pack_bytes, download_bytes;
     int download_validating, download_cancel;
     int pack_action, pack_staged;
 
