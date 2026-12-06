@@ -29,7 +29,7 @@ int main(int argc,char **argv){
     assert(qz_catalog_question(c,&r,QZ_ALBUM,NULL,0,&q)==QZ_OK);
     assert(!unlink(pack));
     assert(sqlite3_open(pack,&db)==SQLITE_OK);
-    assert(sqlite3_exec(db,"PRAGMA user_version=1; CREATE TABLE questions(id INTEGER PRIMARY KEY,category,prompt,answer,wrong1,wrong2,wrong3); INSERT INTO questions VALUES(1,'movie','Movie?','A','B','C','D'),(2,'tv','TV?','E','F','G','H');",0,0,0)==SQLITE_OK);
+    assert(sqlite3_exec(db,"PRAGMA user_version=1; CREATE TABLE questions(id INTEGER PRIMARY KEY,category,prompt,answer,wrong1,wrong2,wrong3); INSERT INTO questions VALUES(1,'movie','Movie?','A','B','C','D'),(2,'tv','TV?','E','F','G','H'),(3,'geography','Geo?','I','J','K','L');",0,0,0)==SQLITE_OK);
     sqlite3_close(db);
     assert(qz_catalog_question(NULL,&r,QZ_MOVIE,NULL,0,&q)==QZ_OK);
     assert(!strcmp(q.choices[q.correct],"A"));
@@ -37,6 +37,10 @@ int main(int argc,char **argv){
     assert(qz_catalog_question(NULL,&r,QZ_MOVIE,&id,1,&q)==QZ_EMPTY);
     assert(qz_catalog_question(NULL,&r,QZ_TV,NULL,0,&q)==QZ_OK);
     assert(!strcmp(q.choices[q.correct],"E"));
+    assert(qz_catalog_question(NULL,&r,QZ_GEOGRAPHY,NULL,0,&q)==QZ_OK);
+    assert(!strcmp(q.choices[q.correct],"I"));
+    assert(qz_catalog_question(NULL,&r,QZ_SCIENCE,NULL,0,&q)==QZ_EMPTY);
+    assert(qz_catalog_question(NULL,&r,QZ_ALL_TRIVIA,NULL,0,&q)==QZ_OK);
     assert(!unlink(pack));
     qz_catalog_close(c);return 0;
 }
