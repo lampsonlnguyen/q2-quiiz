@@ -10,7 +10,7 @@
 #include "q2quiz/state.h"
 #include "q2quiz/pack.h"
 #include "q2quiz/pack_job.h"
-#define PACK_PATH "/mnt/mmc/.quiiz/entertainment.db"
+#define PACK_DIR "/mnt/mmc/.quiiz"
 #define PACK_STAGE "/mnt/mmc/.quiiz/incoming.db"
 #define STATE_PATH "/mnt/mmc/.quiiz/state.db"
 #include <linux/fb.h>
@@ -181,9 +181,44 @@ static void wrap_box(int x,int y,const char *s,uint32_t c,int width,int lines,in
 static void wrap(int x,int y,const char *s,uint32_t c){
     wrap_box(x,y,s,c,W-x-12,3,19);
 }
+/* Q2 Pod docs/librespot.md: Q2_POPUP supplies final screen RGB colours.
+ * Mixtape uses native browse pages; this full-screen game keeps its own layout. */
+#include <stdlib.h>
+static struct {
+    uint32_t bg,fg,sel,selected_ink,dim,header,accent,row,good,bad,good_ink,bad_ink;
+} theme={0x101a2b,0xffffff,0x1766aa,0xffffff,0xaac7dd,0x203b5c,0x71ceef,0x233349,0x24764a,0x923f46,0x71e7a1,0xff9696};
+static uint32_t mix_rgb(uint32_t a,uint32_t b,unsigned weight){
+    uint32_t out=0;
+    for(unsigned shift=0;shift<=16;shift+=8)
+        out|=((((a>>shift)&255)*(100-weight)+((b>>shift)&255)*weight)/100)<<shift;
+    return out;
+}
+static void theme_init(void){
+    const char *env=getenv("Q2_POPUP");
+    char style[16],hex[6][7];
+    if(!env||sscanf(env,"%15s %6s %6s %6s %6s %6s %6s",style,hex[0],hex[1],hex[2],hex[3],hex[4],hex[5])!=7)return;
+    if(strcmp(style,"minimal")&&strcmp(style,"modern")&&strcmp(style,"classic"))return;
+    uint32_t rgb[6];
+    for(int i=0;i<6;i++){
+        if(strlen(hex[i])!=6||strspn(hex[i],"0123456789abcdefABCDEF")!=6)return;
+        rgb[i]=(uint32_t)strtoul(hex[i],NULL,16);
+    }
+    theme.bg=rgb[0];theme.fg=rgb[3];theme.sel=rgb[4];theme.selected_ink=rgb[5];
+    theme.row=mix_rgb(theme.bg,theme.fg,9);
+    theme.header=mix_rgb(theme.bg,theme.fg,13);
+    theme.dim=mix_rgb(theme.bg,theme.fg,76);
+    theme.accent=theme.sel;
+    unsigned luma=((theme.bg>>16)*299+((theme.bg>>8)&255)*587+(theme.bg&255)*114)/1000;
+    if(luma>=128){theme.good_ink=0x145c37;theme.bad_ink=0x8b2732;}
+}
+static uint32_t row_ink(uint32_t color){
+    if(color==theme.sel)return theme.selected_ink;
+    if(color==theme.good||color==theme.bad)return 0xffffff;
+    return theme.fg;
+}
 static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
-    const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
-    rect(0,0,W,H,bg);rect(0,0,W,34,0x203b5c);text(12,9,"QU",fg,2);text(36,9,"II",0x71ceef,2);text(60,9,"Z",fg,1);
+    const uint32_t bg=theme.bg,fg=theme.fg,sel=theme.sel,dim=theme.dim;
+    rect(0,0,W,H,bg);rect(0,0,W,34,theme.header);text(12,9,"QU",fg,2);text(36,9,"II",theme.accent,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
         static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Exit"};
         static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Trivia","Trivia","Trivia","Trivia","Trivia","Trivia","Options"};
@@ -196,29 +231,32 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         for(int i=0;i<7;i++){
             int index=first+i,y=68+i*30;
             int active=index==(int)u->menu;
-            rect(10,y,355,27,active?sel:0x233349);
-            if(active)rect(10,y,4,27,0x71ceef);
-            text(24,y+6,items[index],fg,26);
-            if(active)text(344,y+6,">",fg,1);
+            rect(10,y,355,27,active?sel:theme.row);
+            if(active)rect(10,y,4,27,theme.accent);
+            text(24,y+6,items[index],active?theme.selected_ink:fg,26);
+            if(active)text(344,y+6,">",theme.selected_ink,1);
         }
-        rect(371,68,2,207,0x233349);
-        rect(371,68+first*8,2,71,0x71ceef);
+        rect(371,68,2,207,theme.row);
+        rect(371,68+first*8,2,71,theme.accent);
         text(12,292,"Centre: select  Back: exit",dim,28);
     }else if(u->view==UI_PRACTICE){
         static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia","Back"};
         text(12,45,"Untimed practice",dim,28);
         int first=u->practice_row>=8?(int)u->practice_row-7:0;
-        for(int i=0;i<8&&first+i<QZ_KIND_COUNT+1;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:0x233349);text(22,72+i*30,items[k],fg,27);}
+        for(int i=0;i<8&&first+i<QZ_KIND_COUNT+1;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:theme.row);text(22,72+i*30,items[k],k==(int)u->practice_row?theme.selected_ink:fg,27);}
     }else if(u->view==UI_PACKS){
-        char b[64];text(12,48,"Quiz Packs",dim,28);
-        if(u->pack_bytes){snprintf(b,sizeof b,"Film:%u TV:%u Other:%u",u->pack_movies,u->pack_tv,u->pack_other);text(12,77,b,fg,28);}
-        else text(12,77,"No valid installed pack",dim,28);
-        const char *items[]={"Install / update from SD","Remove entertainment pack","Download / update online","Back"};
-        for(int i=0;i<4;i++){rect(10,102+i*36,355,32,u->pack_row==(unsigned)i?sel:0x233349);text(22,110+i*36,items[i],fg,27);}
-        text(12,255,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
-        text(12,282,"Play offline after install",dim,28);
+        char b[64];
+        if(u->pack_slot)snprintf(b,sizeof b,"Community %u%s",u->pack_slot,u->pack_slot==u->active_pack?" (active)":"");
+        else snprintf(b,sizeof b,"Official%s",u->active_pack==0?" (active)":"");
+        text(12,43,b,fg,28);
+        if(u->pack_bytes)snprintf(b,sizeof b,"Film:%u TV:%u Other:%u",u->pack_movies,u->pack_tv,u->pack_other);
+        else strcpy(b,"Empty or invalid slot");
+        text(12,64,b,dim,28);
+        const char *items[]={"Install / update from SD","Remove selected pack","Download official pack","Use selected pack","Next pack slot","Back"};
+        for(int i=0;i<6;i++){rect(10,86+i*31,355,28,u->pack_row==(unsigned)i?sel:theme.row);text(22,92+i*31,items[i],u->pack_row==(unsigned)i?theme.selected_ink:fg,27);}
+        text(12,282,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
     }else if(u->view==UI_PACK_CONFIRM){
-        wrap(12,85,u->pack_action==2?"Download official pack from GitHub? Wi-Fi required.":u->pack_action?"Remove installed entertainment pack?":"Validate incoming.db and replace installed pack?",fg);
+        wrap(12,85,u->pack_action==2?"Download official pack from GitHub?":u->pack_action==1?"Remove selected pack?":u->pack_action==3?"Use selected pack for trivia?":"Validate incoming.db and replace selected slot?",fg);
         text(12,200,"Centre: confirm",fg,28);text(12,230,"Back: cancel",dim,28);
     }else if(u->view==UI_PACK_DOWNLOAD){
         char b[64];text(12,75,"Entertainment pack",fg,28);
@@ -238,9 +276,9 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             unsigned mask=qz_achievements(&stats);
             for(unsigned i=0;i<7;i++){
                 unsigned earned=mask&(1u<<i);
-                rect(10,70+(int)i*29,355,26,earned?0x24533e:0x233349);
-                text(20,75+(int)i*29,earned?"+":"-",earned?0x71e7a1:dim,1);
-                text(42,75+(int)i*29,names[i],fg,26);
+                rect(10,70+(int)i*29,355,26,earned?theme.good:theme.row);
+                text(20,75+(int)i*29,earned?"+":"-",earned?0xffffff:dim,1);
+                text(42,75+(int)i*29,names[i],earned?0xffffff:fg,26);
             }
         }else{
             snprintf(b,sizeof b,"Rounds: %u",stats.rounds);text(12,78,b,fg,28);
@@ -258,7 +296,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         else if(u->daily_done){snprintf(b,sizeof b,"Today: %u pts / %u correct",u->daily_points,u->daily_correct);text(12,78,b,fg,28);}
         else text(12,78,"10 questions - Normal",fg,28);
         const char *items[]={u->daily_done?"Completed today":u->daily_available?"Play today's challenge":"Score storage unavailable","Practice today's quiz","Back"};
-        for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:0x233349);text(22,132+i*45,items[i],fg,27);}
+        for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:theme.row);text(22,132+i*45,items[i],u->daily_row==(unsigned)i?theme.selected_ink:fg,27);}
         text(12,275,"Play offline",dim,28);
     }else if(u->view==UI_SCORES){
         static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia"};
@@ -278,13 +316,13 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         const char *variety[]={"Multiple choice","Mixed","More variety"};
         text(12,48,"Quiz Settings",dim,28);
         for(int i=0;i<5;i++){
-            rect(10,68+i*40,355,36,u->settings_row==(unsigned)i?sel:0x233349);
+            rect(10,68+i*40,355,36,u->settings_row==(unsigned)i?sel:theme.row);
             if(i==0)snprintf(b,sizeof b,"Timer: %s",difficulty[u->difficulty]);
             else if(i==1)snprintf(b,sizeof b,"Questions: %u",u->round_length);
             else if(i==2)snprintf(b,sizeof b,"%s",variety[u->variety]);
             else if(i==3)snprintf(b,sizeof b,"Game sounds: %s",u->sound?"On":"Off");
             else strcpy(b,"Done");
-            text(22,78+i*40,b,fg,27);
+            text(22,78+i*40,b,u->settings_row==(unsigned)i?theme.selected_ink:fg,27);
         }
         text(12,282,"Centre: change / select",dim,28);
     }else if(u->view==UI_SYNC_CONSENT){
@@ -300,7 +338,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         char b[64];unsigned n=atomic_load(&job->completed);
         text(12,55,"Sync Music Trivia",fg,28);
         snprintf(b,sizeof b,"Progress: %u / 50",n);text(12,100,b,fg,28);
-        rect(12,145,350,10,0x233349);rect(12,145,(int)(350u*n/50),10,0x71ceef);
+        rect(12,145,350,10,theme.row);rect(12,145,(int)(350u*n/50),10,theme.accent);
         text(12,200,atomic_load(&job->cancel)?"Cancelling...":"Downloading facts...",dim,28);
         text(12,285,"Back: cancel",dim,28);
     }else if(u->view==UI_SYNC_RESULT){
@@ -317,70 +355,71 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         }else if(art)text(12,130,"Loading...",dim,10);
         if(u->format==QZ_BOOLEAN){
             wrap_box(12,125,u->question.choices[u->truth_choice],fg,W-24,2,17);
-            for(int i=0;i<2;i++){unsigned correct=u->truth_choice==u->question.correct?0:1;uint32_t c=u->view==UI_FEEDBACK&&(unsigned)i==correct?0x24764a:u->selected==(unsigned)i?sel:0x233349;rect(10,165+i*38,355,32,c);text(22,173+i*38,i?"False":"True",fg,28);}
+            for(int i=0;i<2;i++){unsigned correct=u->truth_choice==u->question.correct?0:1;uint32_t c=u->view==UI_FEEDBACK&&(unsigned)i==correct?theme.good:u->selected==(unsigned)i?sel:theme.row;rect(10,165+i*38,355,32,c);text(22,173+i*38,i?"False":"True",row_ink(c),28);}
         }else if(u->format!=QZ_MULTIPLE){
             text(12,120,u->format==QZ_SCRAMBLE?"Unscramble the answer":u->format==QZ_MISSING?"Fill missing letters":"Spell the answer",dim,28);
             if(u->format==QZ_SCRAMBLE)text(12,142,u->clue,fg,28);
-            rect(10,166,355,25,0x233349);text(18,170,u->typed[0]?u->typed:"_",fg,28);
-            if(u->view==UI_FEEDBACK)wrap_box(12,205,u->question.choices[u->question.correct],0x71ceef,W-24,3,17);
+            rect(10,166,355,25,theme.row);text(18,170,u->typed[0]?u->typed:"_",fg,28);
+            if(u->view==UI_FEEDBACK)wrap_box(12,205,u->question.choices[u->question.correct],theme.accent,W-24,3,17);
             else{
-                unsigned keys=(unsigned)strlen(QZ_KEYS);
-                unsigned slots=keys+1;
+                unsigned slots=qz_ui_key_count(u);
                 for(int i=-3;i<=3;i++){
                     unsigned k=(u->keyboard+slots+i)%slots;
                     int x=12+(i+3)*50;
-                    char key[5]={0};
-                    if(k==keys)strcpy(key,"OK");
-                    else if(QZ_KEYS[k]==' ')strcpy(key,"SP");
-                    else key[0]=QZ_KEYS[k];
-                    rect(x,198,47,30,i==0?sel:0x233349);
-                    text(x+(strlen(key)==1?19:11),205,key,fg,2);
+                    char key[8];qz_ui_key_label(u,k,key);
+                    rect(x,198,47,30,i==0?sel:theme.row);
+                    text(x+11,205,key,i==0?theme.selected_ink:fg,2);
                 }
-                if(u->format==QZ_MISSING&&u->cursor<u->typed_len)rect(18+(int)u->cursor*12,188,9,2,0x71ceef);
-                else if(u->format!=QZ_MISSING&&u->typed_len<24)rect(18+(int)u->typed_len*12,188,9,2,0x71ceef);
-                text(12,240,"Back: erase  Play: submit",dim,28);
+                if(u->format==QZ_MISSING&&u->cursor<u->typed_len)rect(18+(int)u->cursor*12,188,9,2,theme.accent);
+                text(12,240,u->format==QZ_SPELL?"++: page  Back: erase":"Back: erase  Play: submit",dim,28);
             }
         }else{
         int left=art?132:10;
         for(int i=0;i<4;i++){
-            uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?0x24764a:
-                u->view==UI_FEEDBACK&&i==(int)u->selected&&!strcmp(u->message,"Incorrect.")?0x923f46:
-                i==(int)u->selected?sel:0x233349;
+            uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?theme.good:
+                u->view==UI_FEEDBACK&&i==(int)u->selected&&!strcmp(u->message,"Incorrect.")?theme.bad:
+                i==(int)u->selected?sel:theme.row;
             rect(left,124+i*36,365-left,32,color);
-            if(i==(int)u->selected)rect(left,124+i*36,3,32,0x71ceef);
+            if(i==(int)u->selected)rect(left,124+i*36,3,32,theme.accent);
             char label[2]={(char)('A'+i),0};
-            text(left+9,132+i*36,label,dim,1);
-            wrap_box(left+30,124+i*36,u->question.choices[i],fg,365-left-34,2,16);
+            text(left+9,132+i*36,label,row_ink(color),1);
+            wrap_box(left+30,124+i*36,u->question.choices[i],row_ink(color),365-left-34,2,16);
         }
         }
         if(u->view==UI_FEEDBACK){
             unsigned age=now_ms()-u->feedback_at;
-            uint32_t c=!strcmp(u->message,"Correct!")?0x71e7a1:0xff9696;
+            uint32_t c=!strcmp(u->message,"Correct!")?theme.good_ink:theme.bad_ink;
             text(12,270,u->message,c,28);
-            if(u->session.streak>=3&&!strcmp(u->message,"Correct!")){char streak[24];snprintf(streak,sizeof streak,"%u in a row!",u->session.streak);text(180,270,streak,0xffdc82,16);}
+            if(u->session.streak>=3&&!strcmp(u->message,"Correct!")){char streak[24];snprintf(streak,sizeof streak,"%u in a row!",u->session.streak);text(180,270,streak,theme.fg,16);}
             if(age<450)rect(0,34,(int)(W*(450-age)/450),3,c);
         }
         else if(u->media_wait)text(12,270,"Preparing question...",dim,28);
         else if(!u->practice){
             unsigned left=u->elapsed<u->duration?u->duration-u->elapsed:0;
-            rect(10,270,290,8,0x233349);
-            rect(10,270,(int)(290u*left/u->duration),8,left<=5000?0xffbd64:0x71ceef);
+            rect(10,270,290,8,theme.row);
+            rect(10,270,(int)(290u*left/u->duration),8,left<=5000?theme.bad_ink:theme.accent);
             snprintf(b,sizeof b,"%us",(left+999)/1000);
             text(313,266,b,fg,4);
         }else text(12,270,"Untimed practice",dim,28);
-        rect(0,292,W,28,0x203b5c);
+        rect(0,292,W,28,theme.header);
         unsigned shown=u->session.score;
         if(u->view==UI_FEEDBACK){unsigned age=now_ms()-u->feedback_at;if(age<450)shown=u->previous_score+(u->session.score-u->previous_score)*age/450;}
         snprintf(b,sizeof b,"Score:%u",shown);text(12,298,b,fg,15);
-        snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,0xffdc82,12);
+        snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,theme.fg,12);
     }else if(u->view==UI_RESULT){
         char b[64];snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,90,b,fg,28);
         snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);if(u->daily)text(12,160,u->practice?"Daily practice":u->session.answered==10?"Daily challenge complete":"Incomplete daily round",dim,28);text(12,190,"Centre: main menu",dim,28);
     }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
 }
+static int pack_activate(qz_ui *u,unsigned slot){
+    char path[256];if(qz_pack_slot_path(path,sizeof path,PACK_DIR,slot)||qz_pack_validate(path,NULL))return -1;
+    if(qz_pack_slot_save(PACK_DIR,slot))return -1;
+    if(setenv("QUIIZ_PACK",path,1))return -1;
+    u->active_pack=slot;return 0;
+}
 static void pack_refresh(qz_ui *u){
-    qz_pack_info info;
-    qz_pack_validate(PACK_PATH,&info);
+    char path[256];qz_pack_info info={0};
+    if(!qz_pack_slot_path(path,sizeof path,PACK_DIR,u->pack_slot))qz_pack_validate(path,&info);
     u->pack_other=info.other;u->pack_movies=info.movies;u->pack_tv=info.tv;u->pack_bytes=info.bytes;
     u->pack_staged=access(PACK_STAGE,R_OK)==0;
 }
@@ -433,7 +472,7 @@ static void profile_finish(void){
 }
 
 int main(void){
-    profile_init();
+    profile_init();theme_init();
     signal(SIGTERM,term);signal(SIGINT,term);
     int fd=open("/dev/fb0",O_RDWR|O_CLOEXEC),input=-1,rc=1;
     if(fd<0){profile_finish();return 1;}
@@ -451,11 +490,14 @@ int main(void){
     qz_catalog_open(&catalog,"/mnt/data/database.db");
     qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
     qz_settings_load(STATE_PATH,&u);
+    unsigned saved_slot=qz_pack_slot_load(PACK_DIR);
+    if(saved_slot){char path[256];if(!qz_pack_slot_path(path,sizeof path,PACK_DIR,saved_slot)&&!qz_pack_validate(path,NULL)&&!setenv("QUIIZ_PACK",path,1))u.active_pack=saved_slot;}
+    u.pack_slot=u.active_pack;
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
     uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
     while(!stop&&!u.quit){
-        qz_view previous=u.view;
+        qz_view previous=u.view;unsigned old_pack_slot=u.pack_slot;
         int old_audio=audio.state,old_cover=cover.state;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
         unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
@@ -527,11 +569,21 @@ int main(void){
             }
             if(u.view==UI_PACK_WORK){
                 render(&u,&cover,&job);
-                int result=u.pack_action?qz_pack_remove(PACK_PATH):qz_pack_install(PACK_STAGE,PACK_PATH);
-                strcpy(u.message,result?"Pack operation failed. Existing pack kept.":u.pack_action?"Entertainment pack removed.":"Entertainment pack installed.");
+                char path[256];int result=qz_pack_slot_path(path,sizeof path,PACK_DIR,u.pack_slot);
+                if(!result){
+                    if(u.pack_action==3)result=pack_activate(&u,u.pack_slot);
+                    else if(u.pack_action==1){
+                        if(u.pack_slot==u.active_pack&&u.pack_slot!=0){
+                            result=qz_pack_slot_save(PACK_DIR,0);
+                            if(!result){unsetenv("QUIIZ_PACK");u.active_pack=0;}
+                        }
+                        if(!result)result=qz_pack_remove(path);
+                    }else result=qz_pack_install(PACK_STAGE,path);
+                }
+                strcpy(u.message,result?"Pack operation failed. Check selected slot.":u.pack_action==3?"Selected pack is now active.":u.pack_action==1?"Selected pack removed.":"Pack installed. Select Use to activate.");
                 u.view=UI_PACK_RESULT;
             }
-            if(previous!=UI_PACKS&&u.view==UI_PACKS)pack_refresh(&u);
+            if(u.view==UI_PACKS&&(previous!=UI_PACKS||old_pack_slot!=u.pack_slot))pack_refresh(&u);
             if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety||old_sound!=u.sound)qz_settings_save(STATE_PATH,&u);
             if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
             if(previous!=UI_RESULT&&u.view==UI_RESULT){
@@ -546,7 +598,7 @@ int main(void){
             unsigned render_at=profile.enabled&&redraw?now_ms():0;
             if(redraw)render(&u,&cover,&job);
             if(redraw&&u.view==UI_QUESTION&&u.question.audio_path[0])
-                text(12,106,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
+                text(12,106,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",theme.fg,28);
             if(profile.enabled){
                 if(redraw){unsigned end=now_ms(),dt=end-render_at;profile.frames++;if(dt>profile.render_max)profile.render_max=dt;
                     if(ready>0&&end-input_at>profile.input_max)profile.input_max=end-input_at;}
