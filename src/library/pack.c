@@ -46,17 +46,18 @@ int qz_pack_validate_cancel(const char *path,qz_pack_info *info,int (*cancel)(vo
     while((rc=sqlite3_step(s))==SQLITE_ROW){
         if(cancel&&cancel(ctx))goto done;
         sqlite3_int64 id=sqlite3_column_int64(s,0);
-        if(sqlite3_column_type(s,0)!=SQLITE_INTEGER||id<=previous||id>0x0fffffffffffffffLL||out.movies+out.tv>=50000)goto done;
+        if(sqlite3_column_type(s,0)!=SQLITE_INTEGER||id<=previous||id>0x0fffffffffffffffLL||out.movies+out.tv+out.other>=50000)goto done;
         previous=id;
         for(int i=1;i<9;i++)if(sqlite3_column_type(s,i)!=SQLITE_TEXT||!plain(sqlite3_column_text(s,i),sqlite3_column_bytes(s,i),i==2?240:i>=3&&i<=6?120:128))goto done;
         const char *category=(const char*)sqlite3_column_text(s,1);
         if(!strcmp(category,"movie"))out.movies++;
         else if(!strcmp(category,"tv"))out.tv++;
+        else if(!strcmp(category,"general")||!strcmp(category,"geography")||!strcmp(category,"history")||!strcmp(category,"science")||!strcmp(category,"sports"))out.other++;
         else goto done;
         if(strcmp((const char*)sqlite3_column_text(s,8),"CC0")||!source_ok((const char*)sqlite3_column_text(s,7)))goto done;
         for(int i=3;i<=6;i++)for(int j=3;j<i;j++)if(!strcasecmp((const char*)sqlite3_column_text(s,i),(const char*)sqlite3_column_text(s,j)))goto done;
     }
-    if(rc!=SQLITE_DONE||(!out.movies&&!out.tv))goto done;
+    if(rc!=SQLITE_DONE||(!out.movies&&!out.tv&&!out.other))goto done;
     out.bytes=(unsigned)st.st_size;ok=1;
 done:sqlite3_finalize(s);sqlite3_close(db);if(ok&&info)*info=out;return ok?0:-1;
 }
