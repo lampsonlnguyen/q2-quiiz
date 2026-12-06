@@ -311,7 +311,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             snprintf(b,sizeof b,"Best correct: %u",best.correct);text(12,185,b,fg,28);
             snprintf(b,sizeof b,"Rounds played: %u",best.played);text(12,215,b,fg,28);
         }else text(12,155,"Score storage unavailable",dim,28);
-        text(12,265,"Wheel: change category",dim,28);text(12,288,"Back: menu",dim,28);
+        text(12,265,"Centre: toggle score type",dim,28);text(12,288,"Wheel: category Back: menu",dim,28);
     }else if(u->view==UI_SETTINGS){
         char b[64];const char *difficulty[]={"Normal","Easy","Hard"};
         const char *variety[]={"Multiple choice","Mixed","More variety"};
