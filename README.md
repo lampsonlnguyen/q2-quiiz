@@ -108,3 +108,7 @@ Quiz Packs now offers the official slot (`entertainment.db`) and four community 
 
 ## Pack-specific high scores
 Competitive trivia records are isolated by installed slot (official and community 1–4), category, difficulty, round length and question variety. Existing official and local-library scores retain their keys. Library scores and lifetime achievements remain shared. Daily challenge records remain one per calendar day. Scores belong to slots, not database fingerprints: replacing or removing a pack retains the slot's historical records. No database migration is required.
+
+
+## M9 gameplay
+Survival starts with three lives and ends after three wrong answers/timeouts or at most 20 unique questions. High Scores: Centre toggles normal and Survival records, wheel chooses category. Survival records are independent per category, pack slot, difficulty and variety. Multiplayer is offline two-player pass-and-play on one device, alternating individual questions for up to ten questions with a handoff screen; points are separate and ordinary score records are not affected. Results offer missed-answer review and replay of answered questions as untimed multiple-choice practice. History is held only in memory for the current round; replay preserves original prompts, choices and media references but not typed/boolean format, and does not award competitive scores. Device validation remains required.

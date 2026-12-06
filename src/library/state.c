@@ -66,7 +66,7 @@ static int stats_add(sqlite3 *db,const qz_ui *u){
     sqlite3_finalize(s);return ok;
 }
 int qz_record_save(const char *path,const qz_ui *u){
-    if(u->daily||u->practice||u->session.answered!=u->session.limit)return 0;
+    if(u->daily||u->practice||u->survival||u->multiplayer||u->session.answered!=u->session.limit)return 0;
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
     unsigned n=u->session.limit,d=u->difficulty,v=u->variety;
     if(!valid(d,n,v)||u->kind<0||u->kind>=QZ_KIND_COUNT||u->active_pack>=QZ_PACK_SLOTS||u->session.score>5000||u->session.correct>n||!open_state(path,&db))goto done;
@@ -84,6 +84,36 @@ rollback:sqlite3_finalize(s);s=NULL;sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);
 done:sqlite3_finalize(s);sqlite3_close(db);return ok?0:-1;
 }
 
+/* Survival records use a separate key range and never update ordinary achievements. */
+int qz_survival_load(const char *path,qz_kind kind,unsigned d,unsigned v,unsigned slot,qz_record *out){
+    sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;memset(out,0,sizeof *out);
+    if(!valid(d,20,v)||kind<0||kind>=QZ_KIND_COUNT||slot>=QZ_PACK_SLOTS||!open_state(path,&db))goto done;
+    if(sqlite3_prepare_v2(db,"SELECT points,correct,played FROM records WHERE kind=? AND difficulty=? AND length=? AND variety=?",-1,&s,NULL)!=SQLITE_OK)goto done;
+    key(s,4096+record_kind(kind,slot),d,20,v);
+    int rc=sqlite3_step(s);
+    if(rc==SQLITE_DONE)ok=1;
+    else if(rc==SQLITE_ROW){int p=sqlite3_column_int(s,0),c=sqlite3_column_int(s,1),r=sqlite3_column_int(s,2);
+        if(p>=0&&p<=5000&&c>=0&&c<=20&&r>=0){*out=(qz_record){(unsigned)p,(unsigned)c,(unsigned)r};ok=1;}}
+done:sqlite3_finalize(s);sqlite3_close(db);return ok?0:-1;
+}
+int qz_survival_save(const char *path,const qz_ui *u){
+    if(!u->survival||u->practice||u->multiplayer||!u->session.answered)return 0;
+    sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
+    if(u->view!=UI_RESULT||!valid(u->difficulty,20,u->variety)||u->kind<0||u->kind>=QZ_KIND_COUNT||u->active_pack>=QZ_PACK_SLOTS||u->session.answered>20||u->session.correct>u->session.answered||u->session.score>5000||!open_state(path,&db))goto done;
+    if(sqlite3_exec(db,"BEGIN IMMEDIATE",NULL,NULL,NULL)!=SQLITE_OK)goto done;
+    int k=4096+record_kind(u->kind,u->active_pack);
+    if(sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO records VALUES (?,?,?,?,0,0,0)",-1,&s,NULL)!=SQLITE_OK)goto rollback;
+    key(s,k,u->difficulty,20,u->variety);if(sqlite3_step(s)!=SQLITE_DONE)goto rollback;
+    sqlite3_finalize(s);s=NULL;
+    if(sqlite3_prepare_v2(db,"UPDATE records SET points=max(points,?5),correct=max(correct,?6),played=min(2147483647,played+1) WHERE kind=?1 AND difficulty=?2 AND length=?3 AND variety=?4",-1,&s,NULL)!=SQLITE_OK)goto rollback;
+    key(s,k,u->difficulty,20,u->variety);sqlite3_bind_int(s,5,(int)u->session.score);sqlite3_bind_int(s,6,(int)u->session.correct);
+    if(sqlite3_step(s)!=SQLITE_DONE)goto rollback;
+    sqlite3_finalize(s);s=NULL;
+    if(sqlite3_exec(db,"COMMIT",NULL,NULL,NULL)!=SQLITE_OK)goto rollback;
+    ok=1;goto done;
+rollback:sqlite3_finalize(s);s=NULL;sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);
+done:sqlite3_finalize(s);sqlite3_close(db);return ok?0:-1;
+}
 int qz_daily_load(const char *path,qz_ui *u){
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
     u->daily_done=0;u->daily_points=0;u->daily_correct=0;u->daily_available=0;
