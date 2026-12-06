@@ -147,18 +147,39 @@ static void title_screen(int loading){
         rect(35,304,102,5,0x71ceef);
     }else text(70,285,"Press Centre to Start",0xffffff,21);
 }
-static void wrap(int x,int y,const char *s,uint32_t c){
-    for(int line=0;line<3&&*s;line++){
-        char buf[128];size_t n=0;unsigned chars=0;
-        int width=0;
-        while(s[n]&&chars<28&&n<sizeof buf-4){
-            const char *next=s+n;unsigned cp=utf8_next(&next);int advance=glyph_width(cp);
-            if(width+advance>W-x-12)break;
-            width+=advance;n=(size_t)(next-s);chars++;
+/* Break on a word boundary where possible, without splitting UTF-8.
+ * Hard-wrap long unspaced strings and visibly mark clipped final lines. */
+static void wrap_box(int x,int y,const char *s,uint32_t c,int width,int lines,int pitch){
+    for(int line=0;line<lines&&*s;line++){
+        while(*s==' ')s++;
+        if(!*s)break;
+        const char *end=s,*space=NULL;int used=0;
+        while(*end){
+            const char *next=end;unsigned cp=utf8_next(&next);
+            int advance=glyph_width(cp);
+            if(used+advance>width||next-s>120)break;
+            if(cp==' ')space=end;
+            used+=advance;end=next;
         }
-        if(!n)break;
-        memcpy(buf,s,n);buf[n]=0;text(x,y+line*19,buf,c,28);s+=n;
+        if(end==s)break;
+        char buf[128];size_t n;
+        if(*end&&line+1==lines){
+            end=s;used=0;
+            while(*end){
+                const char *next=end;unsigned cp=utf8_next(&next);
+                if(used+glyph_width(cp)+36>width||next-s>120)break;
+                used+=glyph_width(cp);end=next;
+            }
+            n=(size_t)(end-s);memcpy(buf,s,n);memcpy(buf+n,"...",4);
+            text(x,y+line*pitch,buf,c,120);break;
+        }
+        if(*end&&space&&space>s)end=space;
+        n=(size_t)(end-s);memcpy(buf,s,n);buf[n]=0;
+        text(x,y+line*pitch,buf,c,120);s=end;
     }
+}
+static void wrap(int x,int y,const char *s,uint32_t c){
+    wrap_box(x,y,s,c,W-x-12,3,19);
 }
 static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=0x101a2b,fg=0xffffff,sel=0x1766aa,dim=0xaac7dd;
@@ -286,7 +307,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         wrap(12,85,u->message,fg);text(12,190,"Centre: main menu",dim,28);
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
-        text(12,42,b,dim,28);wrap(12,65,u->question.prompt,fg);
+        text(12,42,b,dim,28);wrap_box(12,65,u->question.prompt,fg,W-24,u->question.audio_path[0]?2:3,19);
         int art=u->question.kind==QZ_COVER;
         if(art&&cover->state==2){
             for(int y=0;y<QZ_COVER_SIZE;y++)for(int x=0;x<QZ_COVER_SIZE;x++){
@@ -295,13 +316,13 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             }
         }else if(art)text(12,130,"Loading...",dim,10);
         if(u->format==QZ_BOOLEAN){
-            text(12,125,u->question.choices[u->truth_choice],fg,28);
+            wrap_box(12,125,u->question.choices[u->truth_choice],fg,W-24,2,17);
             for(int i=0;i<2;i++){unsigned correct=u->truth_choice==u->question.correct?0:1;uint32_t c=u->view==UI_FEEDBACK&&(unsigned)i==correct?0x24764a:u->selected==(unsigned)i?sel:0x233349;rect(10,165+i*38,355,32,c);text(22,173+i*38,i?"False":"True",fg,28);}
         }else if(u->format!=QZ_MULTIPLE){
             text(12,120,u->format==QZ_SCRAMBLE?"Unscramble the answer":u->format==QZ_MISSING?"Fill missing letters":"Spell the answer",dim,28);
             if(u->format==QZ_SCRAMBLE)text(12,142,u->clue,fg,28);
             rect(10,166,355,25,0x233349);text(18,170,u->typed[0]?u->typed:"_",fg,28);
-            if(u->view==UI_FEEDBACK)text(12,205,u->question.choices[u->question.correct],0x71ceef,28);
+            if(u->view==UI_FEEDBACK)wrap_box(12,205,u->question.choices[u->question.correct],0x71ceef,W-24,3,17);
             else{
                 unsigned keys=(unsigned)strlen(QZ_KEYS);
                 unsigned slots=keys+1;
@@ -329,7 +350,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             if(i==(int)u->selected)rect(left,124+i*36,3,32,0x71ceef);
             char label[2]={(char)('A'+i),0};
             text(left+9,132+i*36,label,dim,1);
-            text(left+30,132+i*36,u->question.choices[i],fg,art?16:27);
+            wrap_box(left+30,124+i*36,u->question.choices[i],fg,365-left-34,2,16);
         }
         }
         if(u->view==UI_FEEDBACK){
@@ -525,7 +546,7 @@ int main(void){
             unsigned render_at=profile.enabled&&redraw?now_ms():0;
             if(redraw)render(&u,&cover,&job);
             if(redraw&&u.view==UI_QUESTION&&u.question.audio_path[0])
-                text(12,86,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
+                text(12,106,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",0x71ceef,28);
             if(profile.enabled){
                 if(redraw){unsigned end=now_ms(),dt=end-render_at;profile.frames++;if(dt>profile.render_max)profile.render_max=dt;
                     if(ready>0&&end-input_at>profile.input_max)profile.input_max=end-input_at;}
