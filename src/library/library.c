@@ -187,9 +187,9 @@ static qz_status pack_question(qz_rng *r,qz_kind kind,const uint64_t *exclude,si
     sqlite3_exec(db,"PRAGMA cache_size=-512; PRAGMA temp_store=FILE;",NULL,NULL,NULL);
     if(sqlite3_prepare_v2(db,"PRAGMA user_version",-1,&s,NULL)!=SQLITE_OK||sqlite3_step(s)!=SQLITE_ROW||sqlite3_column_int(s,0)!=1){result=QZ_INVALID;goto done;}
     sqlite3_finalize(s);s=NULL;
-    if(sqlite3_prepare_v2(db,"SELECT id,prompt,answer,wrong1,wrong2,wrong3 FROM questions WHERE category IN ('movie','tv') AND (?='' OR category=?) ORDER BY id",-1,&s,NULL)!=SQLITE_OK)goto done;
-    const char *category=kind==QZ_MOVIE?"movie":kind==QZ_TV?"tv":"";
-    if(sqlite3_bind_text(s,1,category,-1,SQLITE_STATIC)!=SQLITE_OK||sqlite3_bind_text(s,2,category,-1,SQLITE_STATIC)!=SQLITE_OK)goto done;
+    if(sqlite3_prepare_v2(db,"SELECT id,prompt,answer,wrong1,wrong2,wrong3 FROM questions WHERE category IN ('movie','tv','general','geography','history','science','sports') AND (category=? OR (?='entertainment' AND category IN ('movie','tv')) OR ?='all') ORDER BY id",-1,&s,NULL)!=SQLITE_OK)goto done;
+    const char *category=kind==QZ_MOVIE?"movie":kind==QZ_TV?"tv":kind==QZ_ENTERTAINMENT?"entertainment":kind==QZ_GENERAL?"general":kind==QZ_GEOGRAPHY?"geography":kind==QZ_HISTORY?"history":kind==QZ_SCIENCE?"science":kind==QZ_SPORTS?"sports":"all";
+    if(sqlite3_bind_text(s,1,category,-1,SQLITE_STATIC)!=SQLITE_OK||sqlite3_bind_text(s,2,category,-1,SQLITE_STATIC)!=SQLITE_OK||sqlite3_bind_text(s,3,category,-1,SQLITE_STATIC)!=SQLITE_OK)goto done;
     unsigned seen=0;int rc;qz_question q={.kind=kind};
     while((rc=sqlite3_step(s))==SQLITE_ROW){
         sqlite3_int64 raw=sqlite3_column_int64(s,0);
@@ -217,7 +217,7 @@ done:sqlite3_finalize(s);sqlite3_close(db);return result;
 
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out) {
     if(!r||!out||(count&&!exclude))return QZ_INVALID;
-    if(kind==QZ_MOVIE||kind==QZ_TV||kind==QZ_ENTERTAINMENT)return pack_question(r,kind,exclude,count,out);
+    if(kind>=QZ_MOVIE&&kind<QZ_KIND_COUNT)return pack_question(r,kind,exclude,count,out);
     if(!c)return QZ_INVALID;
     if(kind==QZ_FACT)return fact_question(r,exclude,count,out);
     if(kind==QZ_TITLE||kind==QZ_AUDIO_ARTIST||kind==QZ_AUDIO_ALBUM||kind==QZ_COVER)return audio_question(c,r,kind,exclude,count,out);
