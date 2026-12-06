@@ -10,7 +10,6 @@
 #include "q2quiz/state.h"
 #include "q2quiz/pack.h"
 #include "q2quiz/pack_job.h"
-#define PACK_PATH "/mnt/mmc/.quiiz/entertainment.db"
 #define PACK_DIR "/mnt/mmc/.quiiz"
 #define PACK_STAGE "/mnt/mmc/.quiiz/incoming.db"
 #define STATE_PATH "/mnt/mmc/.quiiz/state.db"
@@ -25,6 +24,7 @@
 #include <signal.h>
 #include <time.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
 #include <errno.h>
