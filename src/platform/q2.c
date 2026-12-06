@@ -220,14 +220,14 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     const uint32_t bg=theme.bg,fg=theme.fg,sel=theme.sel,dim=theme.dim;
     rect(0,0,W,H,bg);rect(0,0,W,34,theme.header);text(12,9,"QU",fg,2);text(36,9,"II",theme.accent,2);text(60,9,"Z",fg,1);
     if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Exit"};
-        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Trivia","Trivia","Trivia","Trivia","Trivia","Trivia","Challenge","Options"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Multiplayer","Exit"};
+        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Trivia","Trivia","Trivia","Trivia","Trivia","Trivia","Challenge","Challenge","Options"};
         char page[16];
-        snprintf(page,sizeof page,"%u / 25",u->menu+1);
+        snprintf(page,sizeof page,"%u / 26",u->menu+1);
         text(12,44,groups[u->menu],dim,22);text(275,44,page,dim,8);
         int first=(int)u->menu-3;
         if(first<0)first=0;
-        if(first>18)first=18;
+        if(first>19)first=19;
         for(int i=0;i<7;i++){
             int index=first+i,y=68+i*30;
             int active=index==(int)u->menu;
@@ -237,11 +237,11 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             if(active)text(344,y+6,">",theme.selected_ink,1);
         }
         rect(371,68,2,207,theme.row);
-        rect(371,68+first*8,2,63,theme.accent);
+        rect(371,68+first*7,2,74,theme.accent);
         text(12,292,"Centre: select  Back: exit",dim,28);
-    }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL){
+    }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
         static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia","Back"};
-        text(12,45,u->view==UI_SURVIVAL?"Survival: three lives":"Untimed practice",dim,28);
+        text(12,45,u->view==UI_SURVIVAL?"Survival: three lives":u->view==UI_MULTIPLAYER?"Two players: pass and play":"Untimed practice",dim,28);
         int first=u->practice_row>=8?(int)u->practice_row-7:0;
         for(int i=0;i<8&&first+i<QZ_KIND_COUNT+1;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:theme.row);text(22,72+i*30,items[k],k==(int)u->practice_row?theme.selected_ink:fg,27);}
     }else if(u->view==UI_PACKS){
@@ -346,7 +346,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         wrap(12,85,u->message,fg);text(12,190,"Centre: main menu",dim,28);
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
         char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
-        text(12,42,b,dim,28);if(u->survival){snprintf(b,sizeof b,"Lives:%u",u->lives);text(267,42,b,dim,9);}wrap_box(12,65,u->question.prompt,fg,W-24,u->question.audio_path[0]?2:3,19);
+        text(12,42,b,dim,28);if(u->survival){snprintf(b,sizeof b,"Lives:%u",u->lives);text(267,42,b,dim,9);}else if(u->multiplayer){snprintf(b,sizeof b,"Player %u",u->player+1);text(249,42,b,dim,10);}wrap_box(12,65,u->question.prompt,fg,W-24,u->question.audio_path[0]?2:3,19);
         int art=u->question.kind==QZ_COVER;
         if(art&&cover->state==2){
             for(int y=0;y<QZ_COVER_SIZE;y++)for(int x=0;x<QZ_COVER_SIZE;x++){
@@ -407,9 +407,31 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         if(u->view==UI_FEEDBACK){unsigned age=now_ms()-u->feedback_at;if(age<450)shown=u->previous_score+(u->session.score-u->previous_score)*age/450;}
         snprintf(b,sizeof b,"Score:%u",shown);text(12,298,b,fg,15);
         snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,theme.fg,12);
+    }else if(u->view==UI_HANDOFF){
+        char b[64];snprintf(b,sizeof b,"Pass to Player %u",u->player+1);text(12,90,b,fg,28);
+        text(12,150,"Centre: ready",dim,28);
+    }else if(u->view==UI_REVIEW){
+        if(u->review_row>=u->history_count)text(12,85,"No missed answers",fg,28);
+        else{
+            unsigned i=u->review_row;char b[64];snprintf(b,sizeof b,"Missed question %u",i+1);text(12,43,b,dim,28);
+            wrap_box(12,65,u->history[i].question.prompt,fg,W-24,3,19);
+            text(12,130,"Your answer",dim,28);wrap_box(12,150,u->history[i].response,theme.bad_ink,W-24,2,17);
+            text(12,192,"Correct answer",dim,28);wrap_box(12,212,u->history[i].question.choices[u->history[i].question.correct],theme.good_ink,W-24,3,17);
+        }
+        text(12,282,"Wheel: browse  Back: result",dim,28);
     }else if(u->view==UI_RESULT){
-        char b[64];snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,90,b,fg,28);
-        snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,125,b,fg,28);if(u->daily)text(12,160,u->practice?"Daily practice":u->session.answered==10?"Daily challenge complete":"Incomplete daily round",dim,28);if(u->survival)text(12,160,u->lives?"Survival complete":"No lives remaining",dim,28);text(12,190,"Centre: main menu",dim,28);
+        char b[64];
+        if(u->multiplayer){
+            snprintf(b,sizeof b,"Player 1: %u pts",u->player_points[0]);text(12,55,b,fg,28);
+            snprintf(b,sizeof b,"Player 2: %u pts",u->player_points[1]);text(12,80,b,fg,28);
+            text(12,105,u->player_points[0]==u->player_points[1]?"Tie":u->player_points[0]>u->player_points[1]?"Player 1 wins":"Player 2 wins",theme.good_ink,28);
+        }else{
+            snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,55,b,fg,28);
+            snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,80,b,fg,28);
+            if(u->survival)text(12,105,u->lives?"Survival ended":"No lives remaining",dim,28);
+        }
+        const char *items[]={"Main menu","Review missed answers","Replay as practice"};
+        for(int i=0;i<3;i++){uint32_t c=u->result_row==(unsigned)i?sel:theme.row;rect(10,145+i*40,355,35,c);text(22,154+i*40,items[i],row_ink(c),28);}
     }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
 }
 static int pack_activate(qz_ui *u,unsigned slot){
@@ -498,7 +520,7 @@ int main(void){
     int title=1;title_screen(0);
     uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
     while(!stop&&!u.quit){
-        qz_view previous=u.view;unsigned old_pack_slot=u.pack_slot;
+        qz_view previous=u.view;unsigned old_pack_slot=u.pack_slot;unsigned old_result_row=u.result_row,old_review_row=u.review_row;
         int old_audio=audio.state,old_cover=cover.state;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
         unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
@@ -591,7 +613,7 @@ int main(void){
                 if(u.daily){if(qz_daily_save(STATE_PATH,&u))strcpy(u.message,"Could not save daily result.");}
                 else qz_record_save(STATE_PATH,&u);
             }
-            int redraw=ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
+            int redraw=old_result_row!=u.result_row||old_review_row!=u.review_row||ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
                 (u.view==UI_QUESTION&&!u.practice&&u.duration&&((uint64_t)old_elapsed*290/u.duration!=(uint64_t)u.elapsed*290/u.duration||old_elapsed/1000!=u.elapsed/1000))||
                 (u.view==UI_FEEDBACK&&now-u.feedback_at<600)||
                 (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)))||
