@@ -108,7 +108,9 @@ static void grade(qz_ui *u,unsigned now,int timeout){
         }else if(equal_text(u->typed,u->question.choices[u->question.correct]))choice=u->question.correct;
     }
     u->previous_score=u->session.score;u->feedback_at=now;
+    unsigned prior_correct=u->session.correct;
     qz_answer(&u->session,&u->question,choice,elapsed,u->duration);
+    if(u->survival&&u->session.correct==prior_correct&&u->lives)u->lives--;
     if(u->session.streak>u->peak_streak)u->peak_streak=u->session.streak;
     if(choice==u->question.correct&&!timeout&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE)u->typed_correct++;
     strcpy(u->message,timeout?"Time is up!":choice==u->question.correct?"Correct!":"Incorrect.");
@@ -141,7 +143,7 @@ static int erase(qz_ui *u){
     u->typed[u->typed_len]=0;return 1;
 }
 static void next(qz_ui *u,unsigned now){
-    if(u->count>=QZ_MAX_ROUND||u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
+    if((u->survival&&!u->lives)||u->count>=QZ_MAX_ROUND||u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
     qz_status s=qz_catalog_question(u->catalog,&u->rng,u->kind,u->ids,u->count,&u->question);
     if(s!=QZ_OK){
         if((s==QZ_EMPTY||s==QZ_UNAVAILABLE)&&u->session.answered){u->view=UI_RESULT;return;}
@@ -157,7 +159,7 @@ void qz_ui_daily_date(qz_ui *u,unsigned day){
 }
 static void start_daily(qz_ui *u,unsigned now,int practice){
     if(!u->day||(!practice&&(!u->daily_available||u->daily_done)))return;
-    u->daily=1;u->practice=practice;u->kind=u->daily_kind;
+    u->survival=0;u->daily=1;u->practice=practice;u->kind=u->daily_kind;
     u->rng.state=UINT64_C(0x515549495a000001)^((uint64_t)u->day*UINT64_C(0x9e3779b97f4a7c15));
     qz_session_init(&u->session,10,practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
 }
@@ -167,7 +169,8 @@ void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==23){u->quit=1;return;}
+        if(u->menu==24){u->quit=1;return;}
+        if(u->menu==23){u->practice_row=0;u->view=UI_SURVIVAL;return;}
         if(u->menu==16){u->pack_row=0;u->view=UI_PACKS;return;}
         if(u->menu==15){u->achievement_row=0;u->view=UI_ACHIEVEMENTS;return;}
         if(u->menu==14){u->daily_row=0;u->view=UI_DAILY;return;}
@@ -176,13 +179,14 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        u->daily=0;u->practice=0;u->kind=u->menu>=17?(qz_kind)(QZ_GENERAL+u->menu-17):u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
+        u->survival=0;u->daily=0;u->practice=0;u->kind=u->menu>=17?(qz_kind)(QZ_GENERAL+u->menu-17):u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
-    }else if(u->view==UI_PRACTICE){
+    }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL){
         if(u->practice_row>=QZ_KIND_COUNT){u->view=UI_MENU;return;}
-        u->daily=0;u->practice=1;u->kind=(qz_kind)u->practice_row;
+        u->survival=u->view==UI_SURVIVAL;u->lives=u->survival?3:0;
+        u->daily=0;u->practice=!u->survival;u->kind=(qz_kind)u->practice_row;
         if(!u->catalog&&u->kind<QZ_MOVIE){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        qz_session_init(&u->session,u->round_length,1);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
+        qz_session_init(&u->session,u->survival?QZ_MAX_ROUND:u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PACKS){
         if(u->pack_row==5)u->view=UI_MENU;
         else if(u->pack_row==4){u->pack_slot=(u->pack_slot+1)%5;}
@@ -220,14 +224,14 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS&&u->view!=UI_PRACTICE)return;
+        if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS&&u->view!=UI_PRACTICE&&u->view!=UI_SURVIVAL)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?24:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?25:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=QZ_KIND_COUNT;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
-        if(u->view==UI_PRACTICE){sel=&u->practice_row;nsel=QZ_KIND_COUNT+1;}
+        if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL){sel=&u->practice_row;nsel=QZ_KIND_COUNT+1;}
         if(u->view==UI_PACKS){sel=&u->pack_row;nsel=6;}
         if(u->view==UI_ACHIEVEMENTS){sel=&u->achievement_row;nsel=2;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=qz_ui_key_count(u);}
