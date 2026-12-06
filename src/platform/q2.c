@@ -228,7 +228,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         if(u->pack_bytes){snprintf(b,sizeof b,"Movies: %u  TV: %u",u->pack_movies,u->pack_tv);text(12,77,b,fg,28);}
         else text(12,77,"No valid installed pack",dim,28);
         const char *items[]={"Install / update from SD","Remove entertainment pack","Download / update online","Back"};
-        for(int i=0;i<4;i++){rect(10,102+i*36,355,32,u->pack_row==(unsigned)i?sel:theme.row);text(22,110+i*36,items[i],fg,27);}
+        for(int i=0;i<4;i++){rect(10,102+i*36,355,32,u->pack_row==(unsigned)i?sel:theme.row);text(22,110+i*36,items[i],u->pack_row==(unsigned)i?theme.selected_ink:fg,27);}
         text(12,255,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
         text(12,282,"Play offline after install",dim,28);
     }else if(u->view==UI_PACK_CONFIRM){
@@ -253,8 +253,8 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             for(unsigned i=0;i<7;i++){
                 unsigned earned=mask&(1u<<i);
                 rect(10,70+(int)i*29,355,26,earned?theme.good:theme.row);
-                text(20,75+(int)i*29,earned?"+":"-",earned?theme.good_ink:dim,1);
-                text(42,75+(int)i*29,names[i],fg,26);
+                text(20,75+(int)i*29,earned?"+":"-",earned?0xffffff:dim,1);
+                text(42,75+(int)i*29,names[i],earned?0xffffff:fg,26);
             }
         }else{
             snprintf(b,sizeof b,"Rounds: %u",stats.rounds);text(12,78,b,fg,28);
@@ -272,7 +272,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         else if(u->daily_done){snprintf(b,sizeof b,"Today: %u pts / %u correct",u->daily_points,u->daily_correct);text(12,78,b,fg,28);}
         else text(12,78,"10 questions - Normal",fg,28);
         const char *items[]={u->daily_done?"Completed today":u->daily_available?"Play today's challenge":"Score storage unavailable","Practice today's quiz","Back"};
-        for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:theme.row);text(22,132+i*45,items[i],fg,27);}
+        for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:theme.row);text(22,132+i*45,items[i],u->daily_row==(unsigned)i?theme.selected_ink:fg,27);}
         text(12,275,"Play offline",dim,28);
     }else if(u->view==UI_SCORES){
         static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix"};
@@ -348,7 +348,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
                     else if(QZ_KEYS[k]==' ')strcpy(key,"SP");
                     else key[0]=QZ_KEYS[k];
                     rect(x,198,47,30,i==0?sel:theme.row);
-                    text(x+(strlen(key)==1?19:11),205,key,fg,2);
+                    text(x+(strlen(key)==1?19:11),205,key,i==0?theme.selected_ink:fg,2);
                 }
                 if(u->format==QZ_MISSING&&u->cursor<u->typed_len)rect(18+(int)u->cursor*12,188,9,2,theme.accent);
                 else if(u->format!=QZ_MISSING&&u->typed_len<24)rect(18+(int)u->typed_len*12,188,9,2,theme.accent);
