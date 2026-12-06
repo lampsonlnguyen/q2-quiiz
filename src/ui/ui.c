@@ -11,20 +11,66 @@ static unsigned duration_for(const qz_ui *u,int typing){
     if(u->difficulty==QZ_HARD)return typing?45000u:12000u;
     return typing?60000u:ROUND_MS;
 }
+/* Fixed language pages, independent of the correct answer. */
+static const unsigned page_start[]={0,0xc0,0x100,0x1ea0,0x391,0x410};
+static const unsigned page_end[]={0,0xff,0x17f,0x1ef9,0x3c9,0x44f};
+static unsigned lower_cp(unsigned c){
+    if(c>=65&&c<=90)return c+32;
+    if((c>=0xc0&&c<=0xd6)||(c>=0xd8&&c<=0xde))return c+32;
+    if(c>=0x1ea0&&c<=0x1ef9)return c|1;
+    if(c>=0x100&&c<=0x12f)return c|1;
+    if(c>=0x132&&c<=0x137)return c|1;
+    if(c>=0x139&&c<=0x148)return (c&1)?c+1:c;
+    if(c>=0x14a&&c<=0x177)return c|1;
+    if(c==0x178)return 0xff;
+    if(c>=0x179&&c<=0x17e)return (c&1)?c+1:c;
+    if(c>=0x391&&c<=0x3a1)return c+32;
+    if(c>=0x3a3&&c<=0x3ab)return c+32;
+    if(c>=0x410&&c<=0x42f)return c+32;
+    if(c==0x401)return 0x451;
+    return c;
+}
+static unsigned decode(const char **p){
+    const unsigned char *s=(const unsigned char*)*p;unsigned c=*s++,n=0,min=0;
+    if(c<128){*p=(const char*)s;return c;}
+    if(c>=0xc2&&c<=0xdf){c&=31;n=1;min=128;}
+    else if(c>=0xe0&&c<=0xef){c&=15;n=2;min=2048;}
+    else {*p=(const char*)s;return 0xfffd;}
+    while(n--){if((*s&0xc0)!=0x80){*p=(const char*)s;return 0xfffd;}c=(c<<6)|(*s++&63);}
+    *p=(const char*)s;return c<min||(c>=0xd800&&c<=0xdfff)?0xfffd:c;
+}
+static int supported(unsigned c){
+    if(c<128)return c&&strchr(QZ_KEYS,toupper((int)c))!=NULL;
+    for(unsigned p=1;p<6;p++)if(c>=page_start[p]&&c<=page_end[p])return 1;
+    return c==0x401||c==0x451;
+}
+static unsigned page_chars(unsigned page){return page?page_end[page]-page_start[page]+1+(page==5?2:0):(unsigned)strlen(QZ_KEYS);}
+unsigned qz_ui_key_count(const qz_ui *u){return page_chars(u->keyboard_page)+1+(u->format==QZ_SPELL?1:0);}
+void qz_ui_key_label(const qz_ui *u,unsigned key,char out[8]){
+    unsigned n=page_chars(u->keyboard_page),cp;
+    out[0]=0;
+    if(key==n){strcpy(out,"OK");return;}
+    if(key==n+1&&u->format==QZ_SPELL){strcpy(out,"++");return;}
+    if(key>=n)return;
+    cp=u->keyboard_page?(u->keyboard_page==5&&key>=64?(key==64?0x401:0x451):page_start[u->keyboard_page]+key):(unsigned char)QZ_KEYS[key];
+    if(cp==' '){strcpy(out,"SP");return;}
+    if(cp<128){out[0]=(char)cp;out[1]=0;}
+    else if(cp<2048){out[0]=(char)(0xc0|(cp>>6));out[1]=(char)(0x80|(cp&63));out[2]=0;}
+    else{out[0]=(char)(0xe0|(cp>>12));out[1]=(char)(0x80|((cp>>6)&63));out[2]=(char)(0x80|(cp&63));out[3]=0;}
+}
+static int equal_text(const char *a,const char *b){
+    while(*a&&*b)if(lower_cp(decode(&a))!=lower_cp(decode(&b)))return 0;
+    return !*a&&!*b;
+}
+static unsigned text_chars(const char *s){unsigned n=0;while(*s){decode(&s);n++;}return n;}
 static int spellable(const char *s){
-    size_t n=strlen(s);
-    if(n<2||n>24)return 0;
-    unsigned letters=0;
-    for(size_t i=0;i<n;i++){
-        unsigned char c=(unsigned char)s[i];
-        if(c>=128||!strchr(QZ_KEYS,toupper(c)))return 0;
-        if(isalpha(c))letters++;
-    }
-    return letters>=2;
+    unsigned n=0,letters=0;
+    while(*s){unsigned c=decode(&s);if(!supported(c)||++n>24)return 0;if(c>=128||isalpha((int)c))letters++;}
+    return n>=2&&letters>=2;
 }
 void qz_ui_format(qz_ui *u,qz_format format){
     const char *answer=u->question.choices[u->question.correct];
-    u->format=QZ_MULTIPLE;u->duration=duration_for(u,0);u->keyboard=0;u->typed_len=0;u->cursor=0;
+    u->format=QZ_MULTIPLE;u->duration=duration_for(u,0);u->keyboard=0;u->keyboard_page=0;u->typed_len=0;u->cursor=0;
     u->typed[0]=u->clue[0]=0;u->truth_choice=0;
     if(format==QZ_MULTIPLE||u->kind==QZ_COVER||u->question.audio_path[0])return;
     if(format==QZ_BOOLEAN){
@@ -33,6 +79,7 @@ void qz_ui_format(qz_ui *u,qz_format format){
         if(qz_random(&u->rng,2)){unsigned offset=1+qz_random(&u->rng,3);u->truth_choice=(u->question.correct+offset)%4;}return;
     }
     if(!spellable(answer))return;
+    for(const unsigned char *p=(const unsigned char*)answer;*p;p++)if(*p>=128){format=QZ_SPELL;break;}
     u->format=format;u->duration=duration_for(u,1);
     if(format==QZ_MISSING){
         size_t n=strlen(answer);
@@ -58,7 +105,7 @@ static void grade(qz_ui *u,unsigned now,int timeout){
         if(u->format==QZ_MULTIPLE)choice=u->selected;
         else if(u->format==QZ_BOOLEAN){
             if((u->selected==0)==(u->truth_choice==u->question.correct))choice=u->question.correct;
-        }else if(!strcasecmp(u->typed,u->question.choices[u->question.correct]))choice=u->question.correct;
+        }else if(equal_text(u->typed,u->question.choices[u->question.correct]))choice=u->question.correct;
     }
     u->previous_score=u->session.score;u->feedback_at=now;
     qz_answer(&u->session,&u->question,choice,elapsed,u->duration);
@@ -68,15 +115,20 @@ static void grade(qz_ui *u,unsigned now,int timeout){
     u->view=UI_FEEDBACK;
 }
 static void type_key(qz_ui *u,unsigned now){
-    unsigned keys=(unsigned)strlen(QZ_KEYS);
+    unsigned keys=page_chars(u->keyboard_page);
     if(u->keyboard==keys){grade(u,now,0);return;}
-    char c=QZ_KEYS[u->keyboard];
+    if(u->format==QZ_SPELL&&u->keyboard==keys+1){u->keyboard_page=(u->keyboard_page+1)%6;u->keyboard=0;return;}
+    char key[8];qz_ui_key_label(u,u->keyboard,key);
+    char c=u->keyboard_page?0:QZ_KEYS[u->keyboard];
     if(u->format==QZ_MISSING){
         if(u->cursor>=u->typed_len)return;
         u->typed[u->cursor++]=c;
         while(u->cursor<u->typed_len&&u->clue[u->cursor]!='_')u->cursor++;
         if(u->cursor==u->typed_len)u->keyboard=keys;
-    }else if(u->typed_len<24){u->typed[u->typed_len++]=c;u->typed[u->typed_len]=0;}
+    }else if(text_chars(u->typed)<24){
+        if(!u->keyboard_page&&c==' ')strcpy(key," ");
+        size_t n=strlen(key);if(u->typed_len+n<sizeof u->typed){memcpy(u->typed+u->typed_len,key,n+1);u->typed_len+=(unsigned)n;}
+    }
 }
 static int erase(qz_ui *u){
     if(u->format==QZ_MISSING){
@@ -85,7 +137,8 @@ static int erase(qz_ui *u){
         return 0;
     }
     if(!u->typed_len)return 0;
-    u->typed[--u->typed_len]=0;return 1;
+    do {u->typed_len--;} while(u->typed_len&&((unsigned char)u->typed[u->typed_len]&0xc0)==0x80);
+    u->typed[u->typed_len]=0;return 1;
 }
 static void next(qz_ui *u,unsigned now){
     if(u->count>=QZ_MAX_ROUND||u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
@@ -175,7 +228,7 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
         if(u->view==UI_PRACTICE){sel=&u->practice_row;nsel=11;}
         if(u->view==UI_PACKS){sel=&u->pack_row;nsel=4;}
         if(u->view==UI_ACHIEVEMENTS){sel=&u->achievement_row;nsel=2;}
-        if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
+        if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=qz_ui_key_count(u);}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
         while(u->wheel<=-50){*sel=(*sel+nsel-1)%nsel;u->wheel+=50;}
     }else if(sscanf(m,"k u %d %c",&n,&extra)==1&&m[0]=='k'){
