@@ -303,21 +303,16 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             rect(10,166,355,25,0x233349);text(18,170,u->typed[0]?u->typed:"_",fg,28);
             if(u->view==UI_FEEDBACK)text(12,205,u->question.choices[u->question.correct],0x71ceef,28);
             else{
-                unsigned keys=(unsigned)strlen(QZ_KEYS);
-                unsigned slots=keys+1;
+                unsigned slots=qz_ui_key_count(u);
                 for(int i=-3;i<=3;i++){
                     unsigned k=(u->keyboard+slots+i)%slots;
                     int x=12+(i+3)*50;
-                    char key[5]={0};
-                    if(k==keys)strcpy(key,"OK");
-                    else if(QZ_KEYS[k]==' ')strcpy(key,"SP");
-                    else key[0]=QZ_KEYS[k];
+                    char key[8];qz_ui_key_label(u,k,key);
                     rect(x,198,47,30,i==0?sel:0x233349);
-                    text(x+(strlen(key)==1?19:11),205,key,fg,2);
+                    text(x+11,205,key,fg,2);
                 }
                 if(u->format==QZ_MISSING&&u->cursor<u->typed_len)rect(18+(int)u->cursor*12,188,9,2,0x71ceef);
-                else if(u->format!=QZ_MISSING&&u->typed_len<24)rect(18+(int)u->typed_len*12,188,9,2,0x71ceef);
-                text(12,240,"Back: erase  Play: submit",dim,28);
+                text(12,240,u->format==QZ_SPELL?"++: page  Back: erase":"Back: erase  Play: submit",dim,28);
             }
         }else{
         int left=art?132:10;
