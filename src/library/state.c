@@ -65,7 +65,7 @@ int qz_record_save(const char *path,const qz_ui *u){
     if(u->daily||u->practice||u->session.answered!=u->session.limit)return 0;
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
     unsigned n=u->session.limit,d=u->difficulty,v=u->variety;
-    if(!valid(d,n,v)||u->kind>QZ_ENTERTAINMENT||u->session.score>5000||u->session.correct>n||!open_state(path,&db))goto done;
+    if(!valid(d,n,v)||u->kind>=QZ_KIND_COUNT||u->session.score>5000||u->session.correct>n||!open_state(path,&db))goto done;
     if(sqlite3_exec(db,"BEGIN IMMEDIATE",NULL,NULL,NULL)!=SQLITE_OK)goto done;
     if(sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO records VALUES (?,?,?,?,0,0,0)",-1,&s,NULL)!=SQLITE_OK)goto rollback;
     key(s,u->kind,d,n,v);if(sqlite3_step(s)!=SQLITE_DONE)goto rollback;
