@@ -12,8 +12,8 @@ typedef struct {
     int media_wait; int wheel, quit, practice;
     qz_kind kind; char message[128];
     qz_format format; unsigned duration, cursor, typed_len, truth_choice;
-    char typed[29], clue[29];
-    unsigned keyboard, settings_row, round_length;
+    char typed[97], clue[29];
+    unsigned keyboard, keyboard_page, settings_row, round_length;
     qz_difficulty difficulty;
     unsigned variety, score_row;
     unsigned day, daily_row, daily_done;
@@ -28,6 +28,8 @@ typedef struct {
 
 } qz_ui;
 void qz_ui_daily_date(qz_ui *u,unsigned day);
+unsigned qz_ui_key_count(const qz_ui *u);
+void qz_ui_key_label(const qz_ui *u,unsigned key,char out[8]);
 void qz_ui_format(qz_ui *u,qz_format format);
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed);
 void qz_ui_input(qz_ui *u,const char *message,unsigned now);
