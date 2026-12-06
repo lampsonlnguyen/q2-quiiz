@@ -66,7 +66,7 @@ static int stats_add(sqlite3 *db,const qz_ui *u){
     sqlite3_finalize(s);return ok;
 }
 int qz_record_save(const char *path,const qz_ui *u){
-    if(u->daily||u->practice||u->session.answered!=u->session.limit)return 0;
+    if(u->daily||u->practice||u->survival||u->session.answered!=u->session.limit)return 0;
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
     unsigned n=u->session.limit,d=u->difficulty,v=u->variety;
     if(!valid(d,n,v)||u->kind<0||u->kind>=QZ_KIND_COUNT||u->active_pack>=QZ_PACK_SLOTS||u->session.score>5000||u->session.correct>n||!open_state(path,&db))goto done;
