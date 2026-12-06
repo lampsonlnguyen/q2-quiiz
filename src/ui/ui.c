@@ -114,7 +114,7 @@ void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed){
 }
 static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_MENU){
-        if(u->menu==17){u->quit=1;return;}
+        if(u->menu==23){u->quit=1;return;}
         if(u->menu==16){u->pack_row=0;u->view=UI_PACKS;return;}
         if(u->menu==15){u->achievement_row=0;u->view=UI_ACHIEVEMENTS;return;}
         if(u->menu==14){u->daily_row=0;u->view=UI_DAILY;return;}
@@ -123,10 +123,10 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        u->daily=0;u->practice=0;u->kind=u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
+        u->daily=0;u->practice=0;u->kind=u->menu>=17?(qz_kind)(QZ_GENERAL+u->menu-17):u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PRACTICE){
-        if(u->practice_row>=10){u->view=UI_MENU;return;}
+        if(u->practice_row>=QZ_KIND_COUNT){u->view=UI_MENU;return;}
         u->daily=0;u->practice=1;u->kind=(qz_kind)u->practice_row;
         if(!u->catalog&&u->kind<QZ_MOVIE){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         qz_session_init(&u->session,u->round_length,1);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
@@ -168,11 +168,11 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
         if(u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS&&u->view!=UI_PRACTICE)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?18:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?24:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
-        if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
+        if(u->view==UI_SCORES){sel=&u->score_row;nsel=QZ_KIND_COUNT;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
-        if(u->view==UI_PRACTICE){sel=&u->practice_row;nsel=11;}
+        if(u->view==UI_PRACTICE){sel=&u->practice_row;nsel=QZ_KIND_COUNT+1;}
         if(u->view==UI_PACKS){sel=&u->pack_row;nsel=4;}
         if(u->view==UI_ACHIEVEMENTS){sel=&u->achievement_row;nsel=2;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
