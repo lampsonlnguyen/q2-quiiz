@@ -131,7 +131,9 @@ static void confirm(qz_ui *u,unsigned now){
         if(!u->catalog&&u->kind<QZ_MOVIE){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         qz_session_init(&u->session,u->round_length,1);u->count=0;u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PACKS){
-        if(u->pack_row==3)u->view=UI_MENU;
+        if(u->pack_row==5)u->view=UI_MENU;
+        else if(u->pack_row==4){u->pack_slot=(u->pack_slot+1)%5;}
+        else if(u->pack_row==2&&u->pack_slot!=0){strcpy(u->message,"Online download is for official slot only.");u->view=UI_PACK_RESULT;}
         else{u->pack_action=(int)u->pack_row;u->view=UI_PACK_CONFIRM;}
     }else if(u->view==UI_PACK_CONFIRM){u->view=u->pack_action==2?UI_PACK_DOWNLOAD:UI_PACK_WORK;
     }else if(u->view==UI_PACK_DOWNLOAD){return;
@@ -173,7 +175,7 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=10;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
         if(u->view==UI_PRACTICE){sel=&u->practice_row;nsel=11;}
-        if(u->view==UI_PACKS){sel=&u->pack_row;nsel=4;}
+        if(u->view==UI_PACKS){sel=&u->pack_row;nsel=6;}
         if(u->view==UI_ACHIEVEMENTS){sel=&u->achievement_row;nsel=2;}
         if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE){sel=&u->keyboard;nsel=(unsigned)strlen(QZ_KEYS)+1;}
         while(u->wheel>=50){*sel=(*sel+1)%nsel;u->wheel-=50;}
