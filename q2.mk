@@ -3,7 +3,7 @@ SYSROOT ?= $(HOME)/.cache/q2/sysroot
 ROOTFS ?=
 Q2_CC ?= clang
 Q2_LD ?= ld.lld
-Q2_FLAGS = --target=mipsel-linux-gnu --sysroot=$(SYSROOT) -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -D_GNU_SOURCE -std=gnu11 -O2 -Wall -Wextra -Iinclude -Ibuild
+Q2_FLAGS = --target=mipsel-linux-gnu --sysroot=$(SYSROOT) -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -D_GNU_SOURCE -std=gnu11 -O2 -Wall -Wextra -Iinclude -Ibuild -DQZ_VERSION=\"$(shell tr -d ' \n' < VERSION)\"
 Q2_SRC = src/library/digest.c src/platform/pack_job.c src/library/pack.c src/library/state.c src/platform/sync_job.c src/platform/net.c src/library/sync.c src/library/mb_parse.c src/platform/cover.c src/platform/audio.c src/platform/q2.c src/platform/crt-q2.c src/ui/ui.c src/engine/engine.c src/library/library.c
 Q2_OBJ = $(patsubst %.c,build/q2/%.o,$(Q2_SRC))
 Q2_SQLITE ?= build/rootfs/usr/lib/libsqlite3.so.0
@@ -15,7 +15,7 @@ build/title.h: tools/title.py assets/emblem.png
 	python3 tools/title.py
 build/uifont.h: tools/uifont.py
 	python3 tools/uifont.py
-build/q2/src/platform/q2.o: build/title.h build/uifont.h
+build/q2/src/platform/q2.o: build/title.h build/uifont.h VERSION
 build/q2/%.o: %.c build/glyphs.h
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) -c $< -o $@

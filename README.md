@@ -121,3 +121,18 @@ Survival starts with three lives and ends after three wrong answers/timeouts or 
 
 ## Alpha and beta releases (M10.1)
 Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten, and stable tags are not published automatically. See docs/RELEASE-CHECKLIST.md for the device gate that must pass before a stable release.
+
+## Credits
+
+- **Created by** Lampson Nguyen ([lampsonlnguyen](https://github.com/lampsonlnguyen))
+- **Platform:** [Q2 Pod](https://github.com/diamondbond/q2-pod) by DiamondBond
+- **Inspiration:** Apple's iQuiz game for iPod
+- **Library format reference:** [DiamondBond/q2-mixtape](https://github.com/DiamondBond/q2-mixtape)
+- **Display handling reference:** Carbon-66's Q2-PSXEmu and SlayTheEarth's Pocket Boy (opaque alpha byte, page flipping)
+- **Firmware font fallback:** inspired by Carbon-66/Q2-Hero `src/sysfont.c`
+- **Fonts:** DejaVu Sans (Bitstream Vera / DejaVu license), rendered at build time by `tools/uifont.py`
+- **Font engine:** [stb_truetype](https://github.com/nothings/stb) by Sean Barrett (public domain / MIT)
+- **Database:** SQLite (public domain)
+- **Music facts:** MusicBrainz and Wikidata (CC0)
+
+QUIIZ is free software under the GNU GPL v3. The in-game **Game Modes → About** screen shows the version and these credits.

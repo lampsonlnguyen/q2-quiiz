@@ -32,6 +32,9 @@
 #include "glyphs.h"
 #include "title.h"
 #include "uifont.h"
+#ifndef QZ_VERSION
+#define QZ_VERSION "dev"
+#endif
 #define SOCK "/tmp/q2-quiiz.input.sock"
 #define W 375
 #define H 320
@@ -351,7 +354,7 @@ static void wrap_mid(int x,int y,int h,const char *s,uint32_t c,int width,int li
 #define WARN_T 0xffb340
 #define WARN_B 0xe0701a
 static const uint32_t badge_colors[4]={0xff4d7e,0x3d8bff,0x2fd67b,0xffb020};
-enum {IC_NOTE,IC_DISC,IC_MIC,IC_PHONES,IC_PENCIL,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_BACK,IC_CHECK,IC_CROSS,IC_LOCK,IC_FLAME,IC_PLAY,IC_COUNT};
+enum {IC_NOTE,IC_DISC,IC_MIC,IC_PHONES,IC_PENCIL,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_BACK,IC_CHECK,IC_CROSS,IC_LOCK,IC_FLAME,IC_PLAY,IC_INFO,IC_COUNT};
 static const char *const icons[IC_COUNT][12]={
  {"...#######..","...#######..","...#.....#..","...#.....#..","...#.....#..","...#.....#..","...#.....#..",".###...###..","####..####..","####..####..",".##....##...","............"},
  {"....####....","..########..",".##########.",".####..####.","####....####","###..##..###","###..##..###","####....####",".####..####.",".##########.","..########..","....####...."},
@@ -383,6 +386,7 @@ static const char *const icons[IC_COUNT][12]={
  {"....####....","...##..##...","..##....##..","..##....##..",".##########.",".##########.",".####..####.",".####..####.",".#####.####.",".##########.",".##########.","............"},
  {".....#......",".....##.....","....###.....","....####..#.","...#####.##.","..#########.","..#########.",".####.#####.",".###...####.",".###...####.","..###.####..","...######..."},
  {"............","...#........","...###......","...#####....","...#######..","...########.","...########.","...#######..","...#####....","...###......","...#........","............"},
+ {".....##.....",".....##.....","............","....###.....",".....##.....",".....##.....",".....##.....",".....##.....",".....##.....",".....##.....","....####....","............"},
 };
 /* Icons are 12x12 pixel art, drawn smooth at any scale: the bitmap is
  * bilinearly interpolated and thresholded at 0.5 (which rounds the pixel
@@ -835,22 +839,57 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         text_s(x+88,y+50,"Quick Play - every question type",qp?0xfff2f7:0xe8c8dc,40,1,1);
         menu_row(40,240,295,40,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
         footer(qp?"Centre: start   Back: exit":"Centre: open   Back: exit");
+    }else if(u->view==UI_ABOUT){
+        header("ABOUT");
+        if(!u->about_page){
+            panel(14,46,347,74);
+            wordmark(30,54,2);
+            int vw=text_w("v" QZ_VERSION,1,1)+18;
+            rbox(30,94,vw,20,10,GOLD,GOLD_DK,256);
+            text_s(39,96,"v" QZ_VERSION,INK,30,1,1);
+            text_s(150,58,"The music & trivia",WHITE,30,1,1);
+            text_s(150,76,"game show for Q2 Pod",WHITE,30,1,1);
+            text_s(150,96,"Inspired by iPod iQuiz",DIM,30,1,0);
+            static const char *lines[]={
+                "Quiz yourself on your own music library:",
+                "songs, artists, albums and covers, plus",
+                "offline trivia, daily challenges, survival",
+                "and pass-the-Q2 two-player games.",
+            };
+            for(int i=0;i<4;i++)text_s(22,130+i*18,lines[i],0xe6defc,48,1,0);
+            panel(14,210,347,76);
+            text_s(26,216,"Made by Lampson Nguyen",GOLD,40,1,1);
+            text_s(26,236,"github.com/lampsonlnguyen/q2-quiiz",DIM,44,1,0);
+            text_s(26,256,"Free software: GNU GPL v3",DIM,40,1,0);
+            footer("Wheel: credits   Back: menu");
+        }else{
+            static const char *role[]={"Created by","Platform","Inspiration","Library format","Display tips","Font fallback","Fonts","Font engine","Database","Music facts"};
+            static const char *who[]={"Lampson Nguyen","Q2 Pod - DiamondBond","iQuiz for iPod","q2-mixtape - DiamondBond","Q2-PSXEmu, Pocket Boy","Q2-Hero - Carbon-66","DejaVu Sans","stb_truetype - S. Barrett","SQLite","MusicBrainz, Wikidata"};
+            heading(42,"CREDITS",GOLD);
+            panel(14,76,347,214);
+            for(int i=0;i<10;i++){
+                int y=82+i*20;
+                text_s(26,y,role[i],DIM,20,1,0);
+                text_s(132,y,who[i],i==0?GOLD:WHITE,34,1,1);
+            }
+            footer("Thanks to the Q2 Pod community!");
+        }
     }else if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Multiplayer","Exit"};
-        static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","OPTIONS","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE","CHALLENGE","OPTIONS"};
-        static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_BACK};
-        static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x8a94b8,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d,0xff4d6d,0x8a94b8};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Multiplayer","About","Exit"};
+        static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","OPTIONS","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE","CHALLENGE","OPTIONS","OPTIONS"};
+        static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_INFO,IC_BACK};
+        static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x8a94b8,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d,0xff4d6d,0x2ec8ff,0x8a94b8};
         header(groups[u->menu]);
         int first=(int)u->menu-3;
         if(first<0)first=0;
-        if(first>19)first=19;
+        if(first>20)first=20;
         for(int i=0;i<7;i++){
             int index=first+i;
             if(index!=(int)u->menu)menu_row(14,48+i*35,344,30,items[index],ic[index],gc[index],0);
         }
         int a=(int)u->menu-first;
         menu_row(14,48+a*35,344,30,items[u->menu],ic[u->menu],gc[u->menu],1);
-        scrollbar(366,48,240,(unsigned)first,7,26);
+        scrollbar(366,48,240,(unsigned)first,7,27);
         footer("Wheel: browse   Centre: play   Back: home");
     }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
         header(u->view==UI_SURVIVAL?"SURVIVAL":u->view==UI_MULTIPLAYER?"2 PLAYERS":"PRACTICE");

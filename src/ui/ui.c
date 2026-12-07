@@ -203,7 +203,8 @@ static void confirm(qz_ui *u,unsigned now){
         qz_session_init(&u->session,u->round_length,0);reset_round(u);u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_MENU){
         u->mix=0;
-        if(u->menu==25){u->quit=1;return;}
+        if(u->menu==26){u->quit=1;return;}
+        if(u->menu==25){u->about_page=0;u->view=UI_ABOUT;return;}
         if(u->menu==24){u->practice_row=0;u->view=UI_MULTIPLAYER;return;}
         if(u->menu==23){u->practice_row=0;u->view=UI_SURVIVAL;return;}
         if(u->menu==16){u->pack_row=0;u->view=UI_PACKS;return;}
@@ -254,7 +255,8 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->result_row==1){u->review_row=0;while(u->review_row<u->history_count&&(!u->history[u->review_row].answered||u->history[u->review_row].correct))u->review_row++;u->view=UI_REVIEW;}
         else if(u->result_row==2&&u->history_count){unsigned n=0;for(unsigned i=0;i<u->history_count;i++)n+=!!u->history[i].answered;if(n){u->replay=1;u->replay_pos=0;u->count=0;u->daily=u->survival=u->multiplayer=0;u->practice=1;qz_session_init(&u->session,n,1);next(u,now);}}
         else u->view=u->mix?UI_HOME:UI_MENU;
-    }else if(u->view==UI_REVIEW){u->view=UI_RESULT;}
+    }else if(u->view==UI_REVIEW){u->view=UI_RESULT;
+    }else if(u->view==UI_ABOUT){u->about_page^=1;}
     else u->view=u->mix?UI_HOME:UI_MENU;
 }
 void qz_ui_media_ready(qz_ui *u,unsigned now){if(u->view==UI_QUESTION&&u->media_wait){u->media_wait=0;u->started=now;u->elapsed=0;}}
@@ -267,12 +269,13 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     qz_view before=u->view;qz_ui_tick(u,now);
     if(before==UI_QUESTION&&u->view==UI_FEEDBACK)return;
     if(sscanf(m,"w %d %c",&n,&extra)==1&&m[0]=='w'&&n>=-2000&&n<=2000){
-        if(u->view!=UI_HOME&&u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS&&u->view!=UI_PRACTICE&&u->view!=UI_SURVIVAL&&u->view!=UI_MULTIPLAYER&&u->view!=UI_RESULT&&u->view!=UI_REVIEW)return;
+        if(u->view!=UI_HOME&&u->view!=UI_ABOUT&&u->view!=UI_MENU&&u->view!=UI_QUESTION&&u->view!=UI_SETTINGS&&u->view!=UI_SCORES&&u->view!=UI_DAILY&&u->view!=UI_ACHIEVEMENTS&&u->view!=UI_PACKS&&u->view!=UI_PRACTICE&&u->view!=UI_SURVIVAL&&u->view!=UI_MULTIPLAYER&&u->view!=UI_RESULT&&u->view!=UI_REVIEW)return;
         u->wheel-=n;
         unsigned *sel=u->view==UI_MENU?&u->menu:&u->selected;
-        unsigned nsel=u->view==UI_MENU?26:u->format==QZ_BOOLEAN?2:4;
+        unsigned nsel=u->view==UI_MENU?27:u->format==QZ_BOOLEAN?2:4;
         if(u->view==UI_RESULT){sel=&u->result_row;nsel=3;}
         if(u->view==UI_HOME){sel=&u->home_row;nsel=2;}
+        if(u->view==UI_ABOUT){sel=&u->about_page;nsel=2;}
         if(u->view==UI_REVIEW){if(!n||u->review_row>=u->history_count)return;int dir=n<0?1:-1;int i=(int)u->review_row;for(int j=0;j<(int)u->history_count;j++){i=(i+dir+(int)u->history_count)%(int)u->history_count;if(u->history[i].answered&&!u->history[i].correct){u->review_row=(unsigned)i;break;}}u->wheel=0;return;}
         if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=5;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=QZ_KIND_COUNT+1;}
