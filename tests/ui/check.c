@@ -96,5 +96,15 @@ int main(void){
     assert(u.player_points[0]>0&&u.player_points[1]==0);
     qz_ui_input(&u,"k u 218",6);assert(u.view==UI_HANDOFF&&u.player==1);
     qz_ui_input(&u,"k u 218",7);assert(u.view==UI_QUESTION);
+    /* Home: Quick Play mixes types without repeating one twice running; Game Modes opens the list. */
+    qz_ui_init(&u,(qz_catalog *)&dummy,3);u.view=UI_HOME;
+    qz_ui_input(&u,"w -50",1);assert(u.home_row==1);qz_ui_input(&u,"k u 218",2);assert(u.view==UI_MENU&&!u.mix);
+    qz_ui_input(&u,"k u 170",3);assert(u.view==UI_HOME);
+    qz_ui_input(&u,"w 50",4);assert(u.home_row==0);qz_ui_input(&u,"k u 218",5);
+    assert(u.view==UI_QUESTION&&u.mix&&u.session.limit==10);
+    for(unsigned i=0,t=6;i<9;i++){qz_kind before=u.kind;qz_ui_input(&u,"k u 218",t++);qz_ui_input(&u,"k u 218",t++);assert(u.view==UI_QUESTION&&u.kind!=before);}
+    qz_ui_input(&u,"k u 218",50);qz_ui_input(&u,"k u 218",51);assert(u.view==UI_RESULT);
+    qz_ui_input(&u,"k u 218",52);assert(u.view==UI_HOME);
+    qz_ui_input(&u,"k u 170",53);assert(u.quit);
     return 0;
 }

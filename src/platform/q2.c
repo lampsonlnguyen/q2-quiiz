@@ -753,7 +753,35 @@ static void typing_view(const qz_ui *u){
 }
 static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     clear_bg();
-    if(u->view==UI_MENU){
+    if(u->view==UI_HOME){
+        static const uint16_t backdrop=((12>>3)<<11)|((8>>2)<<5)|(37>>3);
+        /* Title emblem at half size, 2x2 averaged, its backdrop treated as clear. */
+        for(int y=0;y<132;y++)for(int x=0;x<187;x++){
+            unsigned r=0,g=0,b=0,n=0;
+            for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+                uint16_t p=title_pixels[(y*2+j)*W+x*2+i];
+                if(p==backdrop)continue;
+                r+=(p>>11)&31;g+=(p>>5)&63;b+=p&31;n++;
+            }
+            if(!n)continue;
+            uint32_t c=((r*255/31/n)<<16)|((g*255/63/n)<<8)|(b*255/31/n);
+            int px=94+x,py=6+y;
+            PX(px,py)=lerp(PX(px,py),c,n*64);
+        }
+        int qp=u->home_row==0,x=20,y=146,w=335,h=80;
+        shadow(x,y,w,h,18);
+        if(qp){glow(x,y,w,h,18,GOLD);rbox(x-3,y-3,w+6,h+6,21,GOLD,GOLD_DK,256);}
+        rbox(x,y,w,h,18,0xff5fa8,0xff7a2e,256);
+        if(!qp)rbox(x,y,w,h,18,0x1a0d48,0x1a0d48,90);
+        rbox(x+10,y+4,w-20,26,13,WHITE,WHITE,34);
+        disc(x+44,y+h/2+2,28,0x8a1450,0x8a1450);
+        disc(x+44,y+h/2,28,WHITE,0xffe2ef);
+        icon(x+44-16,y+h/2-18,IC_PLAY,qp?0xff3d8f:0xc0507e,3);
+        text_fx(x+86,y+12,"START GAME",WHITE,2);
+        text_s(x+88,y+50,"Quick Play - every question type",qp?0xfff2f7:0xe8c8dc,40,1,1);
+        menu_row(40,240,295,40,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
+        footer(qp?"Centre: start   Back: exit":"Centre: open   Back: exit");
+    }else if(u->view==UI_MENU){
         static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Multiplayer","Exit"};
         static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","OPTIONS","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE","CHALLENGE","OPTIONS"};
         static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_BACK};
@@ -769,7 +797,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         int a=(int)u->menu-first;
         menu_row(14,48+a*35,344,30,items[u->menu],ic[u->menu],gc[u->menu],1);
         scrollbar(366,48,240,(unsigned)first,7,26);
-        footer("Wheel: browse   Centre: play   Back: exit");
+        footer("Wheel: browse   Centre: play   Back: home");
     }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
         header(u->view==UI_SURVIVAL?"SURVIVAL":u->view==UI_MULTIPLAYER?"2 PLAYERS":"PRACTICE");
         const char *sub=u->view==UI_SURVIVAL?"Three lives. How far can you go?":u->view==UI_MULTIPLAYER?"Pass and play - take turns!":"No timer. Learn at your own pace.";
@@ -875,14 +903,15 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     }else if(u->view==UI_SCORES){
         qz_record best;char b[64];
         header(u->score_survival?"SURVIVAL":"HIGH SCORES");
-        unsigned k=u->score_row;
+        int mixrow=u->score_row==0;
+        unsigned k=mixrow?QZ_KIND_COUNT:u->score_row-1;
         panel(14,48,347,58);
-        icon_badge(40,77,kind_icons[k],kind_colors[k]);
-        text_s(62,56,kind_names[k],WHITE,28,1,1);
+        icon_badge(40,77,mixrow?IC_PLAY:kind_icons[k],mixrow?0xff5fa8:kind_colors[k]);
+        text_s(62,56,mixrow?"Quick Play":kind_names[k],WHITE,28,1,1);
         const char *levels[]={"Normal","Easy","Hard"};
         snprintf(b,sizeof b,"%s - %u questions",levels[u->difficulty],u->score_survival?20:u->round_length);
         text_s(62,78,b,DIM,30,1,0);
-        if(!(u->score_survival?qz_survival_load(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->variety,u->active_pack,&best):qz_record_load_slot(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->round_length,u->variety,u->active_pack,&best))){
+        if(!(u->score_survival?qz_survival_load(STATE_PATH,(qz_kind)k,u->difficulty,u->variety,u->active_pack,&best):qz_record_load_slot(STATE_PATH,(qz_kind)k,u->difficulty,u->round_length,u->variety,u->active_pack,&best))){
             icon(W/2-24+3,118+3,IC_TROPHY,0x14042e,4);
             icon(W/2-24,118,IC_TROPHY,GOLD,4);
             snprintf(b,sizeof b,"%u",best.points);
@@ -892,7 +921,8 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             snprintf(b,sizeof b,"%u",best.correct);text_center(99,232,b,WHITE,1,1);text_center(99,254,"best correct",DIM,1,0);
             snprintf(b,sizeof b,"%u",best.played);text_center(275,232,b,WHITE,1,1);text_center(275,254,"rounds played",DIM,1,0);
         }else{panel(20,140,335,60);text_center(W/2,162,"Score storage unavailable",DIM,1,0);}
-        if(k>=QZ_MOVIE){
+        if(mixrow)footer("Wheel: category   Every question type");
+        else if(k>=QZ_MOVIE){
             if(u->active_pack)snprintf(b,sizeof b,"Community pack %u   Wheel: category",u->active_pack);
             else snprintf(b,sizeof b,"Official pack   Wheel: category");
             footer(b);
@@ -1023,7 +1053,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             unsigned pct=u->session.answered?100*u->session.correct/u->session.answered:0;
             unsigned earned=pct>=90?3:pct>=60?2:pct>=30?1:0;
             int over=u->survival&&!u->lives;
-            header(u->survival?"SURVIVAL":u->daily?"DAILY":u->practice?"PRACTICE":"RESULTS");
+            header(u->survival?"SURVIVAL":u->daily?"DAILY":u->practice?"PRACTICE":u->mix?"QUICK PLAY":"RESULTS");
             heading(44,over?"GAME OVER!":earned==3?"AMAZING!":earned==2?"GREAT JOB!":earned==1?"NICE TRY!":"KEEP GOING!",GOLD);
             stars(W/2,72,earned);
             panel(14,134,171,40);panel(190,134,171,40);
@@ -1033,7 +1063,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             icon(200,148,IC_STAR,GOLD,1);text_fx(220,137,b,WHITE,2);
             if(u->peak_streak>=2){snprintf(b,sizeof b,"Best streak: %u in a row",u->peak_streak);text_center(W/2,178,b,0xffc27a,1,0);}
         }
-        const char *items[]={"Main menu","Review missed answers","Replay as practice"};
+        const char *items[]={u->mix?"Home":"Main menu","Review missed answers","Replay as practice"};
         static const int ric[]={IC_BACK,IC_QUESTION,IC_PENCIL};
         static const uint32_t rcol[]={0x8a94b8,0xff4d6d,0x9b7bff};
         for(int i=0;i<3;i++)menu_row(14,198+i*33,344,28,items[i],ric[i],rcol[i],u->result_row==(unsigned)i);
@@ -1124,7 +1154,7 @@ int main(void){
     if(bind(input,(struct sockaddr *)&addr,sizeof addr))goto done;
     title_screen(1);
     qz_catalog_open(&catalog,"/mnt/data/database.db");
-    qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));
+    qz_ui u;qz_ui_init(&u,catalog,(uint64_t)time(NULL));u.view=UI_HOME;
     qz_settings_load(STATE_PATH,&u);
     unsigned saved_slot=qz_pack_slot_load(PACK_DIR);
     if(saved_slot){char path[256];if(!qz_pack_slot_path(path,sizeof path,PACK_DIR,saved_slot)&&!qz_pack_validate(path,NULL)&&!setenv("QUIIZ_PACK",path,1))u.active_pack=saved_slot;}
@@ -1191,7 +1221,7 @@ int main(void){
                 qz_audio_cue(&audio,!strcmp(u.message,"Correct!")?(u.session.streak>=3&&u.session.streak%3==0?QZ_CUE_STREAK:QZ_CUE_RIGHT):QZ_CUE_WRONG,now);
             }
             if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT&&u.sound){if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);qz_audio_cue(&audio,QZ_CUE_FINISH,now);}
-            if(audio.cue!=QZ_CUE_NONE&&(u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
+            if(audio.cue!=QZ_CUE_NONE&&(u.view==UI_HOME||u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
             if(u.view==UI_PACK_DOWNLOAD){
                 int start=pack_job.running?0:qz_pack_job_start(&pack_job);
                 if(start){strcpy(u.message,start==-2?"Offline. Connect Wi-Fi to download.":"Could not start download.");u.view=UI_PACK_RESULT;}

@@ -1,7 +1,7 @@
 #ifndef Q2QUIZ_UI_H
 #define Q2QUIZ_UI_H
 #include "library.h"
-typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT, UI_SETTINGS, UI_SCORES, UI_DAILY, UI_ACHIEVEMENTS, UI_PACKS, UI_PACK_CONFIRM, UI_PACK_WORK, UI_PACK_RESULT, UI_PACK_DOWNLOAD, UI_PRACTICE, UI_SURVIVAL, UI_REVIEW, UI_MULTIPLAYER, UI_HANDOFF } qz_view;
+typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT, UI_SETTINGS, UI_SCORES, UI_DAILY, UI_ACHIEVEMENTS, UI_PACKS, UI_PACK_CONFIRM, UI_PACK_WORK, UI_PACK_RESULT, UI_PACK_DOWNLOAD, UI_PRACTICE, UI_SURVIVAL, UI_REVIEW, UI_MULTIPLAYER, UI_HANDOFF, UI_HOME } qz_view;
 typedef enum { QZ_NORMAL, QZ_EASY, QZ_HARD } qz_difficulty;
 typedef enum { QZ_MULTIPLE, QZ_SPELL, QZ_MISSING, QZ_SCRAMBLE, QZ_BOOLEAN } qz_format;
 #define QZ_KEYS "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'&.?!"
@@ -30,6 +30,9 @@ typedef struct {
     unsigned pack_slot, active_pack, pack_row, pack_movies, pack_tv, pack_other, pack_bytes, download_bytes;
     int download_validating, download_cancel;
     int pack_action, pack_staged;
+    /* Quick Play ("Start Game"): every question type, shuffled. mix_off holds
+     * types that had nothing to ask this round; mix_last avoids repeats. */
+    int mix; unsigned mix_off; qz_kind mix_last; unsigned home_row;
 
 } qz_ui;
 void qz_ui_daily_date(qz_ui *u,unsigned day);

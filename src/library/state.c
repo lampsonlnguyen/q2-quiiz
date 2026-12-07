@@ -34,13 +34,16 @@ int qz_settings_save(const char *path,const qz_ui *u){
 done:sqlite3_finalize(s);sqlite3_close(db);return ok?0:-1;
 }
 /* Preserve existing official and library record keys. Community slots occupy disjoint key ranges. */
-static int record_kind(qz_kind kind,unsigned slot){return (int)kind+(kind>=QZ_MOVIE?(int)slot*256:0);}
+/* Quick Play mixes every type; kind QZ_KIND_COUNT stores its record at a key
+ * past all kind/slot combinations (max 15+4*256) and below survival (4096). */
+#define QZ_MIX_RECORD 2048
+static int record_kind(qz_kind kind,unsigned slot){return kind==QZ_KIND_COUNT?QZ_MIX_RECORD:(int)kind+(kind>=QZ_MOVIE?(int)slot*256:0);}
 static void key(sqlite3_stmt *s,int kind,unsigned d,unsigned n,unsigned v){
     sqlite3_bind_int(s,1,kind);sqlite3_bind_int(s,2,(int)d);sqlite3_bind_int(s,3,(int)n);sqlite3_bind_int(s,4,(int)v);
 }
 int qz_record_load_slot(const char *path,qz_kind kind,unsigned d,unsigned n,unsigned v,unsigned slot,qz_record *out){
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;memset(out,0,sizeof *out);
-    if(!valid(d,n,v)||kind<0||kind>=QZ_KIND_COUNT||slot>=QZ_PACK_SLOTS||!open_state(path,&db))goto done;
+    if(!valid(d,n,v)||kind<0||kind>QZ_KIND_COUNT||slot>=QZ_PACK_SLOTS||!open_state(path,&db))goto done;
     if(sqlite3_prepare_v2(db,"SELECT points,correct,played FROM records WHERE kind=? AND difficulty=? AND length=? AND variety=?",-1,&s,NULL)!=SQLITE_OK)goto done;
     key(s,record_kind(kind,slot),d,n,v);int rc=sqlite3_step(s);
     if(rc==SQLITE_DONE)ok=1;
@@ -72,10 +75,10 @@ int qz_record_save(const char *path,const qz_ui *u){
     if(!valid(d,n,v)||u->kind<0||u->kind>=QZ_KIND_COUNT||u->active_pack>=QZ_PACK_SLOTS||u->session.score>5000||u->session.correct>n||!open_state(path,&db))goto done;
     if(sqlite3_exec(db,"BEGIN IMMEDIATE",NULL,NULL,NULL)!=SQLITE_OK)goto done;
     if(sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO records VALUES (?,?,?,?,0,0,0)",-1,&s,NULL)!=SQLITE_OK)goto rollback;
-    key(s,record_kind(u->kind,u->active_pack),d,n,v);if(sqlite3_step(s)!=SQLITE_DONE)goto rollback;
+    key(s,record_kind(u->mix?QZ_KIND_COUNT:u->kind,u->active_pack),d,n,v);if(sqlite3_step(s)!=SQLITE_DONE)goto rollback;
     sqlite3_finalize(s);s=NULL;
     if(sqlite3_prepare_v2(db,"UPDATE records SET points=max(points,?5),correct=max(correct,?6),played=min(2147483647,played+1) WHERE kind=?1 AND difficulty=?2 AND length=?3 AND variety=?4",-1,&s,NULL)!=SQLITE_OK)goto rollback;
-    key(s,record_kind(u->kind,u->active_pack),d,n,v);sqlite3_bind_int(s,5,(int)u->session.score);sqlite3_bind_int(s,6,(int)u->session.correct);
+    key(s,record_kind(u->mix?QZ_KIND_COUNT:u->kind,u->active_pack),d,n,v);sqlite3_bind_int(s,5,(int)u->session.score);sqlite3_bind_int(s,6,(int)u->session.correct);
     if(sqlite3_step(s)!=SQLITE_DONE)goto rollback;
     sqlite3_finalize(s);s=NULL;
     if(!stats_add(db,u)||sqlite3_exec(db,"COMMIT",NULL,NULL,NULL)!=SQLITE_OK)goto rollback;
