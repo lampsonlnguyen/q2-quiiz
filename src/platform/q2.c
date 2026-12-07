@@ -442,7 +442,7 @@ static int chip(int right,int y,const char *s,uint32_t top,uint32_t bot,uint32_t
     return x;
 }
 /* The Q2 panel has rounded corners; keep header items clear of them. */
-#define HDR_INSET 28
+#define HDR_INSET 44
 static void header(const char *title){
     blend_rect(0,0,W,38,0x0a0326,120);
     rbox(0,37,W,2,0,0xff4fa3,0x38e1ff,256);
