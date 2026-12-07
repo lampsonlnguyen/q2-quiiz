@@ -441,12 +441,14 @@ static int chip(int right,int y,const char *s,uint32_t top,uint32_t bot,uint32_t
     text_s(x+9,y+3,s,ink,40,1,1);
     return x;
 }
+/* The Q2 panel has rounded corners; keep header items clear of them. */
+#define HDR_INSET 28
 static void header(const char *title){
     blend_rect(0,0,W,38,0x0a0326,120);
     rbox(0,37,W,2,0,0xff4fa3,0x38e1ff,256);
     for(int x=0;x<W;x++)PX(x,37)=lerp(0xff4fa3,GOLD,(unsigned)(x*256/W)),PX(x,38)=lerp(0x38e1ff,0xff4fa3,(unsigned)(x*256/W));
-    wordmark(10,4,2);
-    if(title&&*title)chip(W-10,8,title,0x5b36c8,0x3e2390,WHITE);
+    wordmark(HDR_INSET,4,2);
+    if(title&&*title)chip(W-HDR_INSET,8,title,0x5b36c8,0x3e2390,WHITE);
 }
 static void footer(const char *hint){
     blend_rect(0,296,W,24,0x0a0326,130);
@@ -534,17 +536,17 @@ static void question_header(const qz_ui *u){
     for(int x=0;x<W;x++)PX(x,37)=lerp(0xff4fa3,GOLD,(unsigned)(x*256/W)),PX(x,38)=lerp(0x38e1ff,0xff4fa3,(unsigned)(x*256/W));
     unsigned k=u->question.kind<QZ_KIND_COUNT?u->question.kind:u->kind;
     if(k>=QZ_KIND_COUNT)k=QZ_ALL_TRIVIA;
-    disc(20,19,12,lerp(kind_colors[k],WHITE,70),kind_colors[k]);
-    icon(14,13,kind_icons[k],WHITE,1);
+    disc(HDR_INSET+10,19,12,lerp(kind_colors[k],WHITE,70),kind_colors[k]);
+    icon(HDR_INSET+4,13,kind_icons[k],WHITE,1);
     unsigned shown=u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1;
     snprintf(b,sizeof b,"Q%u",shown);
-    int x=text_fx(38,4,b,WHITE,2);
+    int x=text_fx(HDR_INSET+28,4,b,WHITE,2);
     if(!u->survival){snprintf(b,sizeof b,"/%u",u->session.limit);text_s(x+2,14,b,DIM,8,1,1);}
     unsigned score=u->session.score;
     if(u->view==UI_FEEDBACK){unsigned age=now_ms()-u->feedback_at;if(age<450)score=u->previous_score+(u->session.score-u->previous_score)*age/450;}
     if(u->multiplayer)score=u->player_points[u->player];
     snprintf(b,sizeof b,"%u",score);
-    int right=W-8,w=text_w(b,1,1)+34,cx=right-w;
+    int right=W-HDR_INSET,w=text_w(b,1,1)+34,cx=right-w;
     rbox(cx,8,w,22,11,0x24105c,0x24105c,256);
     rbox(cx,8,w,22,11,GOLD,GOLD,50);
     icon(cx+6,13,IC_STAR,GOLD,1);
