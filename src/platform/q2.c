@@ -91,29 +91,57 @@ static void blend_rect(int x,int y,int w,int h,uint32_t c,unsigned a){
     if(y<0)y=0;
     for(int i=x;i<right;i++)for(int j=y;j<bottom;j++)PX(i,j)=lerp(PX(i,j),c,a);
 }
-/* Horizontal inset of a rounded corner on row `row` of a box `h` tall. */
-static int corner_inset(int r,int row,int h){
-    int d=row<r?r-row:row>=h-r?row-(h-r)+1:0;
-    if(d<=0)return 0;
-    float t=(float)d-0.5f,s=sqrtf((float)(r*r)-t*t);
-    return r-(int)(s+0.5f);
+/* Coverage (0..256) of pixel (px,py) by a circle centred at (cx,cy),
+ * 4x4 supersampled near the edge. */
+static unsigned circle_cover(int px,int py,float cx,float cy,float r){
+    float dx=(float)px+0.5f-cx,dy=(float)py+0.5f-cy,d2=dx*dx+dy*dy;
+    float in=r-0.75f,out=r+0.75f;
+    if(in>0&&d2<=in*in)return 256;
+    if(d2>=out*out)return 0;
+    unsigned n=0;
+    for(int j=0;j<4;j++)for(int i=0;i<4;i++){
+        float sx=(float)px+0.125f+0.25f*(float)i-cx,sy=(float)py+0.125f+0.25f*(float)j-cy;
+        n+=sx*sx+sy*sy<=r*r;
+    }
+    return n*16;
 }
-/* Rounded box with a vertical gradient; a<256 blends over what is there. */
+/* Rounded box with a vertical gradient and anti-aliased corners; a<256 blends
+ * over what is there. */
 static void rbox(int x,int y,int w,int h,int r,uint32_t top,uint32_t bot,unsigned a){
     if(w<=0||h<=0)return;
     if(r*2>h)r=h/2;
     if(r*2>w)r=w/2;
+    float fr=(float)r;
     for(int row=0;row<h;row++){
         int yy=y+row;
         if(yy<0||yy>=H)continue;
         uint32_t c=h>1?lerp(top,bot,(unsigned)(row*256/(h-1))):top;
-        int in=corner_inset(r,row,h),x0=x+in,x1=x+w-in;
-        if(x0<0)x0=0;
-        if(x1>W)x1=W;
-        for(int xx=x0;xx<x1;xx++)PX(xx,yy)=a>=256?c:lerp(PX(xx,yy),c,a);
+        int corner=r&&(row<r||row>=h-r);
+        float cy=row<r?(float)(y+r):(float)(y+h-r);
+        for(int col=0;col<w;col++){
+            int xx=x+col;
+            if(xx<0||xx>=W)continue;
+            unsigned cov=256;
+            if(corner&&(col<r||col>=w-r))cov=circle_cover(xx,yy,col<r?(float)(x+r):(float)(x+w-r),cy,fr);
+            if(!cov)continue;
+            unsigned aa=a>=256?cov:a*cov>>8;
+            PX(xx,yy)=aa>=256?c:lerp(PX(xx,yy),c,aa);
+        }
     }
 }
-static void disc(int cx,int cy,int r,uint32_t top,uint32_t bot){rbox(cx-r,cy-r,r*2+1,r*2+1,r+1,top,bot,256);}
+/* Anti-aliased filled circle with a vertical gradient. */
+static void disc(int cx,int cy,int r,uint32_t top,uint32_t bot){
+    float fx=(float)cx+0.5f,fy=(float)cy+0.5f,fr=(float)r+0.5f;
+    for(int yy=cy-r-1;yy<=cy+r+1;yy++){
+        if(yy<0||yy>=H)continue;
+        uint32_t c=lerp(top,bot,(unsigned)((yy-cy+r+1)*256/(2*r+3)));
+        for(int xx=cx-r-1;xx<=cx+r+1;xx++){
+            if(xx<0||xx>=W)continue;
+            unsigned cov=circle_cover(xx,yy,fx,fy,fr);
+            if(cov)PX(xx,yy)=cov>=256?c:lerp(PX(xx,yy),c,cov);
+        }
+    }
+}
 /* Soft drop shadow and an optional glow ring around a box. */
 static void shadow(int x,int y,int w,int h,int r){rbox(x+1,y+3,w,h,r,0x050012,0x050012,110);}
 static void glow(int x,int y,int w,int h,int r,uint32_t c){
@@ -175,8 +203,10 @@ static int fallback_glyph(int x,int y,unsigned cp,uint32_t color,int s){
         }
     }
     if(!font_cache[slot].valid)return 0;
-    for(int j=0;j<16;j++)for(int i=0;i<16;i++)
-        if(font_cache[slot].pixels[j*16+i]>=96)rect(x+i*s,y+j*s,s,s,color);
+    for(int j=0;j<16;j++)for(int i=0;i<16;i++){
+        unsigned a=font_cache[slot].pixels[j*16+i];
+        if(a)blend_rect(x+i*s,y+j*s,s,s,color,a+(a>>7));
+    }
     return 1;
 }
 static unsigned utf8_next(const char **p){
@@ -198,42 +228,43 @@ static int builtin_index(unsigned ch){
  * tools/uifont.py (regular/bold, plus a large bold face for scale 2); other
  * scripts keep the 8x16 bitmap font and the firmware font fallback. */
 static int glyph_width_fx(unsigned ch,int scale,int bold){
-    if(ch>=32&&ch<127)return scale==2?ui_big_advance[ch-32]:ui_advance[bold?1:0][ch-32]*scale;
-    return (builtin_index(ch)>=0?9:16)*scale;
+    if(scale==2&&ch>=32&&ch<127)return ui_big_advance[ch-32];
+    int gi=builtin_index(ch);
+    if(gi>=0&&ui_advance[bold?1:0][gi])return ui_advance[bold?1:0][gi]*scale;
+    return (gi>=0?9:16)*scale;
 }
-static void aa_cell(int x,int y,const unsigned char *cell,int size,uint32_t c,int scale){
-    for(int row=0;row<size;row++){
+/* Blend a 4-bit coverage cell (two pixels per byte) at an integer scale. */
+static void aa_cell(int x,int y,const unsigned char *cell,int cw,int ch,uint32_t c,int scale){
+    for(int row=0;row<ch;row++){
         int yy=y+row*scale;
-        if(yy<0||yy>=H)continue;
-        for(int col=0;col<size;col++){
-            unsigned v=cell[row*(size/2)+col/2];
+        if(yy+scale<=0||yy>=H)continue;
+        for(int col=0;col<cw;col++){
+            unsigned v=cell[row*(cw/2)+col/2];
             unsigned a=(col&1?v>>4:v&15)*17;
             if(!a)continue;
             a+=a>>7;
             for(int dx=0;dx<scale;dx++)for(int dy=0;dy<scale;dy++){
                 int px=x+col*scale+dx,py=yy+dy;
-                if(px>=0&&px<W&&py<H)PX(px,py)=lerp(PX(px,py),c,a);
+                if(px>=0&&px<W&&py>=0&&py<H)PX(px,py)=lerp(PX(px,py),c,a);
             }
         }
     }
 }
-/* Text at scale 1 (16 px cell) or 2 (32 px cell); returns the x just past
- * the last glyph drawn. */
+/* Text at scale 1 (16 px line) or 2 (32 px line); returns the x just past
+ * the last glyph drawn. Everything is anti-aliased: DejaVu Sans coverage for
+ * the scripts it has, the firmware font's own coverage beyond that. */
 static int text_s(int x,int y,const char *s,uint32_t c,int max,int scale,int bold){
     for(int i=0;*s&&i<max;i++){
         unsigned ch=utf8_next(&s);
         int width=glyph_width_fx(ch,scale,bold);
         if(x+width>W)break;
-        if(ch>=32&&ch<127){
-            if(scale==2)aa_cell(x-1,y,ui_big[ch-32],32,c,1);
-            else aa_cell(x-scale,y,ui_font[bold?1:0][ch-32],16,c,scale);
-            x+=width;continue;
-        }
-        int gi=builtin_index(ch);
+        if(scale==2&&ch>=32&&ch<127){aa_cell(x-1,y,ui_big[ch-32],32,32,c,1);x+=width;continue;}
+        int gi=builtin_index(ch),face=bold?1:0;
+        if(gi>=0&&ui_advance[face][gi]){aa_cell(x-scale,y-2*scale,ui_font[face][gi],16,18,c,scale);x+=width;continue;}
         if(gi<0&&fallback_glyph(x,y,ch,c,scale)){if(bold)fallback_glyph(x+1,y,ch,c,scale);x+=width;continue;}
         if(gi<0)gi='?'-32;
         for(int row=0;row<16;row++)for(int col=0;col<8;col++)
-            if(glyphs[gi][row]&(1u<<col))rect(x+col*scale,y+row*scale,scale+(bold?1:0),scale,c);
+            if(glyphs[gi][row]&(1u<<col))blend_rect(x+col*scale,y+row*scale,scale+(bold?1:0),scale,c,200);
         x+=width;
     }
     return x;
@@ -353,8 +384,31 @@ static const char *const icons[IC_COUNT][12]={
  {".....#......",".....##.....","....###.....","....####..#.","...#####.##.","..#########.","..#########.",".####.#####.",".###...####.",".###...####.","..###.####..","...######..."},
  {"............","...#........","...###......","...#####....","...#######..","...########.","...########.","...#######..","...#####....","...###......","...#........","............"},
 };
+/* Icons are 12x12 pixel art, drawn smooth at any scale: the bitmap is
+ * bilinearly interpolated and thresholded at 0.5 (which rounds the pixel
+ * staircases into clean edges), 4x4 supersampled per output pixel. */
+static float icon_at(int id,int i,int j){return i<0||j<0||i>11||j>11?0.0f:icons[id][j][i]=='#'?1.0f:0.0f;}
 static void icon(int x,int y,int id,uint32_t c,int s){
-    for(int r=0;r<12;r++)for(int k=0;k<12;k++)if(icons[id][r][k]=='#')rect(x+k*s,y+r*s,s,s,c);
+    int n=12*s;
+    float inv=1.0f/(float)s;
+    for(int py=-1;py<=n;py++){
+        int yy=y+py;
+        if(yy<0||yy>=H)continue;
+        for(int px=-1;px<=n;px++){
+            int xx=x+px;
+            if(xx<0||xx>=W)continue;
+            unsigned hit=0;
+            for(int sj=0;sj<4;sj++)for(int si=0;si<4;si++){
+                float u=((float)px+0.125f+0.25f*(float)si)*inv-0.5f,v=((float)py+0.125f+0.25f*(float)sj)*inv-0.5f;
+                int i0=(int)floorf(u),j0=(int)floorf(v);
+                float fu=u-(float)i0,fv=v-(float)j0;
+                float a=icon_at(id,i0,j0)*(1-fu)+icon_at(id,i0+1,j0)*fu;
+                float b=icon_at(id,i0,j0+1)*(1-fu)+icon_at(id,i0+1,j0+1)*fu;
+                hit+=a*(1-fv)+b*fv>=0.5f;
+            }
+            if(hit)PX(xx,yy)=lerp(PX(xx,yy),c,hit*16);
+        }
+    }
 }
 /* Coloured circular badge holding a white icon. */
 static void icon_badge(int cx,int cy,int id,uint32_t color){
