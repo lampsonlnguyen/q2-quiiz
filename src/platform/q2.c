@@ -27,8 +27,11 @@
 #include <string.h>
 #include <stdint.h>
 #include <errno.h>
+#include <math.h>
+#include <stdlib.h>
 #include "glyphs.h"
 #include "title.h"
+#include "uifont.h"
 #define SOCK "/tmp/q2-quiiz.input.sock"
 #define W 375
 #define H 320
@@ -37,6 +40,18 @@ static void term(int sig){(void)sig;stop=1;}
 static unsigned now_ms(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return (unsigned)t.tv_sec*1000u+(unsigned)t.tv_nsec/1000000u;}
 static uint32_t *fb;
 static unsigned stride;
+/* Everything is drawn into a cached back buffer laid out like the panel
+ * (column-major, 320 px per column) and copied to /dev/fb0 in one pass, so
+ * blending reads cheap RAM instead of the uncached framebuffer and a frame
+ * never shows half-drawn. */
+static uint32_t backbuf[W*H],bgbuf[W*H];
+static uint32_t *screen;
+static unsigned screen_stride;
+#define PX(x,y) fb[(size_t)(x)*stride+(H-1-(y))]
+static void present(void){
+    if(!screen||screen==fb)return;
+    for(int x=0;x<W;x++)memcpy(screen+(size_t)x*screen_stride,fb+(size_t)x*stride,H*sizeof *fb);
+}
 static void rect(int x,int y,int w,int h,uint32_t color){
     if(w<=0||h<=0)return;
     int right=x+w<W?x+w:W,bottom=y+h<H?y+h:H;
@@ -48,6 +63,48 @@ static void rect(int x,int y,int w,int h,uint32_t color){
         for(int b=y;b<bottom;b++)*dst++=color;
     }
 }
+/* t is 0..256 */
+static uint32_t lerp(uint32_t a,uint32_t b,unsigned t){
+    uint32_t rb=((a&0xff00ff)*(256-t)+(b&0xff00ff)*t)>>8&0xff00ff;
+    uint32_t g=((a&0x00ff00)*(256-t)+(b&0x00ff00)*t)>>8&0x00ff00;
+    return rb|g;
+}
+static void blend_rect(int x,int y,int w,int h,uint32_t c,unsigned a){
+    int right=x+w<W?x+w:W,bottom=y+h<H?y+h:H;
+    if(x<0)x=0;
+    if(y<0)y=0;
+    for(int i=x;i<right;i++)for(int j=y;j<bottom;j++)PX(i,j)=lerp(PX(i,j),c,a);
+}
+/* Horizontal inset of a rounded corner on row `row` of a box `h` tall. */
+static int corner_inset(int r,int row,int h){
+    int d=row<r?r-row:row>=h-r?row-(h-r)+1:0;
+    if(d<=0)return 0;
+    float t=(float)d-0.5f,s=sqrtf((float)(r*r)-t*t);
+    return r-(int)(s+0.5f);
+}
+/* Rounded box with a vertical gradient; a<256 blends over what is there. */
+static void rbox(int x,int y,int w,int h,int r,uint32_t top,uint32_t bot,unsigned a){
+    if(w<=0||h<=0)return;
+    if(r*2>h)r=h/2;
+    if(r*2>w)r=w/2;
+    for(int row=0;row<h;row++){
+        int yy=y+row;
+        if(yy<0||yy>=H)continue;
+        uint32_t c=h>1?lerp(top,bot,(unsigned)(row*256/(h-1))):top;
+        int in=corner_inset(r,row,h),x0=x+in,x1=x+w-in;
+        if(x0<0)x0=0;
+        if(x1>W)x1=W;
+        for(int xx=x0;xx<x1;xx++)PX(xx,yy)=a>=256?c:lerp(PX(xx,yy),c,a);
+    }
+}
+static void disc(int cx,int cy,int r,uint32_t top,uint32_t bot){rbox(cx-r,cy-r,r*2+1,r*2+1,r+1,top,bot,256);}
+/* Soft drop shadow and an optional glow ring around a box. */
+static void shadow(int x,int y,int w,int h,int r){rbox(x+1,y+3,w,h,r,0x050012,0x050012,110);}
+static void glow(int x,int y,int w,int h,int r,uint32_t c){
+    rbox(x-4,y-4,w+8,h+8,r+4,c,c,40);
+    rbox(x-2,y-2,w+4,h+4,r+2,c,c,70);
+}
+
 /* Firmware font fallback, inspired by Carbon-66/Q2-Hero src/sysfont.c.
  * Only the trusted stock font is mapped; fixed 128-slot cache uses ~32 KiB. */
 #include <sys/stat.h>
@@ -78,7 +135,7 @@ static int font_open(void){
     if(off>=0&&(size_t)off<font_len)font_ok=stbtt_InitFont(&sysfont,font_map,off);
     return font_ok;
 }
-static int fallback_glyph(int x,int y,unsigned cp,uint32_t color){
+static int fallback_glyph(int x,int y,unsigned cp,uint32_t color,int s){
     if(!font_open())return 0;
     unsigned slot=(cp*2654435761u)%128;
     if(font_cache[slot].cp!=cp){
@@ -103,7 +160,7 @@ static int fallback_glyph(int x,int y,unsigned cp,uint32_t color){
     }
     if(!font_cache[slot].valid)return 0;
     for(int j=0;j<16;j++)for(int i=0;i<16;i++)
-        if(font_cache[slot].pixels[j*16+i]>=96)rect(x+i,y+j,1,1,color);
+        if(font_cache[slot].pixels[j*16+i]>=96)rect(x+i*s,y+j*s,s,s,color);
     return 1;
 }
 static unsigned utf8_next(const char **p){
@@ -121,42 +178,74 @@ static unsigned utf8_next(const char **p){
 static int builtin_index(unsigned ch){
     return ch>=32&&ch<=126?(int)ch-32:ch>=160&&ch<=591?95+(int)ch-160:ch>=0x370&&ch<0x530?527+(int)ch-0x370:ch>=0x1ea0&&ch<=0x1ef9?975+(int)ch-0x1ea0:-1;
 }
-static int glyph_width(unsigned ch){return builtin_index(ch)>=0?12:16;}
-static void text(int x,int y,const char *s,uint32_t c,int max){
+/* ASCII uses the anti-aliased proportional DejaVu Sans faces from
+ * tools/uifont.py (regular/bold, plus a large bold face for scale 2); other
+ * scripts keep the 8x16 bitmap font and the firmware font fallback. */
+static int glyph_width_fx(unsigned ch,int scale,int bold){
+    if(ch>=32&&ch<127)return scale==2?ui_big_advance[ch-32]:ui_advance[bold?1:0][ch-32]*scale;
+    return (builtin_index(ch)>=0?9:16)*scale;
+}
+static void aa_cell(int x,int y,const unsigned char *cell,int size,uint32_t c,int scale){
+    for(int row=0;row<size;row++){
+        int yy=y+row*scale;
+        if(yy<0||yy>=H)continue;
+        for(int col=0;col<size;col++){
+            unsigned v=cell[row*(size/2)+col/2];
+            unsigned a=(col&1?v>>4:v&15)*17;
+            if(!a)continue;
+            a+=a>>7;
+            for(int dx=0;dx<scale;dx++)for(int dy=0;dy<scale;dy++){
+                int px=x+col*scale+dx,py=yy+dy;
+                if(px>=0&&px<W&&py<H)PX(px,py)=lerp(PX(px,py),c,a);
+            }
+        }
+    }
+}
+/* Text at scale 1 (16 px cell) or 2 (32 px cell); returns the x just past
+ * the last glyph drawn. */
+static int text_s(int x,int y,const char *s,uint32_t c,int max,int scale,int bold){
     for(int i=0;*s&&i<max;i++){
         unsigned ch=utf8_next(&s);
-        int gi=builtin_index(ch),width=glyph_width(ch);
+        int width=glyph_width_fx(ch,scale,bold);
         if(x+width>W)break;
-        if(gi<0&&fallback_glyph(x,y,ch,c)){x+=width;continue;}
+        if(ch>=32&&ch<127){
+            if(scale==2)aa_cell(x-1,y,ui_big[ch-32],32,c,1);
+            else aa_cell(x-scale,y,ui_font[bold?1:0][ch-32],16,c,scale);
+            x+=width;continue;
+        }
+        int gi=builtin_index(ch);
+        if(gi<0&&fallback_glyph(x,y,ch,c,scale)){if(bold)fallback_glyph(x+1,y,ch,c,scale);x+=width;continue;}
         if(gi<0)gi='?'-32;
         for(int row=0;row<16;row++)for(int col=0;col<8;col++)
-            if(glyphs[gi][row]&(1u<<col))rect(x+col,y+row,1,1,c);
+            if(glyphs[gi][row]&(1u<<col))rect(x+col*scale,y+row*scale,scale+(bold?1:0),scale,c);
         x+=width;
     }
+    return x;
 }
-static void title_screen(int loading){
-    rect(0,0,W,H,0x0c0825);
-    for(int x=0;x<W;x++)for(int y=263;y>=0;y--){
-        uint16_t p=title_pixels[y*W+x];
-        unsigned r=(p>>11)&31,g=(p>>5)&63,b=p&31;
-        fb[x*stride+H-1-y]=((r*255/31)<<16)|((g*255/63)<<8)|(b*255/31);
-    }
-    if(loading){
-        text(100,279,"Loading library...",0xffffff,18);
-        rect(35,304,305,5,0x332b52);
-        rect(35,304,102,5,0x71ceef);
-    }else text(70,285,"Press Centre to Start",0xffffff,21);
+static int text_w(const char *s,int scale,int bold){int w=0;while(*s)w+=glyph_width_fx(utf8_next(&s),scale,bold);return w;}
+/* Chunky game-show text: dark drop shadow under bold glyphs. */
+static int text_fx(int x,int y,const char *s,uint32_t c,int scale){
+    text_s(x+1,y+scale+1,s,0x14042e,64,scale,1);
+    return text_s(x,y,s,c,64,scale,1);
+}
+static void text_center(int cx,int y,const char *s,uint32_t c,int scale,int fx){
+    int x=cx-text_w(s,scale,fx||scale==2)/2;
+    if(x<0)x=0;
+    if(fx)text_fx(x,y,s,c,scale);else text_s(x,y,s,c,64,scale,0);
 }
 /* Break on a word boundary where possible, without splitting UTF-8.
- * Hard-wrap long unspaced strings and visibly mark clipped final lines. */
-static void wrap_box(int x,int y,const char *s,uint32_t c,int width,int lines,int pitch){
-    for(int line=0;line<lines&&*s;line++){
+ * Hard-wrap long unspaced strings and visibly mark clipped final lines.
+ * With draw=0 only counts the lines the text would use. */
+static int wrap_centre;
+static int wrap_fx(int x,int y,const char *s,uint32_t c,int width,int lines,int pitch,int bold,int draw){
+    int line=0;
+    for(;line<lines&&*s;line++){
         while(*s==' ')s++;
         if(!*s)break;
         const char *end=s,*space=NULL;int used=0;
         while(*end){
             const char *next=end;unsigned cp=utf8_next(&next);
-            int advance=glyph_width(cp);
+            int advance=glyph_width_fx(cp,1,bold);
             if(used+advance>width||next-s>120)break;
             if(cp==' ')space=end;
             used+=advance;end=next;
@@ -167,272 +256,776 @@ static void wrap_box(int x,int y,const char *s,uint32_t c,int width,int lines,in
             end=s;used=0;
             while(*end){
                 const char *next=end;unsigned cp=utf8_next(&next);
-                if(used+glyph_width(cp)+36>width||next-s>120)break;
-                used+=glyph_width(cp);end=next;
+                if(used+glyph_width_fx(cp,1,bold)+18>width||next-s>120)break;
+                used+=glyph_width_fx(cp,1,bold);end=next;
             }
             n=(size_t)(end-s);memcpy(buf,s,n);memcpy(buf+n,"...",4);
-            text(x,y+line*pitch,buf,c,120);break;
+            if(draw)text_s(x+(wrap_centre?(width-text_w(buf,1,bold))/2:0),y+line*pitch,buf,c,120,1,bold);
+            return line+1;
         }
         if(*end&&space&&space>s)end=space;
         n=(size_t)(end-s);memcpy(buf,s,n);buf[n]=0;
-        text(x,y+line*pitch,buf,c,120);s=end;
+        if(draw)text_s(x+(wrap_centre?(width-text_w(buf,1,bold))/2:0),y+line*pitch,buf,c,120,1,bold);
+        s=end;
+    }
+    return line;
+}
+static void wrap_box(int x,int y,const char *s,uint32_t c,int width,int lines,int pitch){wrap_fx(x,y,s,c,width,lines,pitch,0,1);}
+/* Centred message block for dialogs. */
+static void message_box(int x,int y,int h,const char *s,uint32_t c,int width,int lines){
+    wrap_centre=1;
+    int n=wrap_fx(x,y,s,c,width,lines,19,1,0);
+    if(n<1)n=1;
+    wrap_fx(x,y+(h-(n-1)*19-16)/2,s,c,width,lines,19,1,1);
+    wrap_centre=0;
+}
+/* Draw wrapped text centred vertically inside a box of height h. */
+static void wrap_mid(int x,int y,int h,const char *s,uint32_t c,int width,int lines,int pitch,int bold){
+    int n=wrap_fx(x,y,s,c,width,lines,pitch,bold,0);
+    if(n<1)n=1;
+    wrap_fx(x,y+(h-(n-1)*pitch-16)/2,s,c,width,lines,pitch,bold,1);
+}
+
+/* ---- Game-show palette and art ------------------------------------------ */
+#define GOLD 0xffd23f
+#define GOLD_DK 0xe08a12
+#define INK 0x2a1466
+#define WHITE 0xffffff
+#define DIM 0xb9a8e8
+#define FAINT 0x8a77c4
+#define TILE_T 0x3e2790
+#define TILE_B 0x2c1a6e
+#define SEL_T 0x7a4dff
+#define SEL_B 0x5330d6
+#define GOOD_T 0x3fe08a
+#define GOOD_B 0x16a35a
+#define BAD_T 0xff6170
+#define BAD_B 0xc8243f
+#define WARN_T 0xffb340
+#define WARN_B 0xe0701a
+static const uint32_t badge_colors[4]={0xff4d7e,0x3d8bff,0x2fd67b,0xffb020};
+enum {IC_NOTE,IC_DISC,IC_MIC,IC_PHONES,IC_PENCIL,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_BACK,IC_CHECK,IC_CROSS,IC_LOCK,IC_FLAME,IC_PLAY,IC_COUNT};
+static const char *const icons[IC_COUNT][12]={
+ {"...#######..","...#######..","...#.....#..","...#.....#..","...#.....#..","...#.....#..","...#.....#..",".###...###..","####..####..","####..####..",".##....##...","............"},
+ {"....####....","..########..",".##########.",".####..####.","####....####","###..##..###","###..##..###","####....####",".####..####.",".##########.","..########..","....####...."},
+ {"....####....","...######...","...######...","...######...","...######...",".#.######.#.",".#..####..#.","..#......#..","...######...",".....##.....",".....##.....","...######..."},
+ {"...######...","..##....##..",".##......##.",".#........#.","##........##","##........##","###......###","####....####","####....####","####....####",".##......##.","............"},
+ {"........##..",".......####.","......####..",".....####...","....####....","...####.....","..####......",".####.......",".###........","###.........","##..........","............"},
+ {"############","#..........#","#......##..#","#......##..#","#...#......#","#..###..#..#","#.#####.##.#","############","............","............","............","............"},
+ {"############",".##########.","..########..","...######...","....####....",".....##.....",".....##.....","....#..#....","...#.##.#...","..#.####.#..",".##########.","############"},
+ {"............","............",".....###....","....#####...","..########..",".##########.","############","############",".##########.","............","............","............"},
+ {"############","#.##.##.##.#","############","##........##","##........##","##........##","##........##","##........##","##........##","############","#.##.##.##.#","############"},
+ {"..#......#..","...#....#...","....#..#....","############","#..........#","#..........#","#..........#","#..........#","#..........#","############","..##....##..","............"},
+ {".....##.....",".....##.....","....####....","....####....","############",".##########.","..########..","...######...","...######...","..###..###..","..##....##..",".#........#."},
+ {".....##.....","..#.####.#..",".##########.","..###..###..",".###....###.","####....####","####....####",".###....###.","..###..###..",".##########.","..#.####.#..",".....##....."},
+ {"############","#.########.#","#.########.#",".#.######.#.","..########..","...######...","....####....",".....##.....",".....##.....","....####....","...######...","...######..."},
+ {"..#......#..","############","############","#..........#","#.##.##.##.#","#.##.##.##.#","#..........#","#.##.##.##.#","#.##.##.##.#","#..........#","############","............"},
+ {"##........##",".##......##.","..##....##..","...##..##...","....####....","...######...","..###..###..","..##.##.##..","..##.##.##..","..###..###..","...######...","....####...."},
+ {"...######...","..#......#..",".#........#.","############","#....##....#","#....##....#","#..........#","#..........#","#..........#","#..........#","############","............"},
+ {"....####....","..##....##..",".#........#.",".#........#.",".#...##...#.","..#..##..#..","...#.##.#...","....####....","....####....","....####....",".....##.....","............"},
+ {"....####....","..##.##.##..",".#...##...#.",".##########.","#....##....#","#....##....#","############","#....##....#",".#...##...#.",".##########.","..##.##.##..","....####...."},
+ {".....##.....","...######...",".##########.","############","............",".##..##..##.",".##..##..##.",".##..##..##.",".##..##..##.","............","############","############"},
+ {"....####....",".....##.....",".....##.....",".....##.....","....#..#....","....#..#....","...#....#...","..#......#..",".#.######.#.","#.########.#","#.########.#",".##########."},
+ {"....####....","..##.##.##..",".#...##...#.",".#.##..##.#.","#.#......#.#","#.#......#.#","#.#......#.#","#.#......#.#",".#.##..##.#.",".#...##...#.","..##.##.##..","....####...."},
+ {"...######...","..##....##..",".##......##.","..........##",".........##.",".......###..",".....##.....",".....##.....","............",".....##.....",".....##.....","............"},
+ {"............",".###....###.","#####..#####","############","############","############",".##########.","..########..","...######...","....####....",".....##.....","............"},
+ {"..##....##..",".####..####.",".####..####.","..##....##..","............",".####..####.","######.#####","######.#####","######.#####","######.#####","............","............"},
+ {"............","....#.......","...##.......","..###.......",".##########.","############",".##########.","..###.......","...##.......","....#.......","............","............"},
+ {"............","..........##",".........###","........###.","##.....###..","###...###...",".###.###....","..#####.....","...###......","....#.......","............","............"},
+ {"............",".##......##.",".###....###.","..###..###..","...######...","....####....","....####....","...######...","..###..###..",".###....###.",".##......##.","............"},
+ {"....####....","...##..##...","..##....##..","..##....##..",".##########.",".##########.",".####..####.",".####..####.",".#####.####.",".##########.",".##########.","............"},
+ {".....#......",".....##.....","....###.....","....####..#.","...#####.##.","..#########.","..#########.",".####.#####.",".###...####.",".###...####.","..###.####..","...######..."},
+ {"............","...#........","...###......","...#####....","...#######..","...########.","...########.","...#######..","...#####....","...###......","...#........","............"},
+};
+static void icon(int x,int y,int id,uint32_t c,int s){
+    for(int r=0;r<12;r++)for(int k=0;k<12;k++)if(icons[id][r][k]=='#')rect(x+k*s,y+r*s,s,s,c);
+}
+/* Coloured circular badge holding a white icon. */
+static void icon_badge(int cx,int cy,int id,uint32_t color){
+    disc(cx,cy+1,12,0x0a0222,0x0a0222);
+    disc(cx,cy,12,lerp(color,WHITE,70),color);
+    icon(cx-6,cy-6,id,WHITE,1);
+}
+static void big_badge(int cx,int cy,int id,uint32_t color){
+    disc(cx,cy+3,22,0x0a0222,0x0a0222);
+    disc(cx,cy,22,WHITE,0xd8ccff);
+    disc(cx,cy,19,lerp(color,WHITE,70),color);
+    blend_rect(cx-10,cy-16,20,6,WHITE,50);
+    icon(cx-12,cy-12,id,WHITE,2);
+}
+/* Anti-aliased five-point star (4x4 supersampled), lit from the top. */
+static int in_star(float px,float py,const float *vx,const float *vy){
+    int in=0;
+    for(int i=0,j=9;i<10;j=i++)
+        if((vy[i]>py)!=(vy[j]>py)&&px<(vx[j]-vx[i])*(py-vy[i])/(vy[j]-vy[i])+vx[i])in=!in;
+    return in;
+}
+static void star(int cx,int cy,int r,uint32_t top,uint32_t bot){
+    float vx[10],vy[10];
+    for(int i=0;i<10;i++){
+        float a=-1.5707963f+(float)i*0.6283185f,rr=i&1?(float)r*0.45f:(float)r;
+        vx[i]=(float)cx+rr*cosf(a);vy[i]=(float)cy+rr*sinf(a)+(float)r*0.1f;
+    }
+    for(int y=cy-r;y<=cy+r;y++)for(int x=cx-r;x<=cx+r;x++){
+        if(x<0||x>=W||y<0||y>=H)continue;
+        unsigned hit=0;
+        for(int sy=0;sy<4;sy++)for(int sx=0;sx<4;sx++)hit+=in_star((float)x+0.125f+sx*0.25f,(float)y+0.125f+sy*0.25f,vx,vy);
+        if(hit)PX(x,y)=lerp(PX(x,y),lerp(top,bot,(unsigned)((y-cy+r)*256/(2*r+1))),hit*16);
     }
 }
-static void wrap(int x,int y,const char *s,uint32_t c){
-    wrap_box(x,y,s,c,W-x-12,3,19);
-}
-/* Q2 Pod docs/librespot.md: Q2_POPUP supplies final screen RGB colours.
- * Mixtape uses native browse pages; this full-screen game keeps its own layout. */
-#include <stdlib.h>
-static struct {
-    uint32_t bg,fg,sel,selected_ink,dim,header,accent,row,good,bad,good_ink,bad_ink;
-} theme={0x101a2b,0xffffff,0x1766aa,0xffffff,0xaac7dd,0x203b5c,0x71ceef,0x233349,0x24764a,0x923f46,0x71e7a1,0xff9696};
-static uint32_t mix_rgb(uint32_t a,uint32_t b,unsigned weight){
-    uint32_t out=0;
-    for(unsigned shift=0;shift<=16;shift+=8)
-        out|=((((a>>shift)&255)*(100-weight)+((b>>shift)&255)*weight)/100)<<shift;
-    return out;
-}
-static void theme_init(void){
-    const char *env=getenv("Q2_POPUP");
-    char style[16],hex[6][7];
-    if(!env||sscanf(env,"%15s %6s %6s %6s %6s %6s %6s",style,hex[0],hex[1],hex[2],hex[3],hex[4],hex[5])!=7)return;
-    if(strcmp(style,"minimal")&&strcmp(style,"modern")&&strcmp(style,"classic"))return;
-    uint32_t rgb[6];
-    for(int i=0;i<6;i++){
-        if(strlen(hex[i])!=6||strspn(hex[i],"0123456789abcdefABCDEF")!=6)return;
-        rgb[i]=(uint32_t)strtoul(hex[i],NULL,16);
+static void bg_init(void){
+    uint32_t *keep=fb;fb=bgbuf;
+    for(int y=0;y<H;y++){
+        uint32_t row=lerp(0x3a0f7a,0x0d0630,(unsigned)(y*256/H));
+        for(int x=0;x<W;x++){
+            float dx=(float)(x-187),dy=(float)(y+60);
+            float d=sqrtf(dx*dx+dy*dy);
+            float a=atan2f(dx,dy);
+            int ray=((int)((a+3.14159f)*9.0f))&1;
+            unsigned spot=d<330.0f?(unsigned)((330.0f-d)*70.0f/330.0f):0;
+            uint32_t c=lerp(row,0x9a5cff,spot);
+            if(ray&&y<240)c=lerp(c,0xffffff,(unsigned)(10*(240-y)/240));
+            PX(x,y)=c;
+        }
     }
-    theme.bg=rgb[0];theme.fg=rgb[3];theme.sel=rgb[4];theme.selected_ink=rgb[5];
-    theme.row=mix_rgb(theme.bg,theme.fg,9);
-    theme.header=mix_rgb(theme.bg,theme.fg,13);
-    theme.dim=mix_rgb(theme.bg,theme.fg,76);
-    theme.accent=theme.sel;
-    unsigned luma=((theme.bg>>16)*299+((theme.bg>>8)&255)*587+(theme.bg&255)*114)/1000;
-    if(luma>=128){theme.good_ink=0x145c37;theme.bad_ink=0x8b2732;}
+    /* Twinkles, fixed so redraws never jitter. */
+    uint32_t seed=0x51494a5a;
+    for(int i=0;i<46;i++){
+        seed=seed*1103515245u+12345u;int x=(int)((seed>>8)%W);
+        seed=seed*1103515245u+12345u;int y=(int)((seed>>8)%H);
+        seed=seed*1103515245u+12345u;unsigned a=60+(seed>>8)%120;
+        uint32_t c=i%3==0?GOLD:i%3==1?0x7fe9ff:WHITE;
+        PX(x,y)=lerp(PX(x,y),c,a);
+        if(i%5==0){
+            if(x>0)PX(x-1,y)=lerp(PX(x-1,y),c,a/2);
+            if(x<W-1)PX(x+1,y)=lerp(PX(x+1,y),c,a/2);
+            if(y>0)PX(x,y-1)=lerp(PX(x,y-1),c,a/2);
+            if(y<H-1)PX(x,y+1)=lerp(PX(x,y+1),c,a/2);
+        }
+    }
+    fb=keep;
 }
-static uint32_t row_ink(uint32_t color){
-    if(color==theme.sel)return theme.selected_ink;
-    if(color==theme.good||color==theme.bad)return 0xffffff;
-    return theme.fg;
+static void clear_bg(void){
+    if(stride==H)memcpy(fb,bgbuf,sizeof bgbuf);
+    else for(int x=0;x<W;x++)memcpy(fb+(size_t)x*stride,bgbuf+(size_t)x*H,H*sizeof *fb);
+}
+/* Multicolour QUIIZ wordmark with an outline, like the emblem. */
+static void wordmark(int x,int y,int scale){
+    static const uint32_t col[5]={0xff4fa3,0x38e1ff,GOLD,GOLD,0x5dfc8d};
+    static const char *const ch[5]={"Q","U","I","I","Z"};
+    for(int i=0;i<5;i++){
+        for(int ox=-2;ox<=2;ox++)for(int oy=-2;oy<=3;oy++)if(ox*ox+oy*oy<=6)text_s(x+ox,y+oy,ch[i],0x14042e,1,scale,1);
+        text_s(x,y,ch[i],col[i],1,scale,1);
+        x+=text_w(ch[i],scale,1)+1;
+    }
+}
+static int chip(int right,int y,const char *s,uint32_t top,uint32_t bot,uint32_t ink){
+    int w=text_w(s,1,1)+18,x=right-w;
+    rbox(x,y,w,22,11,top,bot,256);
+    text_s(x+9,y+3,s,ink,40,1,1);
+    return x;
+}
+static void header(const char *title){
+    blend_rect(0,0,W,38,0x0a0326,120);
+    rbox(0,37,W,2,0,0xff4fa3,0x38e1ff,256);
+    for(int x=0;x<W;x++)PX(x,37)=lerp(0xff4fa3,GOLD,(unsigned)(x*256/W)),PX(x,38)=lerp(0x38e1ff,0xff4fa3,(unsigned)(x*256/W));
+    wordmark(10,4,2);
+    if(title&&*title)chip(W-10,8,title,0x5b36c8,0x3e2390,WHITE);
+}
+static void footer(const char *hint){
+    blend_rect(0,296,W,24,0x0a0326,130);
+    text_center(W/2,300,hint,DIM,1,0);
+}
+static void heading(int y,const char *s,uint32_t c){text_center(W/2,y,s,c,2,1);}
+/* Standard selectable tile; returns ink colour for its label. */
+static void tile(int x,int y,int w,int h,int active){
+    shadow(x,y,w,h,10);
+    if(active){
+        glow(x,y,w,h,10,GOLD);
+        rbox(x-2,y-2,w+4,h+4,12,GOLD,GOLD_DK,256);
+        rbox(x,y,w,h,10,SEL_T,SEL_B,256);
+        blend_rect(x+8,y+2,w-16,h/3,WHITE,26);
+    }else{
+        rbox(x,y,w,h,10,TILE_T,TILE_B,256);
+        rbox(x+1,y+1,w-2,1,0,0x5a43b0,0x5a43b0,256);
+    }
+}
+static void menu_row(int x,int y,int w,int h,const char *label,int ic,uint32_t color,int active){
+    tile(x,y,w,h,active);
+    if(ic>=0){
+        int cy=y+h/2;
+        disc(x+18,cy,11,active?lerp(color,WHITE,60):lerp(color,TILE_T,90),active?color:lerp(color,TILE_B,110));
+        icon(x+12,cy-6,ic,WHITE,1);
+    }
+    int tx=ic>=0?x+38:x+14;
+    text_s(tx,y+(h-16)/2,label,active?WHITE:0xe6defc,40,1,active);
+    if(active)text_s(x+w-20,y+(h-16)/2,">",GOLD,1,1,1);
+}
+static void panel(int x,int y,int w,int h){
+    shadow(x,y,w,h,12);
+    rbox(x,y,w,h,12,0x2e1b72,0x1f1050,256);
+    rbox(x,y,w,1,0,0x6a52c8,0x6a52c8,256);
+}
+static void scrollbar(int x,int y,int h,unsigned first,unsigned shown,unsigned total){
+    rbox(x,y,4,h,2,0x2a1860,0x2a1860,256);
+    if(total<=shown)return;
+    int th=h*(int)shown/(int)total,ty=y+(h-th)*(int)first/(int)(total-shown);
+    rbox(x,ty,4,th,2,GOLD,GOLD_DK,256);
+}
+static void stars(int cx,int y,unsigned earned){
+    for(int i=0;i<3;i++){
+        int big=i==1,r=big?24:18,x=cx+(i-1)*58,yy=y+(big?22:28);
+        int lit=(unsigned)i<earned;
+        star(x+2,yy+4,r+3,0x14042e,0x14042e);
+        star(x,yy,r+3,lit?0xfff6c8:0x5a4a96,lit?GOLD_DK:0x3a2a70);
+        star(x,yy,r,lit?0xffe680:0x3e2e7a,lit?0xffb800:0x2c1f5c);
+    }
+}
+static const char *const kind_names[QZ_KIND_COUNT]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia"};
+static const int kind_icons[QZ_KIND_COUNT]={IC_MIC,IC_DISC,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_FILM,IC_TV,IC_STAR,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION};
+static const uint32_t kind_colors[QZ_KIND_COUNT]={0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b};
+
+static void title_screen(int loading){
+    static const uint16_t backdrop=((12>>3)<<11)|((8>>2)<<5)|(37>>3);
+    clear_bg();
+    for(int x=0;x<W;x++)for(int y=0;y<264;y++){
+        uint16_t p=title_pixels[y*W+x];
+        if(p==backdrop)continue;
+        unsigned r=(p>>11)&31,g=(p>>5)&63,b=p&31;
+        PX(x,y)=((r*255/31)<<16)|((g*255/63)<<8)|(b*255/31);
+    }
+    if(loading){
+        text_center(W/2,270,"Loading library...",DIM,1,0);
+        rbox(60,294,255,12,6,0x1a0d48,0x1a0d48,256);
+        rbox(60,294,96,12,6,0xff4fa3,0x38e1ff,256);
+    }else{
+        int w=250,x=(W-w)/2;
+        glow(x,272,w,36,18,GOLD);
+        rbox(x-2,270,w+4,40,20,GOLD,GOLD_DK,256);
+        rbox(x,272,w,36,18,0xff5fa8,0xd61f78,256);
+        blend_rect(x+14,274,w-28,10,WHITE,40);
+        text_center(W/2,282,"PRESS CENTRE TO START",WHITE,1,1);
+    }
+    present();
+}
+static int audio_ui;
+static uint32_t timer_color(unsigned left,unsigned total){
+    return left*4<=total?BAD_T:left*2<=total?GOLD:0x3fe08a;
+}
+static void question_header(const qz_ui *u){
+    char b[48];
+    blend_rect(0,0,W,38,0x0a0326,120);
+    for(int x=0;x<W;x++)PX(x,37)=lerp(0xff4fa3,GOLD,(unsigned)(x*256/W)),PX(x,38)=lerp(0x38e1ff,0xff4fa3,(unsigned)(x*256/W));
+    unsigned k=u->question.kind<QZ_KIND_COUNT?u->question.kind:u->kind;
+    if(k>=QZ_KIND_COUNT)k=QZ_ALL_TRIVIA;
+    disc(20,19,12,lerp(kind_colors[k],WHITE,70),kind_colors[k]);
+    icon(14,13,kind_icons[k],WHITE,1);
+    unsigned shown=u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1;
+    snprintf(b,sizeof b,"Q%u",shown);
+    int x=text_fx(38,4,b,WHITE,2);
+    if(!u->survival){snprintf(b,sizeof b,"/%u",u->session.limit);text_s(x+2,14,b,DIM,8,1,1);}
+    unsigned score=u->session.score;
+    if(u->view==UI_FEEDBACK){unsigned age=now_ms()-u->feedback_at;if(age<450)score=u->previous_score+(u->session.score-u->previous_score)*age/450;}
+    if(u->multiplayer)score=u->player_points[u->player];
+    snprintf(b,sizeof b,"%u",score);
+    int right=W-8,w=text_w(b,1,1)+34,cx=right-w;
+    rbox(cx,8,w,22,11,0x24105c,0x24105c,256);
+    rbox(cx,8,w,22,11,GOLD,GOLD,50);
+    icon(cx+6,13,IC_STAR,GOLD,1);
+    text_s(cx+24,11,b,WHITE,12,1,1);
+    right=cx-6;
+    if(u->survival){
+        for(unsigned i=0;i<3;i++)icon(right-14*(3-(int)i)+2,13,IC_HEART,i<u->lives?0xff4d6d:0x4a3a86,1);
+    }else if(u->multiplayer){
+        snprintf(b,sizeof b,"P%u",u->player+1);
+        chip(right,8,b,u->player?0x2ec8ff:0xff4fa3,u->player?0x1a7fd6:0xd61f78,WHITE);
+    }else if(u->session.streak>=2){
+        snprintf(b,sizeof b,"x%u",u->session.streak);
+        int w2=text_w(b,1,1)+30,x2=right-w2;
+        rbox(x2,8,w2,22,11,WARN_T,0xe0401a,256);
+        icon(x2+5,13,IC_FLAME,0xfff1a8,1);
+        text_s(x2+20,11,b,WHITE,6,1,1);
+    }
+}
+static void progress_pips(const qz_ui *u){
+    unsigned n=u->session.limit;
+    if(u->survival||n<2||n>QZ_MAX_ROUND)return;
+    int gap=3,w=(355-gap*((int)n-1))/(int)n;
+    int total=w*(int)n+gap*((int)n-1),x=(W-total)/2;
+    unsigned current=u->view==UI_FEEDBACK?u->session.answered-1:u->session.answered;
+    for(unsigned i=0;i<n;i++){
+        uint32_t c=0x2a1860;
+        if(i<u->history_count&&u->history[i].answered&&!u->replay)c=u->history[i].correct?0x3fe08a:BAD_T;
+        else if(i<current)c=0x7a68b8;
+        if(i==current&&u->view==UI_QUESTION)c=GOLD;
+        rbox(x+(int)i*(w+gap),42,w,5,2,c,c,256);
+    }
+}
+static void question_card(const qz_ui *u,int y,int h,int lines){
+    shadow(10,y,355,h,12);
+    rbox(10,y,355,h,12,0xffffff,0xe6ddff,256);
+    rbox(10,y+h-4,355,4,2,0xcbbcf5,0xcbbcf5,256);
+    int audio=u->question.audio_path[0]!=0;
+    int th=audio?h-22:h;
+    wrap_mid(22,y,th,u->question.prompt,INK,331,audio?2:lines,18,1);
+    if(audio){
+        const char *s=audio_ui==1?"Preparing audio...":audio_ui==2?"Now playing - listen!":"Press Play to replay";
+        int w=text_w(s,1,1)+30,x=(W-w)/2;
+        rbox(x,y+h-24,w,20,10,0x7a4dff,0x5330d6,256);
+        icon(x+7,y+h-20,IC_NOTE,WHITE,1);
+        text_s(x+22,y+h-22,s,WHITE,40,1,1);
+    }
+}
+static void timer_bar(const qz_ui *u){
+    char b[16];
+    if(u->media_wait){text_center(W/2,276,"Get ready...",GOLD,1,1);return;}
+    if(u->practice){
+        int w=150,x=(W-w)/2;
+        rbox(x,272,w,22,11,0x2a1860,0x2a1860,256);
+        text_center(W/2,275,"PRACTICE - NO TIMER",DIM,1,0);
+        return;
+    }
+    unsigned left=u->elapsed<u->duration?u->duration-u->elapsed:0;
+    uint32_t c=timer_color(left,u->duration);
+    rbox(10,277,312,12,6,0x1a0d48,0x1a0d48,256);
+    int fill=(int)(312u*left/u->duration);
+    if(fill>0)rbox(10,277,fill<12?12:fill,12,6,lerp(c,WHITE,90),c,256);
+    blend_rect(16,278,fill>12?fill-12:0,3,WHITE,60);
+    int pulse=left<=5000&&(left/250)%2==0;
+    disc(344,282,pulse?17:16,lerp(c,WHITE,60),lerp(c,0x000000,40));
+    disc(344,282,12,0x1a0d48,0x2a1860);
+    snprintf(b,sizeof b,"%u",(left+999)/1000);
+    text_center(344,274,b,WHITE,1,1);
+}
+static void confetti(unsigned age){
+    static const uint32_t col[6]={0xff4fa3,0x38e1ff,GOLD,0x5dfc8d,0xff8a2e,WHITE};
+    float t=(age>550?550:age)/1000.0f;
+    for(int i=0;i<34;i++){
+        float vx=(float)((i*53)%300-150),vy=-(float)(260+(i*97)%220);
+        int x=187+(int)(vx*t),y=290+(int)(vy*t+520.0f*t*t);
+        if(y<44||y>292)continue;
+        int w=i%3?3:5,h=i%3?5:3;
+        rect(x,y,w,h,col[i%6]);
+    }
+}
+static void feedback_banner(const qz_ui *u){
+    unsigned age=now_ms()-u->feedback_at;
+    int right=!strcmp(u->message,"Correct!"),late=!strcmp(u->message,"Time is up!");
+    int slide=age<220?(int)(220-age)*40/220:0;
+    int shake=!right&&age<360?((age/45)%2?5:-5):0;
+    int x=14+shake,y=268+slide,w=347,h=48;
+    if(right)confetti(age);
+    shadow(x,y,w,h,16);
+    rbox(x-2,y-2,w+4,h+4,18,WHITE,0xd8ccff,256);
+    rbox(x,y,w,h,16,right?GOOD_T:late?WARN_T:BAD_T,right?GOOD_B:late?WARN_B:BAD_B,256);
+    blend_rect(x+14,y+3,w-28,12,WHITE,40);
+    disc(x+26,y+24,15,WHITE,0xe8e0ff);
+    icon(x+20,y+18,right?IC_CHECK:late?IC_HOURGLASS:IC_CROSS,right?GOOD_B:late?WARN_B:BAD_B,1);
+    text_fx(x+50,y+8,right?"CORRECT!":late?"TIME'S UP!":"WRONG!",WHITE,2);
+    char b[24];
+    if(right){
+        unsigned gained=u->session.score-u->previous_score;
+        if(u->practice)snprintf(b,sizeof b,"Nice!");
+        else snprintf(b,sizeof b,"+%u",gained);
+        int bw=text_w(b,2,1);
+        text_fx(x+w-14-bw,y+8,b,0xfff6b0,2);
+        if(u->session.streak>=3){
+            snprintf(b,sizeof b,"%u IN A ROW!",u->session.streak);
+            int sw=text_w(b,1,1)+16,sx=x+w-sw-10;
+            rbox(sx,y-14,sw,20,10,WARN_T,0xe0401a,256);
+            text_s(sx+8,y-12,b,WHITE,16,1,1);
+        }
+    }else text_s(x+w-110,y+16,"Centre: next",0xffe6ea,14,1,0);
+}
+static void answer_tiles(const qz_ui *u,int left){
+    int fb_mode=u->view==UI_FEEDBACK,wrong=fb_mode&&!strcmp(u->message,"Incorrect.");
+    for(int i=0;i<4;i++){
+        int y=120+i*37,w=365-left,h=33;
+        int correct=fb_mode&&i==(int)u->question.correct,missed=wrong&&i==(int)u->selected;
+        int active=!fb_mode&&i==(int)u->selected;
+        if(correct||missed){
+            shadow(left,y,w,h,10);
+            rbox(left-2,y-2,w+4,h+4,12,WHITE,0xd8ccff,256);
+            rbox(left,y,w,h,10,correct?GOOD_T:BAD_T,correct?GOOD_B:BAD_B,256);
+        }else{
+            tile(left,y,w,h,active);
+            if(fb_mode)rbox(left,y,w,h,10,0x1a0d48,0x1a0d48,110);
+        }
+        uint32_t bc=badge_colors[i];
+        if(fb_mode&&!correct&&!missed)bc=lerp(bc,TILE_B,150);
+        disc(left+17,y+16,12,0x0a0222,0x0a0222);
+        disc(left+17,y+15,12,lerp(bc,WHITE,80),bc);
+        char label[2]={(char)('A'+i),0};
+        text_s(left+13,y+7,label,WHITE,1,1,1);
+        uint32_t ink=correct||missed||active?WHITE:fb_mode?0x9d8fcf:0xe6defc;
+        int tw=w-(correct||missed?62:44);
+        wrap_mid(left+36,y,h,u->question.choices[i],ink,tw,2,16,active||correct);
+        if(correct)icon(left+w-20,y+10,IC_CHECK,WHITE,1);
+        if(missed)icon(left+w-20,y+10,IC_CROSS,WHITE,1);
+    }
+}
+static void boolean_view(const qz_ui *u){
+    int fb_mode=u->view==UI_FEEDBACK;
+    panel(10,120,355,58);
+    text_s(22,124,"TRUE OR FALSE?",GOLD,20,1,1);
+    wrap_box(22,142,u->question.choices[u->truth_choice],WHITE,331,2,17);
+    unsigned truth=u->truth_choice==u->question.correct?0:1;
+    for(int i=0;i<2;i++){
+        int x=10+i*182,y=188,w=173,h=72;
+        int correct=fb_mode&&(unsigned)i==truth,missed=fb_mode&&(unsigned)i==u->selected&&!correct;
+        int active=!fb_mode&&(unsigned)i==u->selected;
+        if(correct||missed){
+            shadow(x,y,w,h,14);
+            rbox(x-2,y-2,w+4,h+4,16,WHITE,0xd8ccff,256);
+            rbox(x,y,w,h,14,correct?GOOD_T:BAD_T,correct?GOOD_B:BAD_B,256);
+        }else{
+            tile(x,y,w,h,active);
+            if(fb_mode)rbox(x,y,w,h,14,0x1a0d48,0x1a0d48,110);
+        }
+        uint32_t bc=i?0xff4d6d:0x2fd67b;
+        disc(x+28,y+36,16,lerp(bc,WHITE,80),bc);
+        icon(x+22,y+30,i?IC_CROSS:IC_CHECK,WHITE,1);
+        text_fx(x+54,y+20,i?"FALSE":"TRUE",WHITE,2);
+    }
+}
+static void typing_view(const qz_ui *u){
+    const char *label=u->format==QZ_SCRAMBLE?"UNSCRAMBLE IT!":u->format==QZ_MISSING?"FILL IN THE BLANKS":"SPELL IT OUT";
+    int lw=text_w(label,1,1)+20;
+    rbox(10,120,lw,20,10,0xff4fa3,0xd61f78,256);
+    text_s(20,122,label,WHITE,24,1,1);
+    if(u->format==QZ_SCRAMBLE){
+        int n=(int)strlen(u->clue),x=lw+18;
+        if(x+n*14>W-8)x=W-8-n*14;
+        for(int i=0;i<n;i++){
+            if(u->clue[i]==' ')continue;
+            char c[2]={u->clue[i],0};
+            rbox(x+i*14,118,12,24,3,0xfff6c8,GOLD,256);
+            text_s(x+i*14+2,122,c,INK,1,1,1);
+        }
+    }
+    rbox(8,146,359,32,10,GOLD,GOLD_DK,256);
+    rbox(10,148,355,28,9,0x14083a,0x241258,256);
+    int end=text_s(20,154,u->typed[0]?u->typed:"",WHITE,28,1,1);
+    if(u->view!=UI_FEEDBACK&&u->format!=QZ_MISSING)rect(end+1,153,2,18,GOLD);
+    if(u->format==QZ_MISSING&&u->cursor<u->typed_len&&u->view!=UI_FEEDBACK)rect(20+(int)u->cursor*9,171,8,2,GOLD);
+    if(u->view==UI_FEEDBACK){
+        panel(10,186,355,64);
+        text_s(22,192,"THE ANSWER",GOLD,20,1,1);
+        wrap_fx(22,212,u->question.choices[u->question.correct],0x9dffc8,331,2,17,1,1);
+        return;
+    }
+    unsigned slots=qz_ui_key_count(u);
+    for(int i=-3;i<=3;i++){
+        unsigned k=(unsigned)((int)(u->keyboard%slots)+(int)slots*2+i)%slots;
+        int x=14+(i+3)*50,y=196,w=45,h=36;
+        char key[8];qz_ui_key_label(u,k,key);
+        if(i==0){
+            glow(x-3,y-4,w+6,h+8,10,GOLD);
+            rbox(x-3,y-4,w+6,h+8,10,0xfff1a8,GOLD,256);
+            rbox(x-3,y+h+1,w+6,3,2,GOLD_DK,GOLD_DK,256);
+            text_center(x+w/2,y+6,key,INK,1,0);
+            text_center(x+w/2+1,y+6,key,INK,1,0);
+        }else{
+            rbox(x,y,w,h,8,TILE_T,TILE_B,256);
+            rbox(x,y+h-3,w,3,2,0x1a0d48,0x1a0d48,256);
+            text_center(x+w/2,y+9,key,i<-1||i>1?FAINT:0xe6defc,1,0);
+        }
+    }
+    text_center(W/2,246,u->format==QZ_SPELL?"Wheel: letter  ++: more letters  Back: erase":"Wheel: letter  Back: erase  Play: submit",FAINT,1,0);
 }
 static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
-    const uint32_t bg=theme.bg,fg=theme.fg,sel=theme.sel,dim=theme.dim;
-    rect(0,0,W,H,bg);rect(0,0,W,34,theme.header);text(12,9,"QU",fg,2);text(36,9,"II",theme.accent,2);text(60,9,"Z",fg,1);
+    clear_bg();
     if(u->view==UI_MENU){
         static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Multiplayer","Exit"};
-        static const char *groups[]={"My Library","My Library","Practice","My Library","My Library","My Library","My Library","Music Trivia","Music Trivia","Entertainment","Entertainment","Entertainment","Options","Records","Daily Challenge","Records","Options","Trivia","Trivia","Trivia","Trivia","Trivia","Trivia","Challenge","Challenge","Options"};
-        char page[16];
-        snprintf(page,sizeof page,"%u / 26",u->menu+1);
-        text(12,44,groups[u->menu],dim,22);text(275,44,page,dim,8);
+        static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","OPTIONS","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE","CHALLENGE","OPTIONS"};
+        static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_BACK};
+        static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x8a94b8,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d,0xff4d6d,0x8a94b8};
+        header(groups[u->menu]);
         int first=(int)u->menu-3;
         if(first<0)first=0;
         if(first>19)first=19;
         for(int i=0;i<7;i++){
-            int index=first+i,y=68+i*30;
-            int active=index==(int)u->menu;
-            rect(10,y,355,27,active?sel:theme.row);
-            if(active)rect(10,y,4,27,theme.accent);
-            text(24,y+6,items[index],active?theme.selected_ink:fg,26);
-            if(active)text(344,y+6,">",theme.selected_ink,1);
+            int index=first+i;
+            if(index!=(int)u->menu)menu_row(14,48+i*35,344,30,items[index],ic[index],gc[index],0);
         }
-        rect(371,68,2,207,theme.row);
-        rect(371,68+first*7,2,74,theme.accent);
-        text(12,292,"Centre: select  Back: exit",dim,28);
+        int a=(int)u->menu-first;
+        menu_row(14,48+a*35,344,30,items[u->menu],ic[u->menu],gc[u->menu],1);
+        scrollbar(366,48,240,(unsigned)first,7,26);
+        footer("Wheel: browse   Centre: play   Back: exit");
     }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
-        static const char *items[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia","Back"};
-        text(12,45,u->view==UI_SURVIVAL?"Survival: three lives":u->view==UI_MULTIPLAYER?"Two players: pass and play":"Untimed practice",dim,28);
-        int first=u->practice_row>=8?(int)u->practice_row-7:0;
-        for(int i=0;i<8&&first+i<QZ_KIND_COUNT+1;i++){int k=first+i;rect(10,66+i*30,355,27,k==(int)u->practice_row?sel:theme.row);text(22,72+i*30,items[k],k==(int)u->practice_row?theme.selected_ink:fg,27);}
+        header(u->view==UI_SURVIVAL?"SURVIVAL":u->view==UI_MULTIPLAYER?"2 PLAYERS":"PRACTICE");
+        const char *sub=u->view==UI_SURVIVAL?"Three lives. How far can you go?":u->view==UI_MULTIPLAYER?"Pass and play - take turns!":"No timer. Learn at your own pace.";
+        text_center(W/2,46,sub,GOLD,1,0);
+        int first=u->practice_row>=6?(int)u->practice_row-6:0;
+        for(int i=0;i<7&&first+i<QZ_KIND_COUNT+1;i++){
+            int k=first+i,active=k==(int)u->practice_row;
+            if(k<QZ_KIND_COUNT)menu_row(14,68+i*32,344,28,kind_names[k],kind_icons[k],kind_colors[k],active);
+            else menu_row(14,68+i*32,344,28,"Back",IC_BACK,0x8a94b8,active);
+        }
+        scrollbar(366,68,220,(unsigned)first,7,QZ_KIND_COUNT+1);
+        footer("Wheel: category   Centre: start   Back: menu");
     }else if(u->view==UI_PACKS){
-        char b[64];
-        if(u->pack_slot)snprintf(b,sizeof b,"Community %u%s",u->pack_slot,u->pack_slot==u->active_pack?" (active)":"");
-        else snprintf(b,sizeof b,"Official%s",u->active_pack==0?" (active)":"");
-        text(12,43,b,fg,28);
-        if(u->pack_bytes)snprintf(b,sizeof b,"Film:%u TV:%u Other:%u",u->pack_movies,u->pack_tv,u->pack_other);
+        char b[64];header("QUIZ PACKS");
+        panel(10,46,355,48);
+        icon_badge(32,70,IC_BOX,0xff8a2e);
+        if(u->pack_slot)snprintf(b,sizeof b,"Community %u%s",u->pack_slot,u->pack_slot==u->active_pack?"  ACTIVE":"");
+        else snprintf(b,sizeof b,"Official pack%s",u->active_pack==0?"  ACTIVE":"");
+        text_s(52,52,b,WHITE,30,1,1);
+        if(u->pack_bytes)snprintf(b,sizeof b,"Film %u  TV %u  Other %u",u->pack_movies,u->pack_tv,u->pack_other);
         else strcpy(b,"Empty or invalid slot");
-        text(12,64,b,dim,28);
-        const char *items[]={"Install / update from SD","Remove selected pack","Download official pack","Use selected pack","Next pack slot","Back"};
-        for(int i=0;i<6;i++){rect(10,86+i*31,355,28,u->pack_row==(unsigned)i?sel:theme.row);text(22,92+i*31,items[i],u->pack_row==(unsigned)i?theme.selected_ink:fg,27);}
-        text(12,282,u->pack_staged?"incoming.db found":"Copy incoming.db to .quiiz",dim,28);
+        text_s(52,72,b,DIM,30,1,0);
+        static const char *items[]={"Install / update from SD","Remove selected pack","Download official pack","Use selected pack","Next pack slot","Back"};
+        static const int pic[]={IC_BOX,IC_CROSS,IC_CLOUD,IC_CHECK,IC_PLAY,IC_BACK};
+        for(int i=0;i<6;i++)menu_row(14,101+i*32,344,28,items[i],pic[i],i==1?0xff4d6d:0xff8a2e,u->pack_row==(unsigned)i);
+        footer(u->pack_staged?"incoming.db found on SD card":"Copy incoming.db to .quiiz to install");
     }else if(u->view==UI_PACK_CONFIRM){
-        wrap(12,85,u->pack_action==2?"Download official pack from GitHub?":u->pack_action==1?"Remove selected pack?":u->pack_action==3?"Use selected pack for trivia?":"Validate incoming.db and replace selected slot?",fg);
-        text(12,200,"Centre: confirm",fg,28);text(12,230,"Back: cancel",dim,28);
+        header("QUIZ PACKS");
+        panel(20,60,335,160);
+        big_badge(W/2,98,IC_QUESTION,0xff8a2e);
+        message_box(36,126,84,u->pack_action==2?"Download official pack from GitHub?":u->pack_action==1?"Remove selected pack?":u->pack_action==3?"Use selected pack for trivia?":"Validate incoming.db and replace selected slot?",WHITE,303,3);
+        menu_row(70,232,235,30,"Yes, do it",IC_CHECK,0x2fd67b,1);
+        footer("Centre: confirm   Back: cancel");
     }else if(u->view==UI_PACK_DOWNLOAD){
-        char b[64];text(12,75,"Entertainment pack",fg,28);
-        snprintf(b,sizeof b,"Received: %u KiB",u->download_bytes/1024);text(12,120,b,dim,28);
-        text(12,165,u->download_cancel?"Cancelling...":u->download_validating?"Validating database...":"Downloading via HTTPS...",fg,28);
-        text(12,270,"Back: cancel",dim,28);
+        char b[64];header("DOWNLOADING");
+        panel(20,60,335,160);
+        big_badge(W/2,98,IC_CLOUD,0x2ec8ff);
+        text_center(W/2,130,"Entertainment pack",WHITE,1,1);
+        snprintf(b,sizeof b,"Received %u KiB",u->download_bytes/1024);
+        text_center(W/2,154,b,DIM,1,0);
+        text_center(W/2,184,u->download_cancel?"Cancelling...":u->download_validating?"Validating database...":"Downloading via HTTPS...",GOLD,1,0);
+        footer("Back: cancel");
     }else if(u->view==UI_PACK_WORK){
-        text(12,100,"Checking local pack...",fg,28);
+        header("QUIZ PACKS");
+        panel(20,100,335,80);
+        text_center(W/2,132,"Checking local pack...",WHITE,1,1);
     }else if(u->view==UI_PACK_RESULT){
-        wrap(12,85,u->message,fg);text(12,190,"Centre: Quiz Packs",dim,28);
+        header("QUIZ PACKS");
+        panel(20,60,335,170);
+        big_badge(W/2,98,IC_BOX,0xff8a2e);
+        message_box(36,126,94,u->message,WHITE,303,4);
+        footer("Centre: back to Quiz Packs");
     }else if(u->view==UI_ACHIEVEMENTS){
         qz_stats stats;char b[64];
-        text(12,48,u->achievement_row?"Lifetime Statistics":"Achievements",dim,28);
-        if(qz_stats_load(STATE_PATH,&stats))text(12,90,"Statistics unavailable",fg,28);
+        header(u->achievement_row?"STATISTICS":"ACHIEVEMENTS");
+        if(qz_stats_load(STATE_PATH,&stats)){panel(20,100,335,80);text_center(W/2,132,"Statistics unavailable",WHITE,1,1);}
         else if(!u->achievement_row){
             static const char *names[]={"First round","Perfect round","Five in a row","100 correct answers","10 spelling answers","7 daily challenges","50 completed rounds"};
-            unsigned mask=qz_achievements(&stats);
+            unsigned mask=qz_achievements(&stats),got=0;
             for(unsigned i=0;i<7;i++){
-                unsigned earned=mask&(1u<<i);
-                rect(10,70+(int)i*29,355,26,earned?theme.good:theme.row);
-                text(20,75+(int)i*29,earned?"+":"-",earned?0xffffff:dim,1);
-                text(42,75+(int)i*29,names[i],earned?0xffffff:fg,26);
+                unsigned earned=mask&(1u<<i);got+=!!earned;
+                int y=46+(int)i*35;
+                if(earned){shadow(14,y,347,30,10);rbox(14,y,347,30,10,0x4a2fa8,0x33208a,256);rbox(14,y,4,30,2,GOLD,GOLD_DK,256);}
+                else rbox(14,y,347,30,10,0x22134f,0x1c0f44,256);
+                disc(36,y+15,11,earned?0xfff1a8:0x3a2a70,earned?GOLD_DK:0x2c1f5c);
+                icon(30,y+9,earned?IC_MEDAL:IC_LOCK,earned?WHITE:0x6a5aa0,1);
+                text_s(56,y+7,names[i],earned?WHITE:0x7c6db4,26,1,earned!=0);
+                if(earned)icon(336,y+9,IC_CHECK,0x5dfc8d,1);
             }
+            snprintf(b,sizeof b,"%u of 7 unlocked   Wheel: stats",got);
+            footer(b);
         }else{
-            snprintf(b,sizeof b,"Rounds: %u",stats.rounds);text(12,78,b,fg,28);
-            snprintf(b,sizeof b,"Answers: %u",stats.answered);text(12,104,b,fg,28);
-            snprintf(b,sizeof b,"Correct: %u",stats.correct);text(12,130,b,fg,28);
-            snprintf(b,sizeof b,"Accuracy: %u%%",stats.answered?(unsigned)(100ULL*stats.correct/stats.answered):0);text(12,156,b,fg,28);
-            snprintf(b,sizeof b,"Best streak: %u",stats.streak);text(12,182,b,fg,28);
-            snprintf(b,sizeof b,"Letter answers: %u",stats.typed);text(12,208,b,fg,28);
-            snprintf(b,sizeof b,"Total points: %u",stats.points);text(12,234,b,fg,28);
+            static const char *labels[]={"ROUNDS","ANSWERS","CORRECT","ACCURACY","BEST STREAK","LETTER ANSWERS","TOTAL POINTS"};
+            unsigned vals[7]={stats.rounds,stats.answered,stats.correct,stats.answered?(unsigned)(100ULL*stats.correct/stats.answered):0,stats.streak,stats.typed,stats.points};
+            static const uint32_t cols[7]={0x9b7bff,0x2ec8ff,0x2fd67b,GOLD,0xff8a2e,0xff4fa3,GOLD};
+            for(int i=0;i<7;i++){
+                int full=i==6,x=full?14:14+(i%2)*176,y=46+(i/2)*58,w=full?347:171;
+                panel(x,y,w,52);
+                rbox(x,y+8,4,36,2,cols[i],cols[i],256);
+                text_s(x+14,y+6,labels[i],DIM,20,1,0);
+                snprintf(b,sizeof b,i==3?"%u%%":"%u",vals[i]);
+                text_fx(x+14,y+20,b,WHITE,2);
+            }
+            footer("Wheel: achievements   Back: menu");
         }
-        text(12,287,"Wheel: switch  Back: menu",dim,28);
     }else if(u->view==UI_DAILY){
-        char b[64];text(12,48,"Daily Challenge",dim,28);
-        if(!u->day)text(12,78,"Set the device date first.",fg,28);
-        else if(u->daily_done){snprintf(b,sizeof b,"Today: %u pts / %u correct",u->daily_points,u->daily_correct);text(12,78,b,fg,28);}
-        else text(12,78,"10 questions - Normal",fg,28);
+        char b[64];header("DAILY CHALLENGE");
+        panel(14,48,347,96);
+        icon(30,64,IC_CALENDAR,0x14042e,5);
+        icon(28,62,IC_CALENDAR,GOLD,5);
+        if(!u->day){text_s(104,70,"Set the device date",WHITE,24,1,1);text_s(104,92,"to unlock today's quiz.",DIM,26,1,0);}
+        else{
+            snprintf(b,sizeof b,"%04u-%02u-%02u",u->day/10000,u->day/100%100,u->day%100);
+            text_fx(104,58,b,WHITE,2);
+            if(u->daily_done){snprintf(b,sizeof b,"%u pts - %u/10 correct",u->daily_points,u->daily_correct);text_s(104,98,b,0x9dffc8,28,1,1);}
+            else text_s(104,98,"10 questions - one shot!",DIM,28,1,0);
+            text_s(104,118,"Same quiz all day, offline",FAINT,30,1,0);
+        }
         const char *items[]={u->daily_done?"Completed today":u->daily_available?"Play today's challenge":"Score storage unavailable","Practice today's quiz","Back"};
-        for(int i=0;i<3;i++){rect(10,120+i*45,355,40,u->daily_row==(unsigned)i?sel:theme.row);text(22,132+i*45,items[i],u->daily_row==(unsigned)i?theme.selected_ink:fg,27);}
-        text(12,275,"Play offline",dim,28);
+        static const int dic[]={IC_PLAY,IC_PENCIL,IC_BACK};
+        for(int i=0;i<3;i++)menu_row(14,158+i*42,344,34,items[i],dic[i],i==0?(u->daily_done?0x2fd67b:0xffb020):i==1?0x9b7bff:0x8a94b8,u->daily_row==(unsigned)i);
+        footer("Centre: select   Back: menu");
     }else if(u->view==UI_SCORES){
-        static const char *names[]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia"};
         qz_record best;char b[64];
-        text(12,48,u->score_survival?"Survival Records":"High Scores",dim,28);
-        text(12,80,names[u->score_row],fg,28);
-        if(u->score_row>=QZ_MOVIE){snprintf(b,sizeof b,u->active_pack?"Community pack %u":"Official pack",u->active_pack);text(12,230,b,dim,28);}
+        header(u->score_survival?"SURVIVAL":"HIGH SCORES");
+        unsigned k=u->score_row;
+        panel(14,48,347,58);
+        icon_badge(40,77,kind_icons[k],kind_colors[k]);
+        text_s(62,56,kind_names[k],WHITE,28,1,1);
         const char *levels[]={"Normal","Easy","Hard"};
-        snprintf(b,sizeof b,"%s / %u questions",levels[u->difficulty],u->score_survival?20:u->round_length);text(12,110,b,dim,28);
+        snprintf(b,sizeof b,"%s - %u questions",levels[u->difficulty],u->score_survival?20:u->round_length);
+        text_s(62,78,b,DIM,30,1,0);
         if(!(u->score_survival?qz_survival_load(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->variety,u->active_pack,&best):qz_record_load_slot(STATE_PATH,(qz_kind)u->score_row,u->difficulty,u->round_length,u->variety,u->active_pack,&best))){
-            snprintf(b,sizeof b,"Best points: %u",best.points);text(12,155,b,fg,28);
-            snprintf(b,sizeof b,"Best correct: %u",best.correct);text(12,185,b,fg,28);
-            snprintf(b,sizeof b,"Rounds played: %u",best.played);text(12,215,b,fg,28);
-        }else text(12,155,"Score storage unavailable",dim,28);
-        text(12,265,"Centre: toggle score type",dim,28);text(12,288,"Wheel: category Back: menu",dim,28);
+            icon(W/2-24+3,118+3,IC_TROPHY,0x14042e,4);
+            icon(W/2-24,118,IC_TROPHY,GOLD,4);
+            snprintf(b,sizeof b,"%u",best.points);
+            text_center(W/2,170,b,WHITE,2,1);
+            text_center(W/2,204,"BEST POINTS",GOLD,1,1);
+            panel(14,228,171,50);panel(190,228,171,50);
+            snprintf(b,sizeof b,"%u",best.correct);text_center(99,232,b,WHITE,1,1);text_center(99,254,"best correct",DIM,1,0);
+            snprintf(b,sizeof b,"%u",best.played);text_center(275,232,b,WHITE,1,1);text_center(275,254,"rounds played",DIM,1,0);
+        }else{panel(20,140,335,60);text_center(W/2,162,"Score storage unavailable",DIM,1,0);}
+        if(k>=QZ_MOVIE){
+            if(u->active_pack)snprintf(b,sizeof b,"Community pack %u   Wheel: category",u->active_pack);
+            else snprintf(b,sizeof b,"Official pack   Wheel: category");
+            footer(b);
+        }else footer("Wheel: category   Centre: score type");
     }else if(u->view==UI_SETTINGS){
         char b[64];const char *difficulty[]={"Normal","Easy","Hard"};
         const char *variety[]={"Multiple choice","Mixed","More variety"};
-        text(12,48,"Quiz Settings",dim,28);
+        static const char *labels[]={"Timer","Questions","Question style","Game sounds","Done"};
+        static const int sic[]={IC_HOURGLASS,IC_QUESTION,IC_STAR,IC_NOTE,IC_CHECK};
+        static const uint32_t scol[]={0xff8a2e,0x2ec8ff,0xff4fa3,0x9b7bff,0x2fd67b};
+        header("SETTINGS");
         for(int i=0;i<5;i++){
-            rect(10,68+i*40,355,36,u->settings_row==(unsigned)i?sel:theme.row);
-            if(i==0)snprintf(b,sizeof b,"Timer: %s",difficulty[u->difficulty]);
-            else if(i==1)snprintf(b,sizeof b,"Questions: %u",u->round_length);
+            int y=52+i*46,active=u->settings_row==(unsigned)i;
+            menu_row(14,y,344,38,labels[i],sic[i],scol[i],active);
+            if(i==4)continue;
+            if(i==0)snprintf(b,sizeof b,"%s",difficulty[u->difficulty]);
+            else if(i==1)snprintf(b,sizeof b,"%u",u->round_length);
             else if(i==2)snprintf(b,sizeof b,"%s",variety[u->variety]);
-            else if(i==3)snprintf(b,sizeof b,"Game sounds: %s",u->sound?"On":"Off");
-            else strcpy(b,"Done");
-            text(22,78+i*40,b,u->settings_row==(unsigned)i?theme.selected_ink:fg,27);
+            else snprintf(b,sizeof b,"%s",u->sound?"On":"Off");
+            chip(358-26,y+8,b,active?0xfff1a8:0x24105c,active?GOLD:0x24105c,active?INK:GOLD);
         }
-        text(12,282,"Centre: change / select",dim,28);
+        footer("Wheel: choose   Centre: change");
     }else if(u->view==UI_SYNC_CONSENT){
-        text(12,55,"Sync Music Trivia",fg,28);
-        text(12,90,"Connect Wi-Fi first.",dim,28);
-        text(12,120,"Artist names: MusicBrainz",fg,28);
-        text(12,142,"Artist IDs: Wikidata",fg,28);
-        text(12,172,"No audio or file paths.",dim,28);
-        text(12,210,"Up to 25 per service",dim,28);
-        text(12,260,"Centre: agree and sync",fg,28);
-        text(12,285,"Back: cancel",dim,28);
+        header("SYNC TRIVIA");
+        panel(14,48,347,200);
+        icon_badge(40,74,IC_CLOUD,0x2ec8ff);
+        text_s(62,58,"Sync Music Trivia",WHITE,28,1,1);
+        text_s(62,78,"Connect Wi-Fi first.",GOLD,28,1,0);
+        static const char *lines[]={"Artist names: MusicBrainz","Artist IDs: Wikidata","No audio or file paths shared","Up to 25 lookups per service"};
+        for(int i=0;i<4;i++){icon(30,112+i*30,i<2?IC_CHECK:IC_LOCK,i<2?0x5dfc8d:DIM,1);text_s(50,110+i*30,lines[i],i<2?WHITE:DIM,32,1,0);}
+        menu_row(60,256,255,32,"Agree and sync",IC_CLOUD,0x2fd67b,1);
+        footer("Centre: agree   Back: cancel");
     }else if(u->view==UI_SYNC_RUNNING){
         char b[64];unsigned n=atomic_load(&job->completed);
-        text(12,55,"Sync Music Trivia",fg,28);
-        snprintf(b,sizeof b,"Progress: %u / 50",n);text(12,100,b,fg,28);
-        rect(12,145,350,10,theme.row);rect(12,145,(int)(350u*n/50),10,theme.accent);
-        text(12,200,atomic_load(&job->cancel)?"Cancelling...":"Downloading facts...",dim,28);
-        text(12,285,"Back: cancel",dim,28);
+        header("SYNC TRIVIA");
+        panel(20,60,335,170);
+        big_badge(W/2,98,IC_CLOUD,0x2ec8ff);
+        snprintf(b,sizeof b,"%u / 50",n);
+        text_center(W/2,126,b,WHITE,2,1);
+        rbox(40,172,295,14,7,0x1a0d48,0x1a0d48,256);
+        if(n)rbox(40,172,(int)(295u*(n>50?50:n)/50)<14?14:(int)(295u*(n>50?50:n)/50),14,7,0x7fe9ff,0x2ec8ff,256);
+        text_center(W/2,198,atomic_load(&job->cancel)?"Cancelling...":"Downloading facts...",DIM,1,0);
+        footer("Back: cancel");
     }else if(u->view==UI_SYNC_RESULT){
-        wrap(12,85,u->message,fg);text(12,190,"Centre: main menu",dim,28);
+        header("SYNC TRIVIA");
+        panel(20,60,335,170);
+        big_badge(W/2,98,IC_CLOUD,0x2ec8ff);
+        message_box(36,126,94,u->message,WHITE,303,4);
+        footer("Centre: main menu");
     }else if(u->view==UI_QUESTION||u->view==UI_FEEDBACK){
-        char b[64];snprintf(b,sizeof b,"Question %u / %u",u->view==UI_FEEDBACK?u->session.answered:u->session.answered+1,u->session.limit);
-        text(12,42,b,dim,28);if(u->survival){snprintf(b,sizeof b,"Lives:%u",u->lives);text(267,42,b,dim,9);}else if(u->multiplayer){snprintf(b,sizeof b,"Player %u",u->player+1);text(249,42,b,dim,10);}wrap_box(12,65,u->question.prompt,fg,W-24,u->question.audio_path[0]?2:3,19);
+        question_header(u);
+        progress_pips(u);
         int art=u->question.kind==QZ_COVER;
-        if(art&&cover->state==2){
-            for(int y=0;y<QZ_COVER_SIZE;y++)for(int x=0;x<QZ_COVER_SIZE;x++){
-                const uint8_t *rgb=cover->rgb+(y*QZ_COVER_SIZE+x)*3;
-                rect(12+x,120+y,1,1,((uint32_t)rgb[0]<<16)|((uint32_t)rgb[1]<<8)|rgb[2]);
-            }
-        }else if(art)text(12,130,"Loading...",dim,10);
-        if(u->format==QZ_BOOLEAN){
-            wrap_box(12,125,u->question.choices[u->truth_choice],fg,W-24,2,17);
-            for(int i=0;i<2;i++){unsigned correct=u->truth_choice==u->question.correct?0:1;uint32_t c=u->view==UI_FEEDBACK&&(unsigned)i==correct?theme.good:u->selected==(unsigned)i?sel:theme.row;rect(10,165+i*38,355,32,c);text(22,173+i*38,i?"False":"True",row_ink(c),28);}
-        }else if(u->format!=QZ_MULTIPLE){
-            text(12,120,u->format==QZ_SCRAMBLE?"Unscramble the answer":u->format==QZ_MISSING?"Fill missing letters":"Spell the answer",dim,28);
-            if(u->format==QZ_SCRAMBLE)text(12,142,u->clue,fg,28);
-            rect(10,166,355,25,theme.row);text(18,170,u->typed[0]?u->typed:"_",fg,28);
-            if(u->view==UI_FEEDBACK)wrap_box(12,205,u->question.choices[u->question.correct],theme.accent,W-24,3,17);
-            else{
-                unsigned slots=qz_ui_key_count(u);
-                for(int i=-3;i<=3;i++){
-                    unsigned k=(u->keyboard+slots+i)%slots;
-                    int x=12+(i+3)*50;
-                    char key[8];qz_ui_key_label(u,k,key);
-                    rect(x,198,47,30,i==0?sel:theme.row);
-                    text(x+11,205,key,i==0?theme.selected_ink:fg,2);
+        int typing=u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE;
+        question_card(u,52,62,3);
+        if(art){
+            shadow(12,120,112,112,6);
+            rbox(9,117,118,118,6,WHITE,0xd8ccff,256);
+            if(cover->state==2){
+                for(int y=0;y<QZ_COVER_SIZE;y++)for(int x=0;x<QZ_COVER_SIZE;x++){
+                    const uint8_t *rgb=cover->rgb+(y*QZ_COVER_SIZE+x)*3;
+                    PX(12+x,120+y)=((uint32_t)rgb[0]<<16)|((uint32_t)rgb[1]<<8)|rgb[2];
                 }
-                if(u->format==QZ_MISSING&&u->cursor<u->typed_len)rect(18+(int)u->cursor*12,188,9,2,theme.accent);
-                text(12,240,u->format==QZ_SPELL?"++: page  Back: erase":"Back: erase  Play: submit",dim,28);
+            }else{
+                rbox(12,120,112,112,4,0x2e1b72,0x1f1050,256);
+                icon(50,158,IC_IMAGE,FAINT,3);
+                text_center(68,206,"Loading...",DIM,1,0);
             }
-        }else{
-        int left=art?132:10;
-        for(int i=0;i<4;i++){
-            uint32_t color=u->view==UI_FEEDBACK&&i==(int)u->question.correct?theme.good:
-                u->view==UI_FEEDBACK&&i==(int)u->selected&&!strcmp(u->message,"Incorrect.")?theme.bad:
-                i==(int)u->selected?sel:theme.row;
-            rect(left,124+i*36,365-left,32,color);
-            if(i==(int)u->selected)rect(left,124+i*36,3,32,theme.accent);
-            char label[2]={(char)('A'+i),0};
-            text(left+9,132+i*36,label,row_ink(color),1);
-            wrap_box(left+30,124+i*36,u->question.choices[i],row_ink(color),365-left-34,2,16);
         }
-        }
-        if(u->view==UI_FEEDBACK){
-            unsigned age=now_ms()-u->feedback_at;
-            uint32_t c=!strcmp(u->message,"Correct!")?theme.good_ink:theme.bad_ink;
-            text(12,270,u->message,c,28);
-            if(u->session.streak>=3&&!strcmp(u->message,"Correct!")){char streak[24];snprintf(streak,sizeof streak,"%u in a row!",u->session.streak);text(180,270,streak,theme.fg,16);}
-            if(age<450)rect(0,34,(int)(W*(450-age)/450),3,c);
-        }
-        else if(u->media_wait)text(12,270,"Preparing question...",dim,28);
-        else if(!u->practice){
-            unsigned left=u->elapsed<u->duration?u->duration-u->elapsed:0;
-            rect(10,270,290,8,theme.row);
-            rect(10,270,(int)(290u*left/u->duration),8,left<=5000?theme.bad_ink:theme.accent);
-            snprintf(b,sizeof b,"%us",(left+999)/1000);
-            text(313,266,b,fg,4);
-        }else text(12,270,"Untimed practice",dim,28);
-        rect(0,292,W,28,theme.header);
-        unsigned shown=u->session.score;
-        if(u->view==UI_FEEDBACK){unsigned age=now_ms()-u->feedback_at;if(age<450)shown=u->previous_score+(u->session.score-u->previous_score)*age/450;}
-        snprintf(b,sizeof b,"Score:%u",shown);text(12,298,b,fg,15);
-        snprintf(b,sizeof b,"Streak:%u",u->session.streak);text(226,298,b,theme.fg,12);
-    }else if(u->view==UI_HANDOFF){
-        char b[64];snprintf(b,sizeof b,"Pass to Player %u",u->player+1);text(12,90,b,fg,28);
-        text(12,150,"Centre: ready",dim,28);
-    }else if(u->view==UI_REVIEW){
-        if(u->review_row>=u->history_count)text(12,85,"No missed answers",fg,28);
+        if(u->format==QZ_BOOLEAN)boolean_view(u);
+        else if(typing)typing_view(u);
+        else answer_tiles(u,art?132:10);
+        if(u->view==UI_FEEDBACK)feedback_banner(u);
         else{
-            unsigned i=u->review_row;char b[64];snprintf(b,sizeof b,"Missed question %u",i+1);text(12,43,b,dim,28);
-            wrap_box(12,65,u->history[i].question.prompt,fg,W-24,3,19);
-            text(12,130,"Your answer",dim,28);wrap_box(12,150,u->history[i].response,theme.bad_ink,W-24,2,17);
-            text(12,192,"Correct answer",dim,28);wrap_box(12,212,u->history[i].question.choices[u->history[i].question.correct],theme.good_ink,W-24,3,17);
+            timer_bar(u);
+            if(!typing)footer(u->media_wait?"Loading the next question...":u->format==QZ_BOOLEAN?"Wheel: True / False   Centre: lock it in":"Wheel: choose   Centre: final answer!");
         }
-        text(12,282,"Wheel: browse  Back: result",dim,28);
+    }else if(u->view==UI_HANDOFF){
+        char b[64];
+        header(u->multiplayer?"2 PLAYERS":"");
+        uint32_t c=u->player?0x2ec8ff:0xff4fa3;
+        icon(W/2-36+4,62+4,IC_PEOPLE,0x14042e,6);
+        icon(W/2-36,62,IC_PEOPLE,c,6);
+        snprintf(b,sizeof b,"PLAYER %u",u->player+1);
+        text_center(W/2,150,b,WHITE,2,1);
+        text_center(W/2,204,"Pass the Q2 - you're up!",GOLD,1,1);
+        snprintf(b,sizeof b,"P1  %u   vs   %u  P2",u->player_points[0],u->player_points[1]);
+        text_center(W/2,230,b,DIM,1,0);
+        menu_row(80,256,215,32,"I'm ready!",IC_PLAY,c,1);
+    }else if(u->view==UI_REVIEW){
+        header("REVIEW");
+        if(u->review_row>=u->history_count){
+            icon(W/2-24,90,IC_TROPHY,GOLD,4);
+            text_center(W/2,150,"No missed answers!",WHITE,2,1);
+            text_center(W/2,190,"Flawless round.",GOLD,1,0);
+        }else{
+            unsigned i=u->review_row;char b[64];
+            snprintf(b,sizeof b,"MISSED QUESTION %u",i+1);
+            text_center(W/2,44,b,GOLD,1,1);
+            shadow(10,64,355,72,12);
+            rbox(10,64,355,72,12,0xffffff,0xe6ddff,256);
+            wrap_mid(22,64,72,u->history[i].question.prompt,INK,331,3,18,1);
+            rbox(10,146,355,56,12,BAD_T,BAD_B,256);
+            icon(22,152,IC_CROSS,WHITE,1);text_s(40,151,"YOUR ANSWER",0xffe6ea,20,1,1);
+            wrap_fx(22,170,u->history[i].response,WHITE,331,2,15,0,1);
+            rbox(10,210,355,72,12,GOOD_T,GOOD_B,256);
+            icon(22,216,IC_CHECK,WHITE,1);text_s(40,215,"CORRECT ANSWER",0xeafff2,20,1,1);
+            wrap_fx(22,236,u->history[i].question.choices[u->history[i].question.correct],WHITE,331,2,17,1,1);
+        }
+        footer("Wheel: browse   Back: results");
     }else if(u->view==UI_RESULT){
         char b[64];
         if(u->multiplayer){
-            snprintf(b,sizeof b,"Player 1: %u pts",u->player_points[0]);text(12,55,b,fg,28);
-            snprintf(b,sizeof b,"Player 2: %u pts",u->player_points[1]);text(12,80,b,fg,28);
-            text(12,105,u->player_points[0]==u->player_points[1]?"Tie":u->player_points[0]>u->player_points[1]?"Player 1 wins":"Player 2 wins",theme.good_ink,28);
+            header("2 PLAYERS");
+            int tie=u->player_points[0]==u->player_points[1],win=u->player_points[1]>u->player_points[0];
+            heading(46,tie?"IT'S A TIE!":win?"PLAYER 2 WINS!":"PLAYER 1 WINS!",GOLD);
+            for(int p=0;p<2;p++){
+                int x=14+p*179,lead=!tie&&p==win;
+                uint32_t c=p?0x2ec8ff:0xff4fa3;
+                if(lead)glow(x,86,168,92,14,GOLD);
+                panel(x,86,168,92);
+                if(lead)icon(x+130,94,IC_TROPHY,GOLD,2);
+                snprintf(b,sizeof b,"P%u",p+1);text_fx(x+12,92,b,c,2);
+                snprintf(b,sizeof b,"%u",u->player_points[p]);text_fx(x+12,128,b,WHITE,2);
+                snprintf(b,sizeof b,"%u correct",u->player_correct[p]);text_s(x+90,136,b,DIM,12,1,0);
+            }
         }else{
-            snprintf(b,sizeof b,"Correct: %u / %u",u->session.correct,u->session.answered);text(12,55,b,fg,28);
-            snprintf(b,sizeof b,"Points: %u",u->session.score);text(12,80,b,fg,28);
-            if(u->survival)text(12,105,u->lives?"Survival ended":"No lives remaining",dim,28);
+            unsigned pct=u->session.answered?100*u->session.correct/u->session.answered:0;
+            unsigned earned=pct>=90?3:pct>=60?2:pct>=30?1:0;
+            int over=u->survival&&!u->lives;
+            header(u->survival?"SURVIVAL":u->daily?"DAILY":u->practice?"PRACTICE":"RESULTS");
+            heading(44,over?"GAME OVER!":earned==3?"AMAZING!":earned==2?"GREAT JOB!":earned==1?"NICE TRY!":"KEEP GOING!",GOLD);
+            stars(W/2,72,earned);
+            panel(14,134,171,40);panel(190,134,171,40);
+            snprintf(b,sizeof b,"%u/%u",u->session.correct,u->session.answered);
+            icon(24,148,IC_CHECK,0x5dfc8d,1);text_fx(44,137,b,WHITE,2);
+            snprintf(b,sizeof b,"%u",u->session.score);
+            icon(200,148,IC_STAR,GOLD,1);text_fx(220,137,b,WHITE,2);
+            if(u->peak_streak>=2){snprintf(b,sizeof b,"Best streak: %u in a row",u->peak_streak);text_center(W/2,178,b,0xffc27a,1,0);}
         }
         const char *items[]={"Main menu","Review missed answers","Replay as practice"};
-        for(int i=0;i<3;i++){uint32_t c=u->result_row==(unsigned)i?sel:theme.row;rect(10,145+i*40,355,35,c);text(22,154+i*40,items[i],row_ink(c),28);}
-    }else{wrap(12,90,u->message,fg);text(12,190,"Centre: main menu",dim,28);}
+        static const int ric[]={IC_BACK,IC_QUESTION,IC_PENCIL};
+        static const uint32_t rcol[]={0x8a94b8,0xff4d6d,0x9b7bff};
+        for(int i=0;i<3;i++)menu_row(14,198+i*33,344,28,items[i],ric[i],rcol[i],u->result_row==(unsigned)i);
+    }else{
+        header("OOPS");
+        panel(20,60,335,170);
+        big_badge(W/2,98,IC_QUESTION,0xff4d6d);
+        message_box(36,126,94,u->message,WHITE,303,4);
+        footer("Centre: main menu");
+    }
 }
 static int pack_activate(qz_ui *u,unsigned slot){
     char path[256];if(qz_pack_slot_path(path,sizeof path,PACK_DIR,slot)||qz_pack_validate(path,NULL))return -1;
@@ -495,7 +1088,7 @@ static void profile_finish(void){
 }
 
 int main(void){
-    profile_init();theme_init();
+    profile_init();
     signal(SIGTERM,term);signal(SIGINT,term);
     int fd=open("/dev/fb0",O_RDWR|O_CLOEXEC),input=-1,rc=1;
     if(fd<0){profile_finish();return 1;}
@@ -505,7 +1098,8 @@ int main(void){
     if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
-    stride=f.line_length/4;fb=(uint32_t *)map+(size_t)v.yoffset*stride;
+    screen_stride=f.line_length/4;screen=(uint32_t *)map+(size_t)v.yoffset*screen_stride;
+    fb=backbuf;stride=H;bg_init();
     input=socket(AF_UNIX,SOCK_DGRAM|SOCK_CLOEXEC,0);if(input<0)goto done;
     struct sockaddr_un addr={.sun_family=AF_UNIX};strcpy(addr.sun_path,SOCK);unlink(SOCK);
     if(bind(input,(struct sockaddr *)&addr,sizeof addr))goto done;
@@ -591,7 +1185,7 @@ int main(void){
                 }
             }
             if(u.view==UI_PACK_WORK){
-                render(&u,&cover,&job);
+                audio_ui=audio.state;render(&u,&cover,&job);present();
                 char path[256];int result=qz_pack_slot_path(path,sizeof path,PACK_DIR,u.pack_slot);
                 if(!result){
                     if(u.pack_action==3)result=pack_activate(&u,u.pack_slot);
@@ -620,9 +1214,7 @@ int main(void){
                 (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)))||
                 (u.view==UI_PACK_DOWNLOAD&&(old_download!=u.download_bytes||old_validating!=u.download_validating||old_cancel!=u.download_cancel));
             unsigned render_at=profile.enabled&&redraw?now_ms():0;
-            if(redraw)render(&u,&cover,&job);
-            if(redraw&&u.view==UI_QUESTION&&u.question.audio_path[0])
-                text(12,106,audio.state==1?"Preparing audio...":audio.state==2?"Playing snippet":"Play: replay snippet",theme.fg,28);
+            if(redraw){audio_ui=audio.state;render(&u,&cover,&job);present();}
             if(profile.enabled){
                 if(redraw){unsigned end=now_ms(),dt=end-render_at;profile.frames++;if(dt>profile.render_max)profile.render_max=dt;
                     if(ready>0&&end-input_at>profile.input_max)profile.input_max=end-input_at;}

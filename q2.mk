@@ -13,7 +13,9 @@ build/glyphs.h: tools/glyphs.py
 	python3 tools/glyphs.py
 build/title.h: tools/title.py assets/emblem.png
 	python3 tools/title.py
-build/q2/src/platform/q2.o: build/title.h
+build/uifont.h: tools/uifont.py
+	python3 tools/uifont.py
+build/q2/src/platform/q2.o: build/title.h build/uifont.h
 build/q2/%.o: %.c build/glyphs.h
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) -c $< -o $@
