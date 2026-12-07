@@ -411,7 +411,7 @@ static void clear_bg(void){
 }
 /* Multicolour QUIIZ wordmark with an outline, like the emblem. */
 static void wordmark(int x,int y,int scale){
-    static const uint32_t col[5]={GOLD,0x38e1ff,GOLD,GOLD,0x5dfc8d};
+    static const uint32_t col[5]={GOLD,0x5dfc8d,GOLD,GOLD,0x5dfc8d};
     static const char *const ch[5]={"Q","U","I","I","Z"};
     for(int i=0;i<5;i++){
         for(int ox=-2;ox<=2;ox++)for(int oy=-2;oy<=3;oy++)if(ox*ox+oy*oy<=6)text_s(x+ox,y+oy,ch[i],0x14042e,1,scale,1);
