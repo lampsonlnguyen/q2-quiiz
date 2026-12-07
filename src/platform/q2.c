@@ -45,12 +45,28 @@ static unsigned stride;
  * blending reads cheap RAM instead of the uncached framebuffer and a frame
  * never shows half-drawn. */
 static uint32_t backbuf[W*H],bgbuf[W*H];
-static uint32_t *screen;
+static uint32_t *screen_map;
 static unsigned screen_stride;
+static int screen_fd=-1,screen_back=-1,screen_original;
+static struct fb_var_screeninfo screen_var;
 #define PX(x,y) fb[(size_t)(x)*stride+(H-1-(y))]
+/* Like q2-n64/Pocket Boy/Q2-PSXEmu: the X2000 display controller reads the
+ * top byte as alpha (0 shows black), so every pixel gets 0xff there; and the
+ * frame is written to the hidden page, then shown with FBIOPAN_DISPLAY.
+ * Without a second page it falls back to drawing on the shown one. */
 static void present(void){
-    if(!screen||screen==fb)return;
-    for(int x=0;x<W;x++)memcpy(screen+(size_t)x*screen_stride,fb+(size_t)x*stride,H*sizeof *fb);
+    if(!screen_map)return;
+    int page=screen_back>=0?screen_back:screen_original;
+    uint32_t *dst=screen_map+(size_t)page*screen_stride;
+    for(int x=0;x<W;x++){
+        uint32_t *d=dst+(size_t)x*screen_stride;const uint32_t *src=fb+(size_t)x*stride;
+        for(int y=0;y<H;y++)d[y]=src[y]|0xff000000u;
+    }
+    if(screen_back<0)return;
+    screen_var.yoffset=(unsigned)screen_back;
+    if(!ioctl(screen_fd,FBIOPAN_DISPLAY,&screen_var)){screen_back=screen_back?0:W;return;}
+    screen_back=-1;  /* No page flips here: draw on the shown page from now on. */
+    present();
 }
 static void rect(int x,int y,int w,int h,uint32_t color){
     if(w<=0||h<=0)return;
@@ -1098,7 +1114,8 @@ int main(void){
     if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
-    screen_stride=f.line_length/4;screen=(uint32_t *)map+(size_t)v.yoffset*screen_stride;
+    screen_stride=f.line_length/4;screen_map=map;screen_fd=fd;screen_var=v;screen_original=(int)v.yoffset;
+    if(v.yres_virtual>=2*W&&(uint64_t)2*W*f.line_length<=f.smem_len&&(v.yoffset==0||v.yoffset==W))screen_back=v.yoffset?0:W;
     fb=backbuf;stride=H;bg_init();
     input=socket(AF_UNIX,SOCK_DGRAM|SOCK_CLOEXEC,0);if(input<0)goto done;
     struct sockaddr_un addr={.sun_family=AF_UNIX};strcpy(addr.sun_path,SOCK);unlink(SOCK);
@@ -1231,6 +1248,9 @@ done:
     qz_audio_stop(&audio);
     qz_catalog_close(catalog);
     if(input>=0){close(input);unlink(SOCK);}
-    if(map!=MAP_FAILED)munmap(map,f.smem_len);
+    if(map!=MAP_FAILED){
+        if(screen_back>=0){screen_var.yoffset=(unsigned)screen_original;ioctl(fd,FBIOPAN_DISPLAY,&screen_var);}
+        munmap(map,f.smem_len);
+    }
     close(fd);if(font_map!=MAP_FAILED)munmap(font_map,font_len);profile_finish();return rc;
 }
