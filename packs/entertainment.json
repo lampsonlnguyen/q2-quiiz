@@ -1,0 +1,1646 @@
+[
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Oppenheimer (film) first released?",
+    "answer": "2023",
+    "wrong": [
+      "2010",
+      "2008",
+      "2009"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q108839994",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film E.T. the Extra-Terrestrial first released?",
+    "answer": "1982",
+    "wrong": [
+      "1999",
+      "1972",
+      "1997"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q11621",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Gladiator (2000 film) first released?",
+    "answer": "2000",
+    "wrong": [
+      "2009",
+      "2010",
+      "2013"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q128518",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Casablanca (film) first released?",
+    "answer": "1942",
+    "wrong": [
+      "1997",
+      "2000",
+      "1972"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q132689",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Finding Nemo first released?",
+    "answer": "2003",
+    "wrong": [
+      "1997",
+      "2013",
+      "2010"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q132863",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Interstellar (film) first released?",
+    "answer": "2014",
+    "wrong": [
+      "2009",
+      "2008",
+      "2017"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q13417189",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film The Dark Knight first released?",
+    "answer": "2008",
+    "wrong": [
+      "2013",
+      "2010",
+      "1999"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q163872",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Rocky first released?",
+    "answer": "1976",
+    "wrong": [
+      "1997",
+      "1972",
+      "1999"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q188652",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Jaws (film) first released?",
+    "answer": "1975",
+    "wrong": [
+      "2000",
+      "1999",
+      "2003"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q189505",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Frozen (2013 film) first released?",
+    "answer": "2013",
+    "wrong": [
+      "2014",
+      "2009",
+      "2019"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q246283",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Avatar (2009 film) first released?",
+    "answer": "2009",
+    "wrong": [
+      "2000",
+      "2014",
+      "2013"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q24871",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Inception first released?",
+    "answer": "2010",
+    "wrong": [
+      "2019",
+      "2013",
+      "2008"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q25188",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Titanic (1997 film) first released?",
+    "answer": "1997",
+    "wrong": [
+      "2010",
+      "1982",
+      "2009"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q44578",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film The Godfather first released?",
+    "answer": "1972",
+    "wrong": [
+      "1982",
+      "1985",
+      "1997"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q47703",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Coco (2017 film) first released?",
+    "answer": "2017",
+    "wrong": [
+      "2014",
+      "2019",
+      "2003"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q5815826",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Parasite (2019 film) first released?",
+    "answer": "2019",
+    "wrong": [
+      "2008",
+      "2014",
+      "2017"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q61448040",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film The Matrix first released?",
+    "answer": "1999",
+    "wrong": [
+      "2000",
+      "2009",
+      "1997"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q83495",
+    "license": "CC0"
+  },
+  {
+    "category": "movie",
+    "prompt": "In what year was the film Back to the Future first released?",
+    "answer": "1985",
+    "wrong": [
+      "1982",
+      "1972",
+      "2003"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q91540",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Wednesday (TV series) begin?",
+    "answer": "2022",
+    "wrong": [
+      "2011",
+      "2009",
+      "2010"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q105553568",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Squid Game begin?",
+    "answer": "2021",
+    "wrong": [
+      "2010",
+      "2015",
+      "2011"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q106582931",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Breaking Bad begin?",
+    "answer": "2008",
+    "wrong": [
+      "2011",
+      "2004",
+      "2015"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1079",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Better Call Saul begin?",
+    "answer": "2015",
+    "wrong": [
+      "2021",
+      "2022",
+      "2016"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q14925221",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Modern Family begin?",
+    "answer": "2009",
+    "wrong": [
+      "2011",
+      "2015",
+      "2004"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q16756",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Sherlock (TV series) begin?",
+    "answer": "2010",
+    "wrong": [
+      "2007",
+      "2015",
+      "2011"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q192837",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Stranger Things begin?",
+    "answer": "2016",
+    "wrong": [
+      "2021",
+      "2019",
+      "2009"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q19798734",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series The Crown (TV series) begin?",
+    "answer": "2016",
+    "wrong": [
+      "2010",
+      "2019",
+      "2022"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q20707362",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series House (TV series) begin?",
+    "answer": "2004",
+    "wrong": [
+      "2011",
+      "2010",
+      "1994"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q23558",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Game of Thrones begin?",
+    "answer": "2011",
+    "wrong": [
+      "2010",
+      "2008",
+      "2016"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q23572",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series The Sopranos begin?",
+    "answer": "1999",
+    "wrong": [
+      "1989",
+      "2005",
+      "1993"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q23628",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Seinfeld begin?",
+    "answer": "1989",
+    "wrong": [
+      "2008",
+      "1999",
+      "1994"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q23733",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series The Office (American TV series) begin?",
+    "answer": "2005",
+    "wrong": [
+      "2011",
+      "2015",
+      "1999"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q23831",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series The X-Files begin?",
+    "answer": "1993",
+    "wrong": [
+      "1999",
+      "2004",
+      "2005"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2744",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series The Mandalorian begin?",
+    "answer": "2019",
+    "wrong": [
+      "2016",
+      "2021",
+      "2008"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q56876444",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series Friends begin?",
+    "answer": "1994",
+    "wrong": [
+      "2008",
+      "1999",
+      "1993"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q79784",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series The Big Bang Theory begin?",
+    "answer": "2007",
+    "wrong": [
+      "2008",
+      "2010",
+      "2005"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8539",
+    "license": "CC0"
+  },
+  {
+    "category": "tv",
+    "prompt": "In what year did the TV series The Simpsons begin?",
+    "answer": "1989",
+    "wrong": [
+      "1993",
+      "2005",
+      "2009"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q886",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Animal Farm?",
+    "answer": "George Orwell",
+    "wrong": [
+      "Herman Melville",
+      "Jane Austen",
+      "F. Scott Fitzgerald"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1396889",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Frankenstein?",
+    "answer": "Mary Shelley",
+    "wrong": [
+      "George Orwell",
+      "Herman Melville",
+      "Oscar Wilde"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q150827",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Oliver Twist?",
+    "answer": "Charles Dickens",
+    "wrong": [
+      "Antoine de Saint-Exupéry",
+      "George Orwell",
+      "Mark Twain"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q164974",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Pride and Prejudice?",
+    "answer": "Jane Austen",
+    "wrong": [
+      "F. Scott Fitzgerald",
+      "Robert Louis Stevenson",
+      "Charlotte Brontë"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q170583",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Moby-Dick?",
+    "answer": "Herman Melville",
+    "wrong": [
+      "Frances Hodgson Burnett",
+      "Ernest Hemingway",
+      "Emily Brontë"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q174596",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Jane Eyre?",
+    "answer": "Charlotte Brontë",
+    "wrong": [
+      "F. Scott Fitzgerald",
+      "Mark Twain",
+      "Jane Austen"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q182961",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Treasure Island?",
+    "answer": "Robert Louis Stevenson",
+    "wrong": [
+      "Bram Stoker",
+      "George Orwell",
+      "Herman Melville"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q185118",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Wuthering Heights?",
+    "answer": "Emily Brontë",
+    "wrong": [
+      "Louisa May Alcott",
+      "Mark Twain",
+      "Oscar Wilde"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q202975",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Nineteen Eighty-Four?",
+    "answer": "George Orwell",
+    "wrong": [
+      "H. G. Wells",
+      "Mark Twain",
+      "Emily Brontë"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q208460",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The War of the Worlds?",
+    "answer": "H. G. Wells",
+    "wrong": [
+      "Frances Hodgson Burnett",
+      "Mark Twain",
+      "Louisa May Alcott"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q213019",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Great Gatsby?",
+    "answer": "F. Scott Fitzgerald",
+    "wrong": [
+      "Emily Brontë",
+      "Mary Shelley",
+      "Louisa May Alcott"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q214371",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Little Prince?",
+    "answer": "Antoine de Saint-Exupéry",
+    "wrong": [
+      "Emily Brontë",
+      "Robert Louis Stevenson",
+      "Mary Shelley"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q25338",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Old Man and the Sea?",
+    "answer": "Ernest Hemingway",
+    "wrong": [
+      "Frances Hodgson Burnett",
+      "Louisa May Alcott",
+      "Emily Brontë"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q26505",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Adventures of Tom Sawyer?",
+    "answer": "Mark Twain",
+    "wrong": [
+      "Bram Stoker",
+      "Robert Louis Stevenson",
+      "H. G. Wells"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q326914",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Dracula?",
+    "answer": "Bram Stoker",
+    "wrong": [
+      "F. Scott Fitzgerald",
+      "Antoine de Saint-Exupéry",
+      "H. G. Wells"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q41542",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Secret Garden?",
+    "answer": "Frances Hodgson Burnett",
+    "wrong": [
+      "Charlotte Brontë",
+      "F. Scott Fitzgerald",
+      "H. G. Wells"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q472194",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote Little Women?",
+    "answer": "Louisa May Alcott",
+    "wrong": [
+      "Herman Melville",
+      "F. Scott Fitzgerald",
+      "Ernest Hemingway"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q523076",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Time Machine?",
+    "answer": "H. G. Wells",
+    "wrong": [
+      "Charles Dickens",
+      "Herman Melville",
+      "Louisa May Alcott"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q627333",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Hobbit?",
+    "answer": "J. R. R. Tolkien",
+    "wrong": [
+      "Louisa May Alcott",
+      "Emily Brontë",
+      "Mary Shelley"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q74287",
+    "license": "CC0"
+  },
+  {
+    "category": "general",
+    "prompt": "Who wrote The Picture of Dorian Gray?",
+    "answer": "Oscar Wilde",
+    "wrong": [
+      "Ernest Hemingway",
+      "Mary Shelley",
+      "Emily Brontë"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q82464",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of France?",
+    "answer": "Paris",
+    "wrong": [
+      "Madrid",
+      "Ottawa",
+      "Santiago"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q142",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Canada?",
+    "answer": "Ottawa",
+    "wrong": [
+      "Wellington",
+      "Lisbon",
+      "Manila"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q16",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Japan?",
+    "answer": "Tokyo",
+    "wrong": [
+      "Athens",
+      "Lima",
+      "Helsinki"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q17",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Germany?",
+    "answer": "Berlin",
+    "wrong": [
+      "Lima",
+      "Lisbon",
+      "Tokyo"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q183",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Spain?",
+    "answer": "Madrid",
+    "wrong": [
+      "Hanoi",
+      "Lisbon",
+      "Wellington"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q29",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Chile?",
+    "answer": "Santiago",
+    "wrong": [
+      "Rome",
+      "Bangkok",
+      "Lisbon"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q298",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Finland?",
+    "answer": "Helsinki",
+    "wrong": [
+      "Rome",
+      "Santiago",
+      "Madrid"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q33",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Sweden?",
+    "answer": "Stockholm",
+    "wrong": [
+      "Rome",
+      "Lisbon",
+      "Lima"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q34",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Italy?",
+    "answer": "Rome",
+    "wrong": [
+      "Santiago",
+      "Canberra",
+      "Seoul"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q38",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Australia?",
+    "answer": "Canberra",
+    "wrong": [
+      "Buenos Aires",
+      "Wellington",
+      "Lima"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q408",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Greece?",
+    "answer": "Athens",
+    "wrong": [
+      "Rome",
+      "Manila",
+      "Berlin"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q41",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Argentina?",
+    "answer": "Buenos Aires",
+    "wrong": [
+      "Bangkok",
+      "Helsinki",
+      "Athens"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q414",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Peru?",
+    "answer": "Lima",
+    "wrong": [
+      "Tokyo",
+      "Buenos Aires",
+      "Helsinki"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q419",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Portugal?",
+    "answer": "Lisbon",
+    "wrong": [
+      "Wellington",
+      "Ottawa",
+      "Helsinki"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q45",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of New Zealand?",
+    "answer": "Wellington",
+    "wrong": [
+      "Ottawa",
+      "Berlin",
+      "Madrid"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q664",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Thailand?",
+    "answer": "Bangkok",
+    "wrong": [
+      "Wellington",
+      "Rome",
+      "Hanoi"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q869",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Vietnam?",
+    "answer": "Hanoi",
+    "wrong": [
+      "Helsinki",
+      "Stockholm",
+      "Madrid"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q881",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of South Korea?",
+    "answer": "Seoul",
+    "wrong": [
+      "Buenos Aires",
+      "Helsinki",
+      "Lisbon"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q884",
+    "license": "CC0"
+  },
+  {
+    "category": "geography",
+    "prompt": "What is the capital of Philippines?",
+    "answer": "Manila",
+    "wrong": [
+      "Rome",
+      "Hanoi",
+      "Bangkok"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q928",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Mahatma Gandhi born?",
+    "answer": "1869",
+    "wrong": [
+      "1884",
+      "1913",
+      "1897"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1001",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Thomas Jefferson born?",
+    "answer": "1743",
+    "wrong": [
+      "1820",
+      "1809",
+      "1819"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q11812",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Susan B. Anthony born?",
+    "answer": "1820",
+    "wrong": [
+      "1769",
+      "1874",
+      "1880"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q192245",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was George Washington born?",
+    "answer": "1732",
+    "wrong": [
+      "1820",
+      "1869",
+      "1743"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q23",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Amelia Earhart born?",
+    "answer": "1897",
+    "wrong": [
+      "1880",
+      "1874",
+      "1918"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q3355",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Theodore Roosevelt born?",
+    "answer": "1858",
+    "wrong": [
+      "1882",
+      "1820",
+      "1874"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q33866",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Benjamin Franklin born?",
+    "answer": "1706",
+    "wrong": [
+      "1809",
+      "1743",
+      "1858"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q34969",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Florence Nightingale born?",
+    "answer": "1820",
+    "wrong": [
+      "1769",
+      "1809",
+      "1874"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q37103",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Helen Keller born?",
+    "answer": "1880",
+    "wrong": [
+      "1913",
+      "1858",
+      "1917"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q38203",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Rosa Parks born?",
+    "answer": "1913",
+    "wrong": [
+      "1917",
+      "1897",
+      "1882"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q41921",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Napoleon born?",
+    "answer": "1769",
+    "wrong": [
+      "1858",
+      "1819",
+      "1809"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q517",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Franklin D. Roosevelt born?",
+    "answer": "1882",
+    "wrong": [
+      "1913",
+      "1874",
+      "1884"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8007",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Winston Churchill born?",
+    "answer": "1874",
+    "wrong": [
+      "1913",
+      "1917",
+      "1897"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8016",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Nelson Mandela born?",
+    "answer": "1918",
+    "wrong": [
+      "1929",
+      "1897",
+      "1884"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8023",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Martin Luther King Jr. born?",
+    "answer": "1929",
+    "wrong": [
+      "1917",
+      "1918",
+      "1874"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8027",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Eleanor Roosevelt born?",
+    "answer": "1884",
+    "wrong": [
+      "1913",
+      "1874",
+      "1882"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q83396",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Abraham Lincoln born?",
+    "answer": "1809",
+    "wrong": [
+      "1819",
+      "1869",
+      "1820"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q91",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was Queen Victoria born?",
+    "answer": "1819",
+    "wrong": [
+      "1820",
+      "1869",
+      "1882"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q9439",
+    "license": "CC0"
+  },
+  {
+    "category": "history",
+    "prompt": "In what year was John F. Kennedy born?",
+    "answer": "1917",
+    "wrong": [
+      "1897",
+      "1884",
+      "1929"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q9696",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Silver?",
+    "answer": "47",
+    "wrong": [
+      "18",
+      "16",
+      "17"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1090",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Hydrogen?",
+    "answer": "1",
+    "wrong": [
+      "7",
+      "5",
+      "6"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q556",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Helium?",
+    "answer": "2",
+    "wrong": [
+      "6",
+      "7",
+      "8"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q560",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Lithium?",
+    "answer": "3",
+    "wrong": [
+      "7",
+      "9",
+      "2"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q568",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Beryllium?",
+    "answer": "4",
+    "wrong": [
+      "6",
+      "8",
+      "7"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q569",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Boron?",
+    "answer": "5",
+    "wrong": [
+      "7",
+      "8",
+      "6"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q618",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Carbon?",
+    "answer": "6",
+    "wrong": [
+      "8",
+      "7",
+      "2"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q623",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Nitrogen?",
+    "answer": "7",
+    "wrong": [
+      "4",
+      "8",
+      "10"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q627",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Oxygen?",
+    "answer": "8",
+    "wrong": [
+      "4",
+      "11",
+      "12"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q629",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Fluorine?",
+    "answer": "9",
+    "wrong": [
+      "8",
+      "7",
+      "12"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q650",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Neon?",
+    "answer": "10",
+    "wrong": [
+      "6",
+      "12",
+      "8"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q654",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Sodium?",
+    "answer": "11",
+    "wrong": [
+      "7",
+      "9",
+      "12"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q658",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Magnesium?",
+    "answer": "12",
+    "wrong": [
+      "8",
+      "16",
+      "15"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q660",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Aluminium?",
+    "answer": "13",
+    "wrong": [
+      "11",
+      "15",
+      "10"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q663",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Silicon?",
+    "answer": "14",
+    "wrong": [
+      "15",
+      "13",
+      "18"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q670",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Phosphorus?",
+    "answer": "15",
+    "wrong": [
+      "11",
+      "13",
+      "14"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q674",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Iron?",
+    "answer": "26",
+    "wrong": [
+      "29",
+      "17",
+      "20"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q677",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Sulfur?",
+    "answer": "16",
+    "wrong": [
+      "15",
+      "13",
+      "20"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q682",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Chlorine?",
+    "answer": "17",
+    "wrong": [
+      "19",
+      "14",
+      "15"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q688",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Argon?",
+    "answer": "18",
+    "wrong": [
+      "20",
+      "16",
+      "15"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q696",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Potassium?",
+    "answer": "19",
+    "wrong": [
+      "20",
+      "17",
+      "15"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q703",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Calcium?",
+    "answer": "20",
+    "wrong": [
+      "26",
+      "14",
+      "18"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q706",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Copper?",
+    "answer": "29",
+    "wrong": [
+      "19",
+      "17",
+      "18"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q753",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Gold?",
+    "answer": "79",
+    "wrong": [
+      "20",
+      "19",
+      "18"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q897",
+    "license": "CC0"
+  },
+  {
+    "category": "science",
+    "prompt": "What is the atomic number of Mercury (element)?",
+    "answer": "80",
+    "wrong": [
+      "47",
+      "19",
+      "17"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q925",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Rafael Nadal associated with?",
+    "answer": "tennis",
+    "wrong": [
+      "basketball",
+      "boxing",
+      "golf"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q10132",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Serena Williams associated with?",
+    "answer": "tennis",
+    "wrong": [
+      "road bicycle racing",
+      "basketball",
+      "boxing"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q11459",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Cristiano Ronaldo associated with?",
+    "answer": "association football",
+    "wrong": [
+      "American football",
+      "basketball",
+      "surfing"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q11571",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Usain Bolt associated with?",
+    "answer": "athletics",
+    "wrong": [
+      "basketball",
+      "tennis",
+      "surfing"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1189",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Roger Federer associated with?",
+    "answer": "tennis",
+    "wrong": [
+      "association football",
+      "basketball",
+      "surfing"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1426",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Wayne Gretzky associated with?",
+    "answer": "ice hockey",
+    "wrong": [
+      "golf",
+      "American football",
+      "basketball"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q209518",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Tadej Pogačar associated with?",
+    "answer": "road bicycle racing",
+    "wrong": [
+      "tennis",
+      "golf",
+      "surfing"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q26904312",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Sidney Crosby associated with?",
+    "answer": "ice hockey",
+    "wrong": [
+      "basketball",
+      "golf",
+      "tennis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q311280",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Tom Brady associated with?",
+    "answer": "American football",
+    "wrong": [
+      "basketball",
+      "ice hockey",
+      "athletics"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q313381",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Stephen Curry associated with?",
+    "answer": "basketball",
+    "wrong": [
+      "road bicycle racing",
+      "artistic gymnastics",
+      "surfing"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q352159",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Muhammad Ali associated with?",
+    "answer": "boxing",
+    "wrong": [
+      "athletics",
+      "ice hockey",
+      "basketball"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q36107",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is LeBron James associated with?",
+    "answer": "basketball",
+    "wrong": [
+      "American football",
+      "tennis",
+      "association football"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q36159",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Kelly Slater associated with?",
+    "answer": "surfing",
+    "wrong": [
+      "American football",
+      "road bicycle racing",
+      "artistic gymnastics"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q364406",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Lionel Messi associated with?",
+    "answer": "association football",
+    "wrong": [
+      "tennis",
+      "basketball",
+      "golf"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q615",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Simone Biles associated with?",
+    "answer": "artistic gymnastics",
+    "wrong": [
+      "surfing",
+      "basketball",
+      "golf"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q7520267",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Mike Tyson associated with?",
+    "answer": "boxing",
+    "wrong": [
+      "tennis",
+      "artistic gymnastics",
+      "basketball"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q79031",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Eliud Kipchoge associated with?",
+    "answer": "athletics",
+    "wrong": [
+      "surfing",
+      "ice hockey",
+      "association football"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q9124",
+    "license": "CC0"
+  },
+  {
+    "category": "sports",
+    "prompt": "Which sport is Jack Nicklaus associated with?",
+    "answer": "golf",
+    "wrong": [
+      "association football",
+      "road bicycle racing",
+      "basketball"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q9424",
+    "license": "CC0"
+  }
+]
