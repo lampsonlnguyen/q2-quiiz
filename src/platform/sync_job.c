@@ -19,6 +19,7 @@ int qz_wifi_connected(void){
     }
     fclose(f);return connected;
 }
+#ifdef QZ_EXPERIMENTAL_GAMEWIFI
 /* The firmware owns the radio and respects the user's Wi-Fi switch. */
 static int gamewifi_cap(void){
     FILE *f=fopen("/tmp/q2-addon.caps","r");if(!f)return 0;
@@ -30,7 +31,7 @@ void qz_wifi_release(int held){if(held)unlink(WIFI_HOLD);}
 int qz_wifi_acquire(atomic_int *cancel,atomic_int *connecting,int *held){
     *held=0;
     if(atomic_load(cancel))return 1;
-    if(!gamewifi_cap())return qz_wifi_connected()?0:-2;
+    if(!gamewifi_cap())return 0; /* Older firmware: try HTTPS directly. */
     char temp[]=WIFI_HOLD ".XXXXXX";
     int fd=mkstemp(temp);if(fd<0)return -2;
     char pid[32];int len=snprintf(pid,sizeof pid,"%ld\n",(long)getpid());
@@ -50,6 +51,16 @@ int qz_wifi_acquire(atomic_int *cancel,atomic_int *connecting,int *held){
     if(result){qz_wifi_release(*held);*held=0;}
     return result;
 }
+#else
+/* Wordle-style default: libcurl determines reachability, not /proc/net/wireless.
+ * Keep the experimental firmware interface disabled until tested on-device. */
+void qz_wifi_release(int held){(void)held;}
+int qz_wifi_acquire(atomic_int *cancel,atomic_int *connecting,int *held){
+    *held=0;
+    atomic_store(connecting,0);
+    return atomic_load(cancel)?1:0;
+}
+#endif
 static int cancelled(void *ctx){qz_sync_job *j=ctx;return atomic_load(&j->cancel);}
 static void progress(void *ctx,unsigned n,unsigned total){qz_sync_job *j=ctx;(void)total;atomic_store(&j->completed,n);}
 static void wd_progress(void *ctx,unsigned n,unsigned total){progress(ctx,25+n,25+total);}

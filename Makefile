@@ -27,6 +27,9 @@ check: quiz
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o build/offline-test tests/offline_check.c src/library/library.c src/engine/engine.c -lsqlite3
 	python3 tests/run_offline.py
 	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -c src/platform/sync_job.c -o build/sync-job-host.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -DQZ_EXPERIMENTAL_GAMEWIFI -c src/platform/sync_job.c -o build/sync-job-experimental-host.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -pthread -o build/network-job-test tests/network_job_check.c src/platform/sync_job.c src/platform/pack_job.c
+	./build/network-job-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o build/mb-test tests/mb_parse.c src/library/mb_parse.c
 	./build/mb-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -c src/library/sync.c -o build/sync-host.o
