@@ -1,0 +1,303 @@
+# era|template|English Wikipedia entity title|expected Wikidata label|display subject (optional)
+1600s|composer|L'Orfeo|Claudio Monteverdi
+1600s|composer|Dido and Aeneas|Henry Purcell
+1700s|composer|The Four Seasons (Vivaldi)|Antonio Vivaldi|The Four Seasons
+1700s|composer|Brandenburg Concertos|Johann Sebastian Bach
+1700s|composer|Messiah (Handel)|George Frideric Handel|Messiah
+1700s|composer|Water Music (Handel)|George Frideric Handel|Water Music
+1700s|composer|Eine kleine Nachtmusik|Wolfgang Amadeus Mozart
+1700s|composer|The Magic Flute|Wolfgang Amadeus Mozart
+1700s|composer|The Creation (Haydn)|Joseph Haydn|The Creation
+1700s|composer|Orfeo ed Euridice|Christoph Willibald Gluck
+1800s|composer|Für Elise|Ludwig van Beethoven|Fur Elise
+1800s|composer|Symphony No. 5 (Beethoven)|Ludwig van Beethoven|Beethoven's Fifth Symphony
+1800s|composer|The Nutcracker|Pyotr Ilyich Tchaikovsky
+1800s|composer|Swan Lake|Pyotr Ilyich Tchaikovsky
+1800s|composer|Carmen|Georges Bizet
+1800s|composer|The Barber of Seville|Gioachino Rossini
+1800s|composer|La traviata|Giuseppe Verdi
+1800s|composer|Ride of the Valkyries|Richard Wagner
+1800s|composer|The Blue Danube|Johann Strauss II
+1800s|composer|The Carnival of the Animals|Camille Saint-Saëns
+1800s|composer|Peer Gynt (Grieg)|Edvard Grieg|Peer Gynt
+1800s|composer|The Planets|Gustav Holst
+1900-49|composer|Clair de lune (Debussy)|Claude Debussy|Clair de Lune
+1900-49|composer|Boléro|Maurice Ravel|Bolero
+1900-49|composer|Rhapsody in Blue|George Gershwin
+1900-49|composer|The Rite of Spring|Igor Stravinsky
+1900-49|composer|Peter and the Wolf|Sergei Prokofiev
+1900-49|composer|Finlandia|Jean Sibelius
+1900-49|composer|Pomp and Circumstance Marches|Edward Elgar
+1900-49|composer|West Side Story|Leonard Bernstein
+1900-49|composer|Maple Leaf Rag|Scott Joplin
+1900-49|composer|The Entertainer (rag)|Scott Joplin|The Entertainer
+1900-49|performer|Strange Fruit|Billie Holiday
+1900-49|performer|Over the Rainbow|Judy Garland
+1950s|performer|Hound Dog (song)|Elvis Presley
+1950s|performer|Jailhouse Rock (song)|Elvis Presley|Jailhouse Rock
+1950s|performer|Johnny B. Goode|Chuck Berry
+1950s|performer|Tutti Frutti (song)|Little Richard|Tutti Frutti
+1950s|performer|Great Balls of Fire|Jerry Lee Lewis
+1950s|performer|Rock Around the Clock|Bill Haley & His Comets
+1950s|performer|That'll Be the Day|Buddy Holly
+1950s|album|Kind of Blue|Miles Davis
+1950s|album|Time Out (album)|Dave Brubeck Quartet|Time Out
+1950s|performer|La Bamba (song)|Ritchie Valens
+1950s|performer|Blue Suede Shoes|Carl Perkins
+1950s|performer|I Walk the Line|Johnny Cash
+1960s|performer|Hey Jude|The Beatles
+1960s|album|Abbey Road|The Beatles
+1960s|album|Pet Sounds|The Beach Boys
+1960s|performer|Good Vibrations|The Beach Boys
+1960s|performer|Like a Rolling Stone|Bob Dylan
+1960s|performer|Respect (song)|Aretha Franklin|Respect
+1960s|performer|My Girl (The Temptations song)|The Temptations|My Girl
+1960s|performer|I Got You (I Feel Good)|James Brown
+1960s|performer|Purple Haze|Jimi Hendrix Experience
+1960s|performer|Light My Fire|The Doors
+1960s|performer|The Sound of Silence|Simon & Garfunkel
+1960s|performer|What a Wonderful World|Louis Armstrong
+1960s|performer|The House of the Rising Sun|The Animals
+1960s|album|The Velvet Underground & Nico|The Velvet Underground
+1960s|performer|Space Oddity|David Bowie
+1960s|performer|Garota de Ipanema|Stan Getz
+1970s|performer|Bohemian Rhapsody|Queen
+1970s|album|A Night at the Opera (Queen album)|Queen|A Night at the Opera
+1970s|performer|Dancing Queen|ABBA
+1970s|performer|Waterloo (song)|ABBA|Waterloo
+1970s|album|Rumours (album)|Fleetwood Mac|Rumours
+1970s|album|The Dark Side of the Moon|Pink Floyd
+1970s|performer|Hotel California (song)|Eagles|Hotel California
+1970s|performer|Stairway to Heaven|Led Zeppelin
+1970s|performer|Imagine (John Lennon song)|John Lennon|Imagine
+1970s|performer|I Will Survive|Gloria Gaynor
+1970s|performer|Stayin' Alive|Bee Gees
+1970s|performer|September (Earth, Wind & Fire song)|Earth, Wind & Fire|September
+1970s|performer|No Woman, No Cry|Bob Marley and the Wailers
+1970s|album|Songs in the Key of Life|Stevie Wonder
+1970s|performer|Rocket Man (song)|Elton John|Rocket Man
+1970s|performer|Jolene (song)|Dolly Parton|Jolene
+1970s|performer|Piano Man (song)|Billy Joel|Piano Man
+1970s|album|London Calling|The Clash
+1970s|performer|Y.M.C.A. (song)|Village People|Y.M.C.A.
+1980s|album|Thriller (album)|Michael Jackson|Thriller
+1980s|performer|Billie Jean|Michael Jackson
+1980s|performer|Like a Virgin (song)|Madonna|Like a Virgin
+1980s|performer|Material Girl|Madonna
+1980s|album|Purple Rain (album)|Prince
+1980s|performer|When Doves Cry|Prince
+1980s|performer|Take On Me|a-ha
+1980s|performer|Sweet Dreams (Are Made of This)|Eurythmics
+1980s|performer|Girls Just Want to Have Fun|Cyndi Lauper
+1980s|performer|Never Gonna Give You Up|Rick Astley
+1980s|performer|Livin' on a Prayer|Bon Jovi
+1980s|performer|Sweet Child o' Mine|Guns N' Roses
+1980s|album|Back in Black|AC/DC
+1980s|performer|Africa (Toto song)|Toto|Africa
+1980s|album|The Joshua Tree|U2
+1980s|performer|Careless Whisper|George Michael
+1980s|performer|Wake Me Up Before You Go-Go|Wham!
+1980s|performer|I Wanna Dance with Somebody (Who Loves Me)|Whitney Houston
+1980s|performer|Beat It|Michael Jackson
+1980s|performer|The Final Countdown (song)|Europe|The Final Countdown
+1990s|album|Nevermind|Nirvana
+1990s|performer|Smells Like Teen Spirit|Nirvana
+1990s|performer|Wonderwall|Oasis
+1990s|performer|Wannabe (song)|Spice Girls|Wannabe
+1990s|performer|...Baby One More Time (song)|Britney Spears|Baby One More Time
+1990s|performer|I Want It That Way|Backstreet Boys
+1990s|performer|No Scrubs|TLC
+1990s|performer|My Heart Will Go On|Celine Dion
+1990s|performer|I Will Always Love You|Whitney Houston
+1990s|performer|Vogue (Madonna song)|Madonna|Vogue
+1990s|performer|Zombie (The Cranberries song)|The Cranberries|Zombie
+1990s|performer|Basket Case (song)|Green Day|Basket Case
+1990s|album|OK Computer|Radiohead
+1990s|album|The Miseducation of Lauryn Hill|Lauryn Hill
+1990s|performer|Gangsta's Paradise|Coolio
+1990s|performer|California Love|Tupac Shakur
+1990s|performer|Macarena (song)|Los del Río|Macarena
+1990s|performer|Livin' la Vida Loca|Ricky Martin
+1990s|performer|Torn (Ednaswap song)|Natalie Imbruglia|Torn
+2000s|performer|Crazy in Love|Beyoncé
+2000s|performer|Single Ladies (Put a Ring on It)|Beyoncé
+2000s|performer|Umbrella (song)|Rihanna|Umbrella
+2000s|performer|Poker Face (Lady Gaga song)|Lady Gaga|Poker Face
+2000s|performer|Bad Romance|Lady Gaga
+2000s|performer|Hips Don't Lie|Shakira
+2000s|performer|Lose Yourself|Eminem
+2000s|album|The Marshall Mathers LP|Eminem
+2000s|performer|Hey Ya!|Outkast
+2000s|performer|In the End (Linkin Park song)|Linkin Park|In the End
+2000s|album|Hybrid Theory|Linkin Park
+2000s|performer|Viva la Vida|Coldplay
+2000s|performer|Mr. Brightside|The Killers
+2000s|performer|Seven Nation Army|The White Stripes
+2000s|performer|Complicated (Avril Lavigne song)|Avril Lavigne|Complicated
+2000s|performer|Fireflies (Owl City song)|Owl City|Fireflies
+2000s|performer|Rehab (Amy Winehouse song)|Amy Winehouse|Rehab
+2000s|performer|Toxic (song)|Britney Spears|Toxic
+2000s|performer|Since U Been Gone|Kelly Clarkson
+2000s|performer|Clocks (song)|Coldplay|Clocks
+2010s|performer|Rolling in the Deep|Adele
+2010s|album|21 (Adele album)|Adele|21
+2010s|performer|Hello (Adele song)|Adele|Hello
+2010s|performer|Shake It Off|Taylor Swift
+2010s|album|1989 (album)|Taylor Swift|1989
+2010s|performer|Shape of You|Ed Sheeran
+2010s|performer|Get Lucky (Daft Punk song)|Daft Punk|Get Lucky
+2010s|album|Random Access Memories|Daft Punk
+2010s|performer|Happy (Pharrell Williams song)|Pharrell Williams|Happy
+2010s|performer|Gangnam Style|Psy
+2010s|performer|Despacito|Luis Fonsi
+2010s|performer|Waka Waka (This Time for Africa)|Shakira
+2010s|performer|Call Me Maybe|Carly Rae Jepsen
+2010s|performer|Royals (song)|Lorde|Royals
+2010s|performer|Bad Guy (Billie Eilish song)|Billie Eilish|Bad Guy
+2010s|performer|Blinding Lights|The Weeknd
+2010s|performer|Believer (Imagine Dragons song)|Imagine Dragons|Believer
+2010s|performer|Old Town Road|Lil Nas X
+2010s|performer|Havana (Camila Cabello song)|Camila Cabello|Havana
+2010s|performer|Thank U, Next (song)|Ariana Grande|Thank U, Next
+2020s|performer|Dynamite (BTS song)|BTS|Dynamite
+2020s|performer|Butter (song)|BTS|Butter
+2020s|performer|How You Like That|Blackpink
+2020s|performer|Drivers License (song)|Olivia Rodrigo|Drivers License
+2020s|album|Sour (album)|Olivia Rodrigo|Sour
+2020s|performer|As It Was|Harry Styles
+2020s|performer|Flowers (Miley Cyrus song)|Miley Cyrus|Flowers
+2020s|performer|Anti-Hero (song)|Taylor Swift|Anti-Hero
+2020s|performer|Levitating (song)|Dua Lipa|Levitating
+2020s|album|Future Nostalgia|Dua Lipa
+2020s|performer|Bad Habits (Ed Sheeran song)|Ed Sheeran|Bad Habits
+2020s|performer|Montero (Call Me by Your Name)|Lil Nas X
+2020s|performer|Espresso (song)|Sabrina Carpenter|Espresso
+2020s|performer|Good Luck, Babe!|Chappell Roan
+2020s|performer|Vampire (Olivia Rodrigo song)|Olivia Rodrigo|Vampire
+2020s|album|Un Verano Sin Ti|Bad Bunny
+2020s|performer|Kill Bill (SZA song)|SZA|Kill Bill
+2020s|performer|Texas Hold 'Em (song)|Beyoncé|Texas Hold 'Em
+2020s|album|Renaissance (Beyoncé album)|Beyoncé|Renaissance
+2020s|performer|Water (Tyla song)|Tyla|Water
+global|country|ABBA|Sweden
+global|country|BTS|South Korea
+global|country|Blackpink|South Korea
+global|country|Daft Punk|France
+global|country|a-ha|Norway
+global|country|AC/DC|Australia
+global|country|Scorpions (band)|Germany|Scorpions
+global|country|U2|Ireland
+global|country|The Cranberries|Ireland
+global|country|Maneskin|Italy
+global|country|Rammstein|Germany
+global|country|The Beatles|United Kingdom
+global|country|Queen (band)|United Kingdom|Queen
+global|country|The Beach Boys|United States
+global|country|Nirvana (band)|United States|Nirvana
+global|instrument|Yo-Yo Ma|cello
+global|instrument|Louis Armstrong|trumpet
+global|instrument|Miles Davis|trumpet
+global|instrument|John Coltrane|saxophone
+global|instrument|Charlie Parker|saxophone
+global|instrument|Jimi Hendrix|guitar
+global|instrument|B. B. King|guitar
+global|instrument|Ravi Shankar|sitar
+global|instrument|Nina Simone|piano
+global|instrument|Duke Ellington|piano
+global|instrument|Stevie Wonder|harmonica
+global|instrument|Ringo Starr|drum kit
+global|instrument|Evelyn Glennie|percussion instrument
+global|instrument|Itzhak Perlman|violin
+global|instrument|Niccolò Paganini|violin|Niccolo Paganini
+global|instrument|Franz Liszt|piano
+global|instrument|Jean-Michel Jarre|synthesizer
+global|instrument|Carlos Santana|guitar
+global|instrument|Kenny G|saxophone
+global|instrument|Herbie Hancock|piano
+global|member|Freddie Mercury|Queen
+global|member|John Lennon|The Beatles
+global|member|Paul McCartney|The Beatles
+global|member|George Harrison|The Beatles
+global|member|Ringo Starr|The Beatles
+global|member|Bono|U2
+global|member|Sting (musician)|The Police|Sting
+global|member|Phil Collins|Genesis
+global|member|Stevie Nicks|Fleetwood Mac
+global|member|Kurt Cobain|Nirvana
+global|member|Dave Grohl|Foo Fighters
+global|member|Beyoncé|Destiny's Child
+global|member|Harry Styles|One Direction
+global|member|Justin Timberlake|NSYNC
+global|member|Nick Jonas|Jonas Brothers
+global|member|Geri Halliwell|Spice Girls
+global|member|Diana Ross|The Supremes
+global|member|Ozzy Osbourne|Black Sabbath
+global|member|Brian May|Queen
+global|member|Roger Waters|Pink Floyd
+global|member|David Gilmour|Pink Floyd
+global|member|John Deacon|Queen
+global|member|Liam Gallagher|Oasis
+global|member|Noel Gallagher|Oasis
+global|member|Chris Martin|Coldplay
+global|member|Eddie Vedder|Pearl Jam
+global|member|Jin (singer)|BTS|Jin
+global|member|Lisa (rapper)|Blackpink|Lisa
+global|member|Agnetha Fältskog|ABBA|Agnetha Faltskog
+global|member|Barry Gibb|Bee Gees
+global|citizen|Shakira|Colombia
+global|citizen|Ricky Martin|United States
+global|citizen|Celine Dion|Canada
+global|citizen|Bob Marley|Jamaica
+global|citizen|Fela Kuti|Nigeria
+global|citizen|Burna Boy|Nigeria
+global|citizen|Tyla (South African singer)|South Africa|Tyla
+global|citizen|Psy|South Korea
+global|citizen|Ed Sheeran|United Kingdom
+global|citizen|Adele|United Kingdom
+global|citizen|Kylie Minogue|Australia
+global|citizen|Björk|Iceland|Bjork
+global|citizen|Enya|Ireland
+global|citizen|Andrea Bocelli|Italy
+global|citizen|Stromae|Belgium
+global|citizen|Angélique Kidjo|Benin|Angelique Kidjo
+global|citizen|Miriam Makeba|South Africa
+global|citizen|Ravi Shankar|India
+global|citizen|Lata Mangeshkar|India
+global|citizen|A. R. Rahman|India
+global|citizen|Youssou N'Dour|Senegal
+global|citizen|Luis Miguel|Mexico
+global|citizen|Caetano Veloso|Brazil
+global|citizen|Gilberto Gil|Brazil
+global|citizen|Utada Hikaru|Japan
+global|citizen|Jay Chou|Taiwan
+global|citizen|Teresa Teng|Taiwan
+global|citizen|Sơn Tùng M-TP|Vietnam|Son Tung M-TP
+global|citizen|Mỹ Tâm|Vietnam|My Tam
+global|citizen|Faye Wong|China
+global|citizen|Umm Kulthum|Egypt
+global|citizen|Fairuz|Lebanon
+global|citizen|Amália Rodrigues|Portugal|Amalia Rodrigues
+global|citizen|Julio Iglesias|Spain
+global|citizen|Édith Piaf|France|Edith Piaf
+global|citizen|Nana Mouskouri|Greece
+global|citizen|Nusrat Fateh Ali Khan|Pakistan
+global|citizen|Yuna (singer)|Malaysia|Yuna
+global|citizen|Regine Velasquez|Philippines
+global|citizen|Agnez Mo|Indonesia
+global|composer|Super Mario Bros. (soundtrack)|Koji Kondo|Super Mario Bros. music
+global|composer|The Legend of Zelda (soundtrack)|Koji Kondo|The Legend of Zelda music
+global|composer|The Imperial March|John Williams
+global|composer|Star Wars (Main Title)|John Williams
+global|composer|The Good, the Bad and the Ugly (soundtrack)|Ennio Morricone|The Good, the Bad and the Ugly soundtrack
+global|composer|The Lion King (soundtrack)|Hans Zimmer|The Lion King soundtrack
+global|composer|Jurassic Park (soundtrack)|John Williams|Jurassic Park soundtrack
+global|composer|Pirates of the Caribbean: The Curse of the Black Pearl (soundtrack)|Klaus Badelt|Pirates of the Caribbean soundtrack
+global|composer|Interstellar (soundtrack)|Hans Zimmer|Interstellar soundtrack
+global|composer|The Lord of the Rings: The Fellowship of the Ring (soundtrack)|Howard Shore|The Fellowship of the Ring soundtrack
+global|composer|The Pink Panther Theme|Henry Mancini
+global|composer|Mission: Impossible Theme|Lalo Schifrin
+global|composer|James Bond Theme|Monty Norman
+global|composer|The Simpsons Theme|Danny Elfman
+global|composer|Chariots of Fire (instrumental)|Vangelis|Chariots of Fire
+global|composer|Final Fantasy VII (soundtrack)|Nobuo Uematsu|Final Fantasy VII music
+global|composer|Spirited Away (soundtrack)|Joe Hisaishi|Spirited Away soundtrack
