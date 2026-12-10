@@ -205,7 +205,7 @@ def api(**params):
             with urllib.request.urlopen(req, timeout=45) as response:
                 raw = response.read(8 * 1024 * 1024 + 1)
             if len(raw) > 8 * 1024 * 1024:
-                raise ValueError("Wikidata response too large")
+                raise OverflowError("Wikidata response too large")
             data = json.loads(raw)
             if "error" in data:
                 raise ValueError(str(data["error"]))
@@ -216,6 +216,24 @@ def api(**params):
                 raise
             print("Wikidata retry:", err, flush=True)
             time.sleep(2 ** attempt)
+
+def subject_entities(titles):
+    """Bound each request; subdivide oversized entities rather than retrying them."""
+    result = {}
+    def fetch(chunk):
+        try:
+            result.update(api(sites="enwiki", titles="|".join(chunk),
+                              props="claims|sitelinks", redirects="yes"))
+        except OverflowError:
+            if len(chunk) == 1:
+                print("Skipping oversized Wikidata entity:", chunk[0], flush=True)
+                return
+            middle = len(chunk) // 2
+            fetch(chunk[:middle])
+            fetch(chunk[middle:])
+    for start in range(0, len(titles), 5):
+        fetch(titles[start:start + 5])
+    return result
 
 def snaks(entity, prop):
     statements = [x for x in entity.get("claims", {}).get(prop, []) if x.get("rank") != "deprecated"]
@@ -237,7 +255,7 @@ def main():
     selected = {}
     for category, (prop, template, kind, raw) in CATEGORIES.items():
         subjects = dict(line.split("|", 1) for line in raw.strip().splitlines())
-        entities = api(sites="enwiki", titles="|".join(subjects), props="claims|sitelinks", redirects="yes")
+        entities = subject_entities(list(subjects))
         pending = []
         ids = set()
         for qid, entity in entities.items():
