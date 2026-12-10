@@ -166,7 +166,8 @@ qz_status qz_builtin_music_question(qz_rng *r,const uint64_t *exclude,size_t cou
 }
 
 /* Separate read-only cache. No network access from gameplay. */
-static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz_question *out){
+qz_status qz_synced_music_question(qz_rng *r,const uint64_t *exclude,size_t count,qz_question *out){
+    if(!r||!out||(count&&!exclude))return QZ_INVALID;
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL; qz_status result=QZ_IO;
     const char *path=getenv("QUIIZ_FACTS");
     if(!path||!*path)path="/mnt/mmc/.quiiz/musicbrainz.db";
@@ -252,9 +253,9 @@ qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_
         /* Mix public facts with synced library-artist facts. A missing,
          * unreadable or exhausted cache must never block the built-in bank. */
         int builtin_first=qz_random(r,2)==0;
-        qz_status rc=builtin_first?qz_builtin_music_question(r,exclude,count,out):fact_question(r,exclude,count,out);
+        qz_status rc=builtin_first?qz_builtin_music_question(r,exclude,count,out):qz_synced_music_question(r,exclude,count,out);
         if(rc==QZ_OK)return rc;
-        return builtin_first?fact_question(r,exclude,count,out):qz_builtin_music_question(r,exclude,count,out);
+        return builtin_first?qz_synced_music_question(r,exclude,count,out):qz_builtin_music_question(r,exclude,count,out);
     }
     if(!c)return QZ_UNAVAILABLE;
     if(kind==QZ_TITLE||kind==QZ_AUDIO_ARTIST||kind==QZ_AUDIO_ALBUM||kind==QZ_COVER)return audio_question(c,r,kind,exclude,count,out);

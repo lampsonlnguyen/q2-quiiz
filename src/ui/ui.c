@@ -152,10 +152,10 @@ static const qz_kind mix_kinds[]={QZ_TITLE,QZ_ARTIST,QZ_AUDIO_ARTIST,QZ_ALBUM,QZ
 #define MIX_COUNT (sizeof mix_kinds/sizeof mix_kinds[0])
 static qz_status mix_question(qz_ui *u){
     qz_status s=QZ_EMPTY;
-    /* Roughly one in four mixed questions draws from the generic bank,
-     * even for a large library. Avoid consecutive music trivia when other
-     * categories work, but never sacrifice the ability to finish a round. */
-    if(u->mix_last!=QZ_FACT&&qz_random(&u->rng,4)==0){
+    /* One-in-twenty opportunity for the built-in bank, with no adjacent
+     * Music Trivia when other categories are available. The normal fact
+     * category uses synced facts only, avoiding a second built-in lottery. */
+    if(u->mix_last!=QZ_FACT&&qz_random(&u->rng,20)==0){
         s=qz_builtin_music_question(&u->rng,u->ids,u->seen_count,&u->question);
         if(s==QZ_OK){u->kind=u->mix_last=QZ_FACT;return s;}
     }
@@ -163,9 +163,13 @@ static qz_status mix_question(qz_ui *u){
         unsigned avail[MIX_COUNT],n=0;
         for(unsigned i=0;i<MIX_COUNT;i++)if(!(u->mix_off&(1u<<i))&&mix_kinds[i]!=u->mix_last)avail[n++]=i;
         if(!n)for(unsigned i=0;i<MIX_COUNT;i++)if(!(u->mix_off&(1u<<i)))avail[n++]=i;
-        if(!n)return s;
+        if(!n){
+            s=qz_builtin_music_question(&u->rng,u->ids,u->seen_count,&u->question);
+            if(s==QZ_OK)u->kind=u->mix_last=QZ_FACT;
+            return s;
+        }
         unsigned pick=avail[qz_random(&u->rng,n)];
-        s=qz_catalog_question(u->catalog,&u->rng,mix_kinds[pick],u->ids,u->seen_count,&u->question);
+        s=mix_kinds[pick]==QZ_FACT?qz_synced_music_question(&u->rng,u->ids,u->seen_count,&u->question):qz_catalog_question(u->catalog,&u->rng,mix_kinds[pick],u->ids,u->seen_count,&u->question);
         if(s==QZ_OK){u->kind=mix_kinds[pick];u->mix_last=u->kind;return s;}
         if(s==QZ_BUSY)return s;
         u->mix_off|=1u<<pick;

@@ -2,7 +2,9 @@
 #include <assert.h>
 #include <string.h>
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind k,const uint64_t *x,size_t n,qz_question *q){(void)c;(void)r;(void)k;(void)x;*q=(qz_question){.id=n+1,.correct=1};return QZ_OK;}
-qz_status qz_builtin_music_question(qz_rng *r,const uint64_t *x,size_t n,qz_question *q){return qz_catalog_question(NULL,r,QZ_FACT,x,n,q);}
+static unsigned builtin_calls;
+qz_status qz_builtin_music_question(qz_rng *r,const uint64_t *x,size_t n,qz_question *q){builtin_calls++;return qz_catalog_question(NULL,r,QZ_FACT,x,n,q);}
+qz_status qz_synced_music_question(qz_rng *r,const uint64_t *x,size_t n,qz_question *q){return qz_catalog_question(NULL,r,QZ_FACT,x,n,q);}
 int main(void){
     qz_ui u;int dummy;
     qz_ui_init(&u,(qz_catalog *)&dummy,1);
@@ -143,5 +145,20 @@ int main(void){
     qz_ui_input(&u,"k u 218",50);qz_ui_input(&u,"k u 218",51);assert(u.view==UI_RESULT);
     qz_ui_input(&u,"k u 218",52);assert(u.view==UI_HOME);
     qz_ui_input(&u,"k u 170",53);assert(u.quit);
+    /* With all ordinary sources available, generic questions must remain
+     * near five percent over many deterministic rounds, not enter twice. */
+    builtin_calls=0;
+    for(unsigned seed=1;seed<=500;seed++){
+        qz_ui_init(&u,(qz_catalog *)&dummy,seed*UINT64_C(0x9e3779b97f4a7c15));
+        u.view=UI_HOME;u.round_length=20;u.variety=0;
+        qz_ui_input(&u,"k u 218",0);
+        for(unsigned i=0;i<20;i++){
+            assert(u.view==UI_QUESTION);qz_ui_media_ready(&u,i*3+1);
+            u.selected=u.question.correct;qz_ui_input(&u,"k u 218",i*3+2);
+            assert(u.view==UI_FEEDBACK);qz_ui_input(&u,"k u 218",i*3+3);
+        }
+        assert(u.view==UI_RESULT);
+    }
+    assert(builtin_calls>=300&&builtin_calls<=650);
     return 0;
 }
