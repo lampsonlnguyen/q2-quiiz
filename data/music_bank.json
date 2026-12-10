@@ -1,0 +1,3278 @@
+[
+  {
+    "id": 15968767605788808995,
+    "era": "1600s",
+    "kind": "composer",
+    "prompt": "Who composed the music for L'Orfeo?",
+    "answer": "Claudio Monteverdi",
+    "wrong": [
+      "Henry Purcell",
+      "Antonio Vivaldi",
+      "Igor Stravinsky"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q724008",
+    "license": "CC0"
+  },
+  {
+    "id": 15265100520250742440,
+    "era": "1600s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Dido and Aeneas?",
+    "answer": "Henry Purcell",
+    "wrong": [
+      "Georges Bizet",
+      "Henry Mancini",
+      "Igor Stravinsky"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q746646",
+    "license": "CC0"
+  },
+  {
+    "id": 15128781336261616817,
+    "era": "1700s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Four Seasons?",
+    "answer": "Antonio Vivaldi",
+    "wrong": [
+      "Giuseppe Verdi",
+      "George Gershwin",
+      "Claude Debussy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12016",
+    "license": "CC0"
+  },
+  {
+    "id": 15923102181887216542,
+    "era": "1700s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Eine kleine Nachtmusik?",
+    "answer": "Wolfgang Amadeus Mozart",
+    "wrong": [
+      "Igor Stravinsky",
+      "Henry Mancini",
+      "George Frideric Handel"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12025",
+    "license": "CC0"
+  },
+  {
+    "id": 15086300563788183755,
+    "era": "1700s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Creation?",
+    "answer": "Joseph Haydn",
+    "wrong": [
+      "Leonard Bernstein",
+      "Monty Norman",
+      "Edward Elgar"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q163138",
+    "license": "CC0"
+  },
+  {
+    "id": 15319962975578507909,
+    "era": "1700s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Messiah?",
+    "answer": "George Frideric Handel",
+    "wrong": [
+      "Joseph Haydn",
+      "Monty Norman",
+      "Antonio Vivaldi"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q207732",
+    "license": "CC0"
+  },
+  {
+    "id": 15425104845353029160,
+    "era": "1700s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Brandenburg Concertos?",
+    "answer": "Johann Sebastian Bach",
+    "wrong": [
+      "Henry Mancini",
+      "Claudio Monteverdi",
+      "Claude Debussy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q208224",
+    "license": "CC0"
+  },
+  {
+    "id": 15872689498901225907,
+    "era": "1700s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Magic Flute?",
+    "answer": "Wolfgang Amadeus Mozart",
+    "wrong": [
+      "Giuseppe Verdi",
+      "Jean Sibelius",
+      "Henry Mancini"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q5064",
+    "license": "CC0"
+  },
+  {
+    "id": 15814097288830671280,
+    "era": "1700s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Orfeo ed Euridice?",
+    "answer": "Christoph Willibald Gluck",
+    "wrong": [
+      "Gustav Holst",
+      "Ludwig van Beethoven",
+      "Danny Elfman"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q723776",
+    "license": "CC0"
+  },
+  {
+    "id": 15640989251988204327,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Fur Elise?",
+    "answer": "Ludwig van Beethoven",
+    "wrong": [
+      "Henry Purcell",
+      "Gustav Holst",
+      "Maurice Ravel"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q11980",
+    "license": "CC0"
+  },
+  {
+    "id": 15517904653738338115,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Ride of the Valkyries?",
+    "answer": "Richard Wagner",
+    "wrong": [
+      "Gustav Holst",
+      "Antonio Vivaldi",
+      "Edward Elgar"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1464243",
+    "license": "CC0"
+  },
+  {
+    "id": 15761142949733589776,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Peer Gynt?",
+    "answer": "Edvard Grieg",
+    "wrong": [
+      "Claudio Monteverdi",
+      "Johann Strauss II",
+      "Henry Mancini"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q14912776",
+    "license": "CC0"
+  },
+  {
+    "id": 15074106079501840932,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Carmen?",
+    "answer": "Georges Bizet",
+    "wrong": [
+      "Claude Debussy",
+      "Antonio Vivaldi",
+      "Edvard Grieg"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q185968",
+    "license": "CC0"
+  },
+  {
+    "id": 15907727748732253115,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for La traviata?",
+    "answer": "Giuseppe Verdi",
+    "wrong": [
+      "Igor Stravinsky",
+      "Henry Purcell",
+      "Wolfgang Amadeus Mozart"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q186162",
+    "license": "CC0"
+  },
+  {
+    "id": 15361422104112279242,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Beethoven's Fifth Symphony?",
+    "answer": "Ludwig van Beethoven",
+    "wrong": [
+      "Edvard Grieg",
+      "Jean Sibelius",
+      "Georges Bizet"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q188709",
+    "license": "CC0"
+  },
+  {
+    "id": 15998655587396684954,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Nutcracker?",
+    "answer": "Pyotr Ilyich Tchaikovsky",
+    "wrong": [
+      "Ennio Morricone",
+      "Edward Elgar",
+      "Richard Wagner"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q193705",
+    "license": "CC0"
+  },
+  {
+    "id": 15030639497334982828,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for Swan Lake?",
+    "answer": "Pyotr Ilyich Tchaikovsky",
+    "wrong": [
+      "George Frideric Handel",
+      "Richard Wagner",
+      "George Gershwin"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q199786",
+    "license": "CC0"
+  },
+  {
+    "id": 15058790764592338226,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Barber of Seville?",
+    "answer": "Gioachino Rossini",
+    "wrong": [
+      "Leonard Bernstein",
+      "Edward Elgar",
+      "Camille Saint-Saëns"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q208659",
+    "license": "CC0"
+  },
+  {
+    "id": 15170112870018326638,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Planets?",
+    "answer": "Gustav Holst",
+    "wrong": [
+      "Scott Joplin",
+      "Richard Wagner",
+      "Jean Sibelius"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q303508",
+    "license": "CC0"
+  },
+  {
+    "id": 15605819694930720950,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Blue Danube?",
+    "answer": "Johann Strauss II",
+    "wrong": [
+      "Georges Bizet",
+      "Joseph Haydn",
+      "Leonard Bernstein"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q482621",
+    "license": "CC0"
+  },
+  {
+    "id": 15242240699574870956,
+    "era": "1800s",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Carnival of the Animals?",
+    "answer": "Camille Saint-Saëns",
+    "wrong": [
+      "Christoph Willibald Gluck",
+      "George Frideric Handel",
+      "Georges Bizet"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q941724",
+    "license": "CC0"
+  },
+  {
+    "id": 15434180664581175010,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for Pomp and Circumstance Marches?",
+    "answer": "Edward Elgar",
+    "wrong": [
+      "Henry Purcell",
+      "John Williams",
+      "Joseph Haydn"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1141118",
+    "license": "CC0"
+  },
+  {
+    "id": 15664679407051041372,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Rite of Spring?",
+    "answer": "Igor Stravinsky",
+    "wrong": [
+      "George Gershwin",
+      "Wolfgang Amadeus Mozart",
+      "Claudio Monteverdi"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q206015",
+    "license": "CC0"
+  },
+  {
+    "id": 15316499433428047416,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for Maple Leaf Rag?",
+    "answer": "Scott Joplin",
+    "wrong": [
+      "Antonio Vivaldi",
+      "Richard Wagner",
+      "Pyotr Ilyich Tchaikovsky"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q277463",
+    "license": "CC0"
+  },
+  {
+    "id": 15085629026226050702,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for Clair de Lune?",
+    "answer": "Claude Debussy",
+    "wrong": [
+      "Edward Elgar",
+      "Pyotr Ilyich Tchaikovsky",
+      "Georges Bizet"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q29117946",
+    "license": "CC0"
+  },
+  {
+    "id": 15129965963353453738,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for Bolero?",
+    "answer": "Maurice Ravel",
+    "wrong": [
+      "Giuseppe Verdi",
+      "John Williams",
+      "George Gershwin"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q327331",
+    "license": "CC0"
+  },
+  {
+    "id": 15023703186310717991,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for Finlandia?",
+    "answer": "Jean Sibelius",
+    "wrong": [
+      "Igor Stravinsky",
+      "Giuseppe Verdi",
+      "Claude Debussy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q644152",
+    "license": "CC0"
+  },
+  {
+    "id": 15405468044466174893,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for West Side Story?",
+    "answer": "Leonard Bernstein",
+    "wrong": [
+      "Claudio Monteverdi",
+      "Giuseppe Verdi",
+      "Ludwig van Beethoven"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q669010",
+    "license": "CC0"
+  },
+  {
+    "id": 15008603780202391968,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for Peter and the Wolf?",
+    "answer": "Sergei Prokofiev",
+    "wrong": [
+      "Edward Elgar",
+      "Henry Mancini",
+      "Monty Norman"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q677403",
+    "license": "CC0"
+  },
+  {
+    "id": 15657653119526443055,
+    "era": "1900-49",
+    "kind": "composer",
+    "prompt": "Who composed the music for Rhapsody in Blue?",
+    "answer": "George Gershwin",
+    "wrong": [
+      "Christoph Willibald Gluck",
+      "Monty Norman",
+      "Ludwig van Beethoven"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q722599",
+    "license": "CC0"
+  },
+  {
+    "id": 15273329208014621822,
+    "era": "1900-49",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Over the Rainbow?",
+    "answer": "Judy Garland",
+    "wrong": [
+      "Pink Floyd",
+      "Linkin Park",
+      "Guns N' Roses"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q161402",
+    "license": "CC0"
+  },
+  {
+    "id": 16068154293675322056,
+    "era": "1950s",
+    "kind": "album",
+    "prompt": "Which act released the album Kind of Blue?",
+    "answer": "Miles Davis",
+    "wrong": [
+      "Avril Lavigne",
+      "Imagine Dragons",
+      "Outkast"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q283221",
+    "license": "CC0"
+  },
+  {
+    "id": 15505760266990233372,
+    "era": "1950s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Great Balls of Fire?",
+    "answer": "Jerry Lee Lewis",
+    "wrong": [
+      "Chuck Berry",
+      "Michael Jackson",
+      "Shakira"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1028032",
+    "license": "CC0"
+  },
+  {
+    "id": 15505038151820728360,
+    "era": "1950s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Jailhouse Rock?",
+    "answer": "Elvis Presley",
+    "wrong": [
+      "Backstreet Boys",
+      "Queen",
+      "Britney Spears"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1353423",
+    "license": "CC0"
+  },
+  {
+    "id": 16116969421895445824,
+    "era": "1950s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Rock Around the Clock?",
+    "answer": "Bill Haley & His Comets",
+    "wrong": [
+      "Prince",
+      "Wham!",
+      "Simon & Garfunkel"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q552098",
+    "license": "CC0"
+  },
+  {
+    "id": 15952258999050552398,
+    "era": "1950s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Blue Suede Shoes?",
+    "answer": "Carl Perkins",
+    "wrong": [
+      "Nirvana",
+      "Kelly Clarkson",
+      "Queen"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q885912",
+    "license": "CC0"
+  },
+  {
+    "id": 15217770482240268712,
+    "era": "1950s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Johnny B. Goode?",
+    "answer": "Chuck Berry",
+    "wrong": [
+      "Taylor Swift",
+      "Bon Jovi",
+      "Simon & Garfunkel"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q931481",
+    "license": "CC0"
+  },
+  {
+    "id": 15153669459360045065,
+    "era": "1960s",
+    "kind": "album",
+    "prompt": "Which act released the album Abbey Road?",
+    "answer": "The Beatles",
+    "wrong": [
+      "Bob Dylan",
+      "Linkin Park",
+      "Green Day"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q173643",
+    "license": "CC0"
+  },
+  {
+    "id": 15968377971060535830,
+    "era": "1960s",
+    "kind": "album",
+    "prompt": "Which act released the album Pet Sounds?",
+    "answer": "The Beach Boys",
+    "wrong": [
+      "Olivia Rodrigo",
+      "Bob Marley and the Wailers",
+      "Blackpink"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q212863",
+    "license": "CC0"
+  },
+  {
+    "id": 15888994599740874508,
+    "era": "1960s",
+    "kind": "album",
+    "prompt": "Which act released the album The Velvet Underground & Nico?",
+    "answer": "The Velvet Underground",
+    "wrong": [
+      "Bon Jovi",
+      "Kelly Clarkson",
+      "Lorde"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q259667",
+    "license": "CC0"
+  },
+  {
+    "id": 15523393668095379715,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing My Girl?",
+    "answer": "The Temptations",
+    "wrong": [
+      "The Velvet Underground",
+      "Shakira",
+      "Ed Sheeran"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1541182",
+    "license": "CC0"
+  },
+  {
+    "id": 15285240306870447735,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Like a Rolling Stone?",
+    "answer": "Bob Dylan",
+    "wrong": [
+      "Eminem",
+      "Lorde",
+      "Green Day"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q214430",
+    "license": "CC0"
+  },
+  {
+    "id": 16099388514817642663,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing I Got You (I Feel Good)?",
+    "answer": "James Brown",
+    "wrong": [
+      "Taylor Swift",
+      "Guns N' Roses",
+      "The Temptations"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q428251",
+    "license": "CC0"
+  },
+  {
+    "id": 16042207131905091241,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing The House of the Rising Sun?",
+    "answer": "The Animals",
+    "wrong": [
+      "Bon Jovi",
+      "The Velvet Underground",
+      "Nirvana"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q478928",
+    "license": "CC0"
+  },
+  {
+    "id": 15997852722301641015,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Light My Fire?",
+    "answer": "The Doors",
+    "wrong": [
+      "Britney Spears",
+      "Sabrina Carpenter",
+      "The Clash"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q580010",
+    "license": "CC0"
+  },
+  {
+    "id": 15482206397210713501,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Space Oddity?",
+    "answer": "David Bowie",
+    "wrong": [
+      "Oasis",
+      "Wham!",
+      "George Michael"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q581952",
+    "license": "CC0"
+  },
+  {
+    "id": 15056027452596023523,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Hey Jude?",
+    "answer": "The Beatles",
+    "wrong": [
+      "Oasis",
+      "The Cranberries",
+      "Guns N' Roses"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q607742",
+    "license": "CC0"
+  },
+  {
+    "id": 16110652209994841540,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Good Vibrations?",
+    "answer": "The Beach Boys",
+    "wrong": [
+      "Simon & Garfunkel",
+      "Elton John",
+      "Michael Jackson"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q842176",
+    "license": "CC0"
+  },
+  {
+    "id": 15628769787081953014,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing The Sound of Silence?",
+    "answer": "Simon & Garfunkel",
+    "wrong": [
+      "The Temptations",
+      "Louis Armstrong",
+      "a-ha"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q922139",
+    "license": "CC0"
+  },
+  {
+    "id": 15821650558503905626,
+    "era": "1960s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing What a Wonderful World?",
+    "answer": "Louis Armstrong",
+    "wrong": [
+      "Lil Nas X",
+      "Eminem",
+      "Europe"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q944632",
+    "license": "CC0"
+  },
+  {
+    "id": 15996472873153351330,
+    "era": "1970s",
+    "kind": "album",
+    "prompt": "Which act released the album The Dark Side of the Moon?",
+    "answer": "Pink Floyd",
+    "wrong": [
+      "Outkast",
+      "TLC",
+      "Bill Haley & His Comets"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q150901",
+    "license": "CC0"
+  },
+  {
+    "id": 15826385720884039229,
+    "era": "1970s",
+    "kind": "album",
+    "prompt": "Which act released the album London Calling?",
+    "answer": "The Clash",
+    "wrong": [
+      "Daft Punk",
+      "TLC",
+      "Green Day"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q19003",
+    "license": "CC0"
+  },
+  {
+    "id": 15707730993557000941,
+    "era": "1970s",
+    "kind": "album",
+    "prompt": "Which act released the album A Night at the Opera?",
+    "answer": "Queen",
+    "wrong": [
+      "Eminem",
+      "Judy Garland",
+      "Guns N' Roses"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q193477",
+    "license": "CC0"
+  },
+  {
+    "id": 15775707953153692976,
+    "era": "1970s",
+    "kind": "album",
+    "prompt": "Which act released the album Rumours?",
+    "answer": "Fleetwood Mac",
+    "wrong": [
+      "The Animals",
+      "TLC",
+      "The Velvet Underground"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q695405",
+    "license": "CC0"
+  },
+  {
+    "id": 15739789235118140688,
+    "era": "1970s",
+    "kind": "album",
+    "prompt": "Which act released the album Songs in the Key of Life?",
+    "answer": "Stevie Wonder",
+    "wrong": [
+      "Blackpink",
+      "George Michael",
+      "Queen"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q845040",
+    "license": "CC0"
+  },
+  {
+    "id": 15852711468781658719,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing I Will Survive?",
+    "answer": "Gloria Gaynor",
+    "wrong": [
+      "The Velvet Underground",
+      "The Killers",
+      "Europe"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1067670",
+    "license": "CC0"
+  },
+  {
+    "id": 15567127596261089724,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Stayin' Alive?",
+    "answer": "Bee Gees",
+    "wrong": [
+      "Guns N' Roses",
+      "The Cranberries",
+      "The Beach Boys"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1352181",
+    "license": "CC0"
+  },
+  {
+    "id": 15759400728968302682,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Bohemian Rhapsody?",
+    "answer": "Queen",
+    "wrong": [
+      "James Brown",
+      "Chuck Berry",
+      "Ed Sheeran"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q187745",
+    "license": "CC0"
+  },
+  {
+    "id": 15428018987110545054,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Stairway to Heaven?",
+    "answer": "Led Zeppelin",
+    "wrong": [
+      "Bob Dylan",
+      "Fleetwood Mac",
+      "Psy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q192023",
+    "license": "CC0"
+  },
+  {
+    "id": 15051099789476308704,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Waterloo?",
+    "answer": "ABBA",
+    "wrong": [
+      "The Velvet Underground",
+      "Miles Davis",
+      "Elvis Presley"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q32503",
+    "license": "CC0"
+  },
+  {
+    "id": 15849275008213346644,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing No Woman, No Cry?",
+    "answer": "Bob Marley and the Wailers",
+    "wrong": [
+      "Rihanna",
+      "Jerry Lee Lewis",
+      "Pink Floyd"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q497506",
+    "license": "CC0"
+  },
+  {
+    "id": 15834334894467198661,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Rocket Man?",
+    "answer": "Elton John",
+    "wrong": [
+      "TLC",
+      "Gloria Gaynor",
+      "The Killers"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q56070897",
+    "license": "CC0"
+  },
+  {
+    "id": 15107286642028685850,
+    "era": "1970s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Y.M.C.A.?",
+    "answer": "Village People",
+    "wrong": [
+      "Chuck Berry",
+      "Lil Nas X",
+      "Gloria Gaynor"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q592696",
+    "license": "CC0"
+  },
+  {
+    "id": 15785253891619059805,
+    "era": "1980s",
+    "kind": "album",
+    "prompt": "Which act released the album The Joshua Tree?",
+    "answer": "U2",
+    "wrong": [
+      "Pink Floyd",
+      "Carl Perkins",
+      "Lil Nas X"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q152873",
+    "license": "CC0"
+  },
+  {
+    "id": 15948483965660851573,
+    "era": "1980s",
+    "kind": "album",
+    "prompt": "Which act released the album Back in Black?",
+    "answer": "AC/DC",
+    "wrong": [
+      "Wham!",
+      "Judy Garland",
+      "The White Stripes"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q155715",
+    "license": "CC0"
+  },
+  {
+    "id": 15029029305644375259,
+    "era": "1980s",
+    "kind": "album",
+    "prompt": "Which act released the album Thriller?",
+    "answer": "Michael Jackson",
+    "wrong": [
+      "Gloria Gaynor",
+      "Village People",
+      "Owl City"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q44320",
+    "license": "CC0"
+  },
+  {
+    "id": 15992324221239936533,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing The Final Countdown?",
+    "answer": "Europe",
+    "wrong": [
+      "Bon Jovi",
+      "Madonna",
+      "Avril Lavigne"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1165771",
+    "license": "CC0"
+  },
+  {
+    "id": 15598821721468565788,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Take On Me?",
+    "answer": "a-ha",
+    "wrong": [
+      "George Michael",
+      "Lauryn Hill",
+      "David Bowie"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q145677",
+    "license": "CC0"
+  },
+  {
+    "id": 15501436541344826646,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing I Wanna Dance with Somebody (Who Loves Me)?",
+    "answer": "Whitney Houston",
+    "wrong": [
+      "ABBA",
+      "Green Day",
+      "Blackpink"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1458883",
+    "license": "CC0"
+  },
+  {
+    "id": 15019410858677265229,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Wake Me Up Before You Go-Go?",
+    "answer": "Wham!",
+    "wrong": [
+      "Blackpink",
+      "Ed Sheeran",
+      "The Killers"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1490448",
+    "license": "CC0"
+  },
+  {
+    "id": 15905829767259582861,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Sweet Dreams (Are Made of This)?",
+    "answer": "Eurythmics",
+    "wrong": [
+      "George Michael",
+      "ABBA",
+      "Camila Cabello"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1587664",
+    "license": "CC0"
+  },
+  {
+    "id": 15708089344718831897,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Livin' on a Prayer?",
+    "answer": "Bon Jovi",
+    "wrong": [
+      "The Cranberries",
+      "Lorde",
+      "Oasis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1894466",
+    "license": "CC0"
+  },
+  {
+    "id": 15467558948655992948,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Billie Jean?",
+    "answer": "Michael Jackson",
+    "wrong": [
+      "Blackpink",
+      "Gloria Gaynor",
+      "Lorde"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q193319",
+    "license": "CC0"
+  },
+  {
+    "id": 15022455447718296453,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Beat It?",
+    "answer": "Michael Jackson",
+    "wrong": [
+      "George Michael",
+      "Lorde",
+      "Daft Punk"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q210218",
+    "license": "CC0"
+  },
+  {
+    "id": 15874668995206644875,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing When Doves Cry?",
+    "answer": "Prince",
+    "wrong": [
+      "The Beach Boys",
+      "Ed Sheeran",
+      "The Doors"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2299883",
+    "license": "CC0"
+  },
+  {
+    "id": 15014351863309163257,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Girls Just Want to Have Fun?",
+    "answer": "Cyndi Lauper",
+    "wrong": [
+      "Elvis Presley",
+      "Adele",
+      "Taylor Swift"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q432461",
+    "license": "CC0"
+  },
+  {
+    "id": 15421151816824670542,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Like a Virgin?",
+    "answer": "Madonna",
+    "wrong": [
+      "Jerry Lee Lewis",
+      "Elvis Presley",
+      "Oasis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q542497",
+    "license": "CC0"
+  },
+  {
+    "id": 15225231127627402343,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Careless Whisper?",
+    "answer": "George Michael",
+    "wrong": [
+      "Camila Cabello",
+      "Chuck Berry",
+      "Coldplay"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q651472",
+    "license": "CC0"
+  },
+  {
+    "id": 15182034549431224714,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Material Girl?",
+    "answer": "Madonna",
+    "wrong": [
+      "Coolio",
+      "Europe",
+      "The Doors"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q654228",
+    "license": "CC0"
+  },
+  {
+    "id": 15935351672334344285,
+    "era": "1980s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Sweet Child o' Mine?",
+    "answer": "Guns N' Roses",
+    "wrong": [
+      "The Animals",
+      "Eurythmics",
+      "Blackpink"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q835013",
+    "license": "CC0"
+  },
+  {
+    "id": 16056043021375757844,
+    "era": "1990s",
+    "kind": "album",
+    "prompt": "Which act released the album Nevermind?",
+    "answer": "Nirvana",
+    "wrong": [
+      "Bee Gees",
+      "Led Zeppelin",
+      "Amy Winehouse"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q17444",
+    "license": "CC0"
+  },
+  {
+    "id": 15911619433654067254,
+    "era": "1990s",
+    "kind": "album",
+    "prompt": "Which act released the album The Miseducation of Lauryn Hill?",
+    "answer": "Lauryn Hill",
+    "wrong": [
+      "Backstreet Boys",
+      "Daft Punk",
+      "The Cranberries"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q945926",
+    "license": "CC0"
+  },
+  {
+    "id": 15522554810187912605,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Wonderwall?",
+    "answer": "Oasis",
+    "wrong": [
+      "Louis Armstrong",
+      "The Temptations",
+      "Fleetwood Mac"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1045517",
+    "license": "CC0"
+  },
+  {
+    "id": 15702867169856656642,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Gangsta's Paradise?",
+    "answer": "Coolio",
+    "wrong": [
+      "Coldplay",
+      "Carl Perkins",
+      "Olivia Rodrigo"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1493554",
+    "license": "CC0"
+  },
+  {
+    "id": 15461547462125800289,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Zombie?",
+    "answer": "The Cranberries",
+    "wrong": [
+      "Elvis Presley",
+      "Carl Perkins",
+      "Michael Jackson"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q169298",
+    "license": "CC0"
+  },
+  {
+    "id": 15872384489303963121,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Basket Case?",
+    "answer": "Green Day",
+    "wrong": [
+      "The Killers",
+      "Daft Punk",
+      "Carly Rae Jepsen"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1750952",
+    "license": "CC0"
+  },
+  {
+    "id": 15030312108837741825,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing California Love?",
+    "answer": "Tupac Shakur",
+    "wrong": [
+      "Bad Bunny",
+      "The Killers",
+      "TLC"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1990281",
+    "license": "CC0"
+  },
+  {
+    "id": 15379818950724314279,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing No Scrubs?",
+    "answer": "TLC",
+    "wrong": [
+      "Rihanna",
+      "Shakira",
+      "Eminem"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2304745",
+    "license": "CC0"
+  },
+  {
+    "id": 15040829486325731101,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing I Want It That Way?",
+    "answer": "Backstreet Boys",
+    "wrong": [
+      "Judy Garland",
+      "Kelly Clarkson",
+      "Gloria Gaynor"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q338796",
+    "license": "CC0"
+  },
+  {
+    "id": 15180372635660660154,
+    "era": "1990s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Smells Like Teen Spirit?",
+    "answer": "Nirvana",
+    "wrong": [
+      "Jerry Lee Lewis",
+      "Judy Garland",
+      "Led Zeppelin"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q485907",
+    "license": "CC0"
+  },
+  {
+    "id": 15154684264157184720,
+    "era": "2000s",
+    "kind": "album",
+    "prompt": "Which act released the album The Marshall Mathers LP?",
+    "answer": "Eminem",
+    "wrong": [
+      "Bee Gees",
+      "Harry Styles",
+      "Kelly Clarkson"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q153607",
+    "license": "CC0"
+  },
+  {
+    "id": 16074393457765648125,
+    "era": "2000s",
+    "kind": "album",
+    "prompt": "Which act released the album Hybrid Theory?",
+    "answer": "Linkin Park",
+    "wrong": [
+      "Carl Perkins",
+      "Madonna",
+      "The Killers"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q19862",
+    "license": "CC0"
+  },
+  {
+    "id": 15822661667977658491,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Fireflies?",
+    "answer": "Owl City",
+    "wrong": [
+      "Bill Haley & His Comets",
+      "Chuck Berry",
+      "Eminem"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1165917",
+    "license": "CC0"
+  },
+  {
+    "id": 15241503527189468243,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Seven Nation Army?",
+    "answer": "The White Stripes",
+    "wrong": [
+      "James Brown",
+      "Whitney Houston",
+      "Bee Gees"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1420378",
+    "license": "CC0"
+  },
+  {
+    "id": 15345208274157610729,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Since U Been Gone?",
+    "answer": "Kelly Clarkson",
+    "wrong": [
+      "Village People",
+      "The White Stripes",
+      "Michael Jackson"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1423509",
+    "license": "CC0"
+  },
+  {
+    "id": 15741360852819204253,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Umbrella?",
+    "answer": "Rihanna",
+    "wrong": [
+      "Psy",
+      "Lil Nas X",
+      "Nirvana"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q155447",
+    "license": "CC0"
+  },
+  {
+    "id": 15293634487660059297,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Mr. Brightside?",
+    "answer": "The Killers",
+    "wrong": [
+      "Gloria Gaynor",
+      "Amy Winehouse",
+      "Guns N' Roses"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1999714",
+    "license": "CC0"
+  },
+  {
+    "id": 15326625969711385480,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Rehab?",
+    "answer": "Amy Winehouse",
+    "wrong": [
+      "George Michael",
+      "Prince",
+      "a-ha"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q257517",
+    "license": "CC0"
+  },
+  {
+    "id": 16074710541823550710,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Hey Ya!?",
+    "answer": "Outkast",
+    "wrong": [
+      "Guns N' Roses",
+      "BTS",
+      "Blackpink"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q281085",
+    "license": "CC0"
+  },
+  {
+    "id": 15791739197163243937,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Toxic?",
+    "answer": "Britney Spears",
+    "wrong": [
+      "Sabrina Carpenter",
+      "ABBA",
+      "James Brown"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q379751",
+    "license": "CC0"
+  },
+  {
+    "id": 15196471795219763627,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Complicated?",
+    "answer": "Avril Lavigne",
+    "wrong": [
+      "Cyndi Lauper",
+      "Pink Floyd",
+      "Europe"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q543362",
+    "license": "CC0"
+  },
+  {
+    "id": 15890371322737113784,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Clocks?",
+    "answer": "Coldplay",
+    "wrong": [
+      "Europe",
+      "The Cranberries",
+      "The Temptations"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q615063",
+    "license": "CC0"
+  },
+  {
+    "id": 15171198399543311063,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Viva la Vida?",
+    "answer": "Coldplay",
+    "wrong": [
+      "Madonna",
+      "The Beach Boys",
+      "Linkin Park"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q626490",
+    "license": "CC0"
+  },
+  {
+    "id": 15464801641502347592,
+    "era": "2000s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Lose Yourself?",
+    "answer": "Eminem",
+    "wrong": [
+      "Whitney Houston",
+      "Ariana Grande",
+      "Oasis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q957616",
+    "license": "CC0"
+  },
+  {
+    "id": 15689105224880764217,
+    "era": "2010s",
+    "kind": "album",
+    "prompt": "Which act released the album 21?",
+    "answer": "Adele",
+    "wrong": [
+      "Bad Bunny",
+      "Elton John",
+      "Bon Jovi"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q155169",
+    "license": "CC0"
+  },
+  {
+    "id": 15713301215842353044,
+    "era": "2010s",
+    "kind": "album",
+    "prompt": "Which act released the album 1989?",
+    "answer": "Taylor Swift",
+    "wrong": [
+      "Shakira",
+      "AC/DC",
+      "Guns N' Roses"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q17544553",
+    "license": "CC0"
+  },
+  {
+    "id": 15756818183461556018,
+    "era": "2010s",
+    "kind": "album",
+    "prompt": "Which act released the album Random Access Memories?",
+    "answer": "Daft Punk",
+    "wrong": [
+      "Carly Rae Jepsen",
+      "Lauryn Hill",
+      "Amy Winehouse"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8119033",
+    "license": "CC0"
+  },
+  {
+    "id": 16056266318893235333,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Royals?",
+    "answer": "Lorde",
+    "wrong": [
+      "Guns N' Roses",
+      "Oasis",
+      "Coldplay"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q14370331",
+    "license": "CC0"
+  },
+  {
+    "id": 15902861227260662630,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Waka Waka (This Time for Africa)?",
+    "answer": "Shakira",
+    "wrong": [
+      "Ariana Grande",
+      "AC/DC",
+      "Simon & Garfunkel"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q155894",
+    "license": "CC0"
+  },
+  {
+    "id": 15125171452314373794,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Rolling in the Deep?",
+    "answer": "Adele",
+    "wrong": [
+      "a-ha",
+      "Lorde",
+      "Led Zeppelin"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q170165",
+    "license": "CC0"
+  },
+  {
+    "id": 15692547292079032117,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Shake It Off?",
+    "answer": "Taylor Swift",
+    "wrong": [
+      "Simon & Garfunkel",
+      "Lil Nas X",
+      "Oasis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q17544624",
+    "license": "CC0"
+  },
+  {
+    "id": 15786554092342831160,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Hello?",
+    "answer": "Adele",
+    "wrong": [
+      "Cyndi Lauper",
+      "Nirvana",
+      "Fleetwood Mac"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q21172725",
+    "license": "CC0"
+  },
+  {
+    "id": 15339692455066373004,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Shape of You?",
+    "answer": "Ed Sheeran",
+    "wrong": [
+      "Bee Gees",
+      "Outkast",
+      "Lil Nas X"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q28132505",
+    "license": "CC0"
+  },
+  {
+    "id": 15715720078878489730,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Believer?",
+    "answer": "Imagine Dragons",
+    "wrong": [
+      "Ariana Grande",
+      "Daft Punk",
+      "Bob Dylan"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q28737603",
+    "license": "CC0"
+  },
+  {
+    "id": 15470637975561157148,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Call Me Maybe?",
+    "answer": "Carly Rae Jepsen",
+    "wrong": [
+      "Lauryn Hill",
+      "Miles Davis",
+      "Psy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q326835",
+    "license": "CC0"
+  },
+  {
+    "id": 15119794639462803557,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Havana?",
+    "answer": "Camila Cabello",
+    "wrong": [
+      "ABBA",
+      "Daft Punk",
+      "Nirvana"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q35282195",
+    "license": "CC0"
+  },
+  {
+    "id": 15009803320571738329,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Thank U, Next?",
+    "answer": "Ariana Grande",
+    "wrong": [
+      "Olivia Rodrigo",
+      "The Clash",
+      "The Killers"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q59297929",
+    "license": "CC0"
+  },
+  {
+    "id": 15786599860353074791,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Old Town Road?",
+    "answer": "Lil Nas X",
+    "wrong": [
+      "The White Stripes",
+      "Chuck Berry",
+      "The Killers"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q62587323",
+    "license": "CC0"
+  },
+  {
+    "id": 15422170649945486413,
+    "era": "2010s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Gangnam Style?",
+    "answer": "Psy",
+    "wrong": [
+      "Ed Sheeran",
+      "Elvis Presley",
+      "Outkast"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q890",
+    "license": "CC0"
+  },
+  {
+    "id": 15306322680377687786,
+    "era": "2020s",
+    "kind": "album",
+    "prompt": "Which act released the album Sour?",
+    "answer": "Olivia Rodrigo",
+    "wrong": [
+      "Gloria Gaynor",
+      "Taylor Swift",
+      "The Clash"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q106316694",
+    "license": "CC0"
+  },
+  {
+    "id": 16047768978982261541,
+    "era": "2020s",
+    "kind": "album",
+    "prompt": "Which act released the album Un Verano Sin Ti?",
+    "answer": "Bad Bunny",
+    "wrong": [
+      "Tupac Shakur",
+      "AC/DC",
+      "Camila Cabello"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q111819051",
+    "license": "CC0"
+  },
+  {
+    "id": 15778335244526545286,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Drivers License?",
+    "answer": "Olivia Rodrigo",
+    "wrong": [
+      "The Doors",
+      "Imagine Dragons",
+      "Pink Floyd"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q104774451",
+    "license": "CC0"
+  },
+  {
+    "id": 15160299304283728812,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Montero (Call Me by Your Name)?",
+    "answer": "Lil Nas X",
+    "wrong": [
+      "Owl City",
+      "Prince",
+      "Ed Sheeran"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q105865170",
+    "license": "CC0"
+  },
+  {
+    "id": 15492751715297039010,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Butter?",
+    "answer": "BTS",
+    "wrong": [
+      "Judy Garland",
+      "Amy Winehouse",
+      "Shakira"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q106627051",
+    "license": "CC0"
+  },
+  {
+    "id": 16111814197394585404,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Bad Habits?",
+    "answer": "Ed Sheeran",
+    "wrong": [
+      "Eminem",
+      "Miles Davis",
+      "Outkast"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q107341752",
+    "license": "CC0"
+  },
+  {
+    "id": 16134712626895307228,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing As It Was?",
+    "answer": "Harry Styles",
+    "wrong": [
+      "James Brown",
+      "Daft Punk",
+      "Ariana Grande"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q111397510",
+    "license": "CC0"
+  },
+  {
+    "id": 15308765462767112406,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Anti-Hero?",
+    "answer": "Taylor Swift",
+    "wrong": [
+      "Oasis",
+      "The Velvet Underground",
+      "Outkast"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q114721508",
+    "license": "CC0"
+  },
+  {
+    "id": 15224832901392792075,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Vampire?",
+    "answer": "Olivia Rodrigo",
+    "wrong": [
+      "Blackpink",
+      "Prince",
+      "Elton John"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q119451063",
+    "license": "CC0"
+  },
+  {
+    "id": 15803164479565587744,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Espresso?",
+    "answer": "Sabrina Carpenter",
+    "wrong": [
+      "The Temptations",
+      "Britney Spears",
+      "The Beach Boys"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q125450571",
+    "license": "CC0"
+  },
+  {
+    "id": 15257954813919145183,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing How You Like That?",
+    "answer": "Blackpink",
+    "wrong": [
+      "Bill Haley & His Comets",
+      "Queen",
+      "Simon & Garfunkel"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q96321341",
+    "license": "CC0"
+  },
+  {
+    "id": 15422428196971232647,
+    "era": "2020s",
+    "kind": "performer",
+    "prompt": "Which act is credited with performing Dynamite?",
+    "answer": "BTS",
+    "wrong": [
+      "Kelly Clarkson",
+      "Olivia Rodrigo",
+      "George Michael"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q98073193",
+    "license": "CC0"
+  },
+  {
+    "id": 15216730975182000311,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Ravi Shankar a citizen of or from?",
+    "answer": "India",
+    "wrong": [
+      "Colombia",
+      "United Kingdom",
+      "Indonesia"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q103774",
+    "license": "CC0"
+  },
+  {
+    "id": 15032396232619225862,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Luis Miguel a citizen of or from?",
+    "answer": "Mexico",
+    "wrong": [
+      "South Africa",
+      "United Kingdom",
+      "China"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1069140",
+    "license": "CC0"
+  },
+  {
+    "id": 15003900610947842345,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is A. R. Rahman a citizen of or from?",
+    "answer": "India",
+    "wrong": [
+      "Belgium",
+      "Portugal",
+      "Senegal"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q108560",
+    "license": "CC0"
+  },
+  {
+    "id": 15720204839588158357,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Umm Kulthum a citizen of or from?",
+    "answer": "Egypt",
+    "wrong": [
+      "Vietnam",
+      "United States",
+      "Belgium"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1110560",
+    "license": "CC0"
+  },
+  {
+    "id": 16013858210986090814,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Kylie Minogue a citizen of or from?",
+    "answer": "Australia",
+    "wrong": [
+      "United States",
+      "Benin",
+      "Ireland"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q11998",
+    "license": "CC0"
+  },
+  {
+    "id": 15407098921008418507,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Julio Iglesias a citizen of or from?",
+    "answer": "Spain",
+    "wrong": [
+      "Philippines",
+      "Brazil",
+      "Belgium"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q122003",
+    "license": "CC0"
+  },
+  {
+    "id": 15333801160832093103,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Ricky Martin a citizen of or from?",
+    "answer": "United States",
+    "wrong": [
+      "Egypt",
+      "Colombia",
+      "South Korea"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q128799",
+    "license": "CC0"
+  },
+  {
+    "id": 16033501279237710187,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Agnez Mo a citizen of or from?",
+    "answer": "Indonesia",
+    "wrong": [
+      "Iceland",
+      "Egypt",
+      "Spain"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1362169",
+    "license": "CC0"
+  },
+  {
+    "id": 15779293947036980411,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Miriam Makeba a citizen of or from?",
+    "answer": "South Africa",
+    "wrong": [
+      "Greece",
+      "Nigeria",
+      "Senegal"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q146256",
+    "license": "CC0"
+  },
+  {
+    "id": 15160135872382454991,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Nana Mouskouri a citizen of or from?",
+    "answer": "Greece",
+    "wrong": [
+      "Pakistan",
+      "India",
+      "China"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q154662",
+    "license": "CC0"
+  },
+  {
+    "id": 15225593341791678957,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Lata Mangeshkar a citizen of or from?",
+    "answer": "India",
+    "wrong": [
+      "Lebanon",
+      "Greece",
+      "Senegal"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q156347",
+    "license": "CC0"
+  },
+  {
+    "id": 15562812038343103530,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Edith Piaf a citizen of or from?",
+    "answer": "France",
+    "wrong": [
+      "Egypt",
+      "India",
+      "United States"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1631",
+    "license": "CC0"
+  },
+  {
+    "id": 15154272798361074671,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Burna Boy a citizen of or from?",
+    "answer": "Nigeria",
+    "wrong": [
+      "Mexico",
+      "Belgium",
+      "United Kingdom"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q17305712",
+    "license": "CC0"
+  },
+  {
+    "id": 15701787417726530161,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Son Tung M-TP a citizen of or from?",
+    "answer": "Vietnam",
+    "wrong": [
+      "South Africa",
+      "Indonesia",
+      "Ireland"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q17450386",
+    "license": "CC0"
+  },
+  {
+    "id": 15763096084261121114,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is My Tam a citizen of or from?",
+    "answer": "Vietnam",
+    "wrong": [
+      "France",
+      "Brazil",
+      "Egypt"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1993589",
+    "license": "CC0"
+  },
+  {
+    "id": 15269091322129195755,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Psy a citizen of or from?",
+    "answer": "South Korea",
+    "wrong": [
+      "India",
+      "France",
+      "Philippines"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q20150",
+    "license": "CC0"
+  },
+  {
+    "id": 15962698504737063185,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Youssou N'Dour a citizen of or from?",
+    "answer": "Senegal",
+    "wrong": [
+      "Brazil",
+      "Vietnam",
+      "Belgium"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q210734",
+    "license": "CC0"
+  },
+  {
+    "id": 15005102603228234880,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Amalia Rodrigues a citizen of or from?",
+    "answer": "Portugal",
+    "wrong": [
+      "China",
+      "Jamaica",
+      "Italy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q214813",
+    "license": "CC0"
+  },
+  {
+    "id": 15562644653242427302,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Gilberto Gil a citizen of or from?",
+    "answer": "Brazil",
+    "wrong": [
+      "South Korea",
+      "Italy",
+      "Egypt"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q221479",
+    "license": "CC0"
+  },
+  {
+    "id": 15099937955083206901,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Angelique Kidjo a citizen of or from?",
+    "answer": "Benin",
+    "wrong": [
+      "Belgium",
+      "South Korea",
+      "Greece"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q231276",
+    "license": "CC0"
+  },
+  {
+    "id": 15864783885854316626,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Adele a citizen of or from?",
+    "answer": "United Kingdom",
+    "wrong": [
+      "Italy",
+      "South Korea",
+      "Indonesia"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q23215",
+    "license": "CC0"
+  },
+  {
+    "id": 15695707582924619852,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Jay Chou a citizen of or from?",
+    "answer": "Taiwan",
+    "wrong": [
+      "Colombia",
+      "Portugal",
+      "China"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q238819",
+    "license": "CC0"
+  },
+  {
+    "id": 15216108923546643340,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Nusrat Fateh Ali Khan a citizen of or from?",
+    "answer": "Pakistan",
+    "wrong": [
+      "Ireland",
+      "Colombia",
+      "Egypt"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q299073",
+    "license": "CC0"
+  },
+  {
+    "id": 15768661699722963326,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Caetano Veloso a citizen of or from?",
+    "answer": "Brazil",
+    "wrong": [
+      "Mexico",
+      "Taiwan",
+      "Canada"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q309983",
+    "license": "CC0"
+  },
+  {
+    "id": 15153554041072618054,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Stromae a citizen of or from?",
+    "answer": "Belgium",
+    "wrong": [
+      "Canada",
+      "Lebanon",
+      "India"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q313453",
+    "license": "CC0"
+  },
+  {
+    "id": 15801841841271277741,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Fela Kuti a citizen of or from?",
+    "answer": "Nigeria",
+    "wrong": [
+      "Spain",
+      "Egypt",
+      "Belgium"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q313868",
+    "license": "CC0"
+  },
+  {
+    "id": 15227749608341913747,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Fairuz a citizen of or from?",
+    "answer": "Lebanon",
+    "wrong": [
+      "Pakistan",
+      "France",
+      "Australia"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q3247658",
+    "license": "CC0"
+  },
+  {
+    "id": 15723823659204774732,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Shakira a citizen of or from?",
+    "answer": "Colombia",
+    "wrong": [
+      "Egypt",
+      "Taiwan",
+      "Lebanon"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q34424",
+    "license": "CC0"
+  },
+  {
+    "id": 15019686205199049871,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Enya a citizen of or from?",
+    "answer": "Ireland",
+    "wrong": [
+      "South Korea",
+      "Canada",
+      "Spain"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q38257",
+    "license": "CC0"
+  },
+  {
+    "id": 15131822011151073519,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Bob Marley a citizen of or from?",
+    "answer": "Jamaica",
+    "wrong": [
+      "Canada",
+      "China",
+      "Brazil"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q409",
+    "license": "CC0"
+  },
+  {
+    "id": 16065769340501804689,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Andrea Bocelli a citizen of or from?",
+    "answer": "Italy",
+    "wrong": [
+      "Philippines",
+      "Lebanon",
+      "Ireland"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q42402",
+    "license": "CC0"
+  },
+  {
+    "id": 15454255993530111152,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Bjork a citizen of or from?",
+    "answer": "Iceland",
+    "wrong": [
+      "Philippines",
+      "China",
+      "France"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q42455",
+    "license": "CC0"
+  },
+  {
+    "id": 15020255553716949996,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Regine Velasquez a citizen of or from?",
+    "answer": "Philippines",
+    "wrong": [
+      "Pakistan",
+      "Taiwan",
+      "United Kingdom"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q446854",
+    "license": "CC0"
+  },
+  {
+    "id": 15569742981453463201,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Teresa Teng a citizen of or from?",
+    "answer": "Taiwan",
+    "wrong": [
+      "Greece",
+      "Pakistan",
+      "Brazil"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q463945",
+    "license": "CC0"
+  },
+  {
+    "id": 15805511854576020470,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Faye Wong a citizen of or from?",
+    "answer": "China",
+    "wrong": [
+      "Pakistan",
+      "United Kingdom",
+      "Italy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q464650",
+    "license": "CC0"
+  },
+  {
+    "id": 15508493184371693030,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Ed Sheeran a citizen of or from?",
+    "answer": "United Kingdom",
+    "wrong": [
+      "France",
+      "Canada",
+      "Jamaica"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q47447",
+    "license": "CC0"
+  },
+  {
+    "id": 15738173939379019765,
+    "era": "global",
+    "kind": "citizen",
+    "prompt": "Which country is Celine Dion a citizen of or from?",
+    "answer": "Canada",
+    "wrong": [
+      "Portugal",
+      "France",
+      "Italy"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q5105",
+    "license": "CC0"
+  },
+  {
+    "id": 15847886904679511318,
+    "era": "global",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Imperial March?",
+    "answer": "John Williams",
+    "wrong": [
+      "Scott Joplin",
+      "Sergei Prokofiev",
+      "Gustav Holst"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2061833",
+    "license": "CC0"
+  },
+  {
+    "id": 15936692185775873655,
+    "era": "global",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Simpsons Theme?",
+    "answer": "Danny Elfman",
+    "wrong": [
+      "Claudio Monteverdi",
+      "Wolfgang Amadeus Mozart",
+      "Antonio Vivaldi"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2585271",
+    "license": "CC0"
+  },
+  {
+    "id": 15983350316755777360,
+    "era": "global",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Pink Panther Theme?",
+    "answer": "Henry Mancini",
+    "wrong": [
+      "Wolfgang Amadeus Mozart",
+      "George Frideric Handel",
+      "Ludwig van Beethoven"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q3510916",
+    "license": "CC0"
+  },
+  {
+    "id": 15414416148713364719,
+    "era": "global",
+    "kind": "composer",
+    "prompt": "Who composed the music for James Bond Theme?",
+    "answer": "Monty Norman",
+    "wrong": [
+      "Henry Purcell",
+      "Ennio Morricone",
+      "Johann Sebastian Bach"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q746181",
+    "license": "CC0"
+  },
+  {
+    "id": 16039364502213012349,
+    "era": "global",
+    "kind": "composer",
+    "prompt": "Who composed the music for The Good, the Bad and the Ugly soundtrack?",
+    "answer": "Ennio Morricone",
+    "wrong": [
+      "Gustav Holst",
+      "Claude Debussy",
+      "Edward Elgar"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q7737168",
+    "license": "CC0"
+  },
+  {
+    "id": 15761725630459651961,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did Nirvana originate in?",
+    "answer": "United States",
+    "wrong": [
+      "Germany",
+      "United Kingdom",
+      "Ireland"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q11649",
+    "license": "CC0"
+  },
+  {
+    "id": 15921802996597566385,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did Scorpions originate in?",
+    "answer": "Germany",
+    "wrong": [
+      "United Kingdom",
+      "France",
+      "United States"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q124147",
+    "license": "CC0"
+  },
+  {
+    "id": 15711602390423447642,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did The Beatles originate in?",
+    "answer": "United Kingdom",
+    "wrong": [
+      "Germany",
+      "United States",
+      "Ireland"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1299",
+    "license": "CC0"
+  },
+  {
+    "id": 15068068741418902327,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did BTS originate in?",
+    "answer": "South Korea",
+    "wrong": [
+      "France",
+      "Germany",
+      "Sweden"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q13580495",
+    "license": "CC0"
+  },
+  {
+    "id": 15437714180474348178,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did Queen originate in?",
+    "answer": "United Kingdom",
+    "wrong": [
+      "South Korea",
+      "Germany",
+      "Ireland"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q15862",
+    "license": "CC0"
+  },
+  {
+    "id": 15706843900195328117,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did ABBA originate in?",
+    "answer": "Sweden",
+    "wrong": [
+      "Australia",
+      "Germany",
+      "France"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q18233",
+    "license": "CC0"
+  },
+  {
+    "id": 15858062505982746882,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did The Beach Boys originate in?",
+    "answer": "United States",
+    "wrong": [
+      "France",
+      "Ireland",
+      "United Kingdom"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q183048",
+    "license": "CC0"
+  },
+  {
+    "id": 16009823417037879470,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did Daft Punk originate in?",
+    "answer": "France",
+    "wrong": [
+      "United States",
+      "Ireland",
+      "Sweden"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q185828",
+    "license": "CC0"
+  },
+  {
+    "id": 15068697114309060302,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did Blackpink originate in?",
+    "answer": "South Korea",
+    "wrong": [
+      "Germany",
+      "Australia",
+      "United Kingdom"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q25056945",
+    "license": "CC0"
+  },
+  {
+    "id": 15476164576281383943,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did Rammstein originate in?",
+    "answer": "Germany",
+    "wrong": [
+      "Australia",
+      "South Korea",
+      "Sweden"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q25177",
+    "license": "CC0"
+  },
+  {
+    "id": 15669620456177607061,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did AC/DC originate in?",
+    "answer": "Australia",
+    "wrong": [
+      "Ireland",
+      "United States",
+      "Germany"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q27593",
+    "license": "CC0"
+  },
+  {
+    "id": 15808840522821421581,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did U2 originate in?",
+    "answer": "Ireland",
+    "wrong": [
+      "United Kingdom",
+      "Australia",
+      "United States"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q396",
+    "license": "CC0"
+  },
+  {
+    "id": 15762737913337585202,
+    "era": "global",
+    "kind": "country",
+    "prompt": "Which country did The Cranberries originate in?",
+    "answer": "Ireland",
+    "wrong": [
+      "Sweden",
+      "South Korea",
+      "United Kingdom"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q483810",
+    "license": "CC0"
+  },
+  {
+    "id": 15845660487674912467,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Charlie Parker known to play?",
+    "answer": "saxophone",
+    "wrong": [
+      "piano",
+      "drum kit",
+      "trumpet"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q103767",
+    "license": "CC0"
+  },
+  {
+    "id": 15280291920833374557,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Ravi Shankar known to play?",
+    "answer": "sitar",
+    "wrong": [
+      "trumpet",
+      "harmonica",
+      "cello"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q103774",
+    "license": "CC0"
+  },
+  {
+    "id": 15798250382583184277,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Jean-Michel Jarre known to play?",
+    "answer": "synthesizer",
+    "wrong": [
+      "harmonica",
+      "drum kit",
+      "trumpet"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q104326",
+    "license": "CC0"
+  },
+  {
+    "id": 15894971263654630993,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Herbie Hancock known to play?",
+    "answer": "piano",
+    "wrong": [
+      "violin",
+      "harmonica",
+      "saxophone"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q105875",
+    "license": "CC0"
+  },
+  {
+    "id": 16012370120599072145,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Nina Simone known to play?",
+    "answer": "piano",
+    "wrong": [
+      "violin",
+      "saxophone",
+      "cello"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q174957",
+    "license": "CC0"
+  },
+  {
+    "id": 15773374318731082659,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Louis Armstrong known to play?",
+    "answer": "trumpet",
+    "wrong": [
+      "violin",
+      "drum kit",
+      "saxophone"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1779",
+    "license": "CC0"
+  },
+  {
+    "id": 15064521964074375319,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is B. B. King known to play?",
+    "answer": "guitar",
+    "wrong": [
+      "trumpet",
+      "violin",
+      "piano"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q188969",
+    "license": "CC0"
+  },
+  {
+    "id": 15859013906123348255,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Itzhak Perlman known to play?",
+    "answer": "violin",
+    "wrong": [
+      "drum kit",
+      "trumpet",
+      "guitar"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q215905",
+    "license": "CC0"
+  },
+  {
+    "id": 16140752320547804075,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Yo-Yo Ma known to play?",
+    "answer": "cello",
+    "wrong": [
+      "saxophone",
+      "synthesizer",
+      "harmonica"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q234891",
+    "license": "CC0"
+  },
+  {
+    "id": 15516617013444683562,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Ringo Starr known to play?",
+    "answer": "drum kit",
+    "wrong": [
+      "cello",
+      "saxophone",
+      "synthesizer"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2632",
+    "license": "CC0"
+  },
+  {
+    "id": 15027374755217160657,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Kenny G known to play?",
+    "answer": "saxophone",
+    "wrong": [
+      "trumpet",
+      "harmonica",
+      "synthesizer"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q295777",
+    "license": "CC0"
+  },
+  {
+    "id": 15363660990508975389,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Duke Ellington known to play?",
+    "answer": "piano",
+    "wrong": [
+      "drum kit",
+      "harmonica",
+      "cello"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q4030",
+    "license": "CC0"
+  },
+  {
+    "id": 16026999065343226252,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Franz Liszt known to play?",
+    "answer": "piano",
+    "wrong": [
+      "violin",
+      "trumpet",
+      "synthesizer"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q41309",
+    "license": "CC0"
+  },
+  {
+    "id": 15947475797350144030,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Jimi Hendrix known to play?",
+    "answer": "guitar",
+    "wrong": [
+      "harmonica",
+      "synthesizer",
+      "piano"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q5928",
+    "license": "CC0"
+  },
+  {
+    "id": 15505642402156519290,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Niccolo Paganini known to play?",
+    "answer": "violin",
+    "wrong": [
+      "saxophone",
+      "cello",
+      "sitar"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q66075",
+    "license": "CC0"
+  },
+  {
+    "id": 15604532422323829319,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Stevie Wonder known to play?",
+    "answer": "harmonica",
+    "wrong": [
+      "drum kit",
+      "trumpet",
+      "synthesizer"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q714",
+    "license": "CC0"
+  },
+  {
+    "id": 14999689071127354969,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Carlos Santana known to play?",
+    "answer": "guitar",
+    "wrong": [
+      "cello",
+      "drum kit",
+      "trumpet"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q819016",
+    "license": "CC0"
+  },
+  {
+    "id": 15467483332383103654,
+    "era": "global",
+    "kind": "instrument",
+    "prompt": "Which instrument is Miles Davis known to play?",
+    "answer": "trumpet",
+    "wrong": [
+      "cello",
+      "guitar",
+      "drum kit"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q93341",
+    "license": "CC0"
+  },
+  {
+    "id": 15817070501052096690,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Dave Grohl been a member of?",
+    "answer": "Foo Fighters",
+    "wrong": [
+      "Jonas Brothers",
+      "Queen",
+      "Genesis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12006",
+    "license": "CC0"
+  },
+  {
+    "id": 15931675308658331177,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has John Lennon been a member of?",
+    "answer": "The Beatles",
+    "wrong": [
+      "Oasis",
+      "Destiny's Child",
+      "The Supremes"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1203",
+    "license": "CC0"
+  },
+  {
+    "id": 15334444357587621133,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Ozzy Osbourne been a member of?",
+    "answer": "Black Sabbath",
+    "wrong": [
+      "Nirvana",
+      "Spice Girls",
+      "Blackpink"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q133151",
+    "license": "CC0"
+  },
+  {
+    "id": 15908535685940283023,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Phil Collins been a member of?",
+    "answer": "Genesis",
+    "wrong": [
+      "Fleetwood Mac",
+      "Pearl Jam",
+      "Nirvana"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q144622",
+    "license": "CC0"
+  },
+  {
+    "id": 15646251177172789701,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Freddie Mercury been a member of?",
+    "answer": "Queen",
+    "wrong": [
+      "Nirvana",
+      "Pearl Jam",
+      "Genesis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q15869",
+    "license": "CC0"
+  },
+  {
+    "id": 15175202602849819948,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Brian May been a member of?",
+    "answer": "Queen",
+    "wrong": [
+      "The Supremes",
+      "Fleetwood Mac",
+      "Destiny's Child"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q15873",
+    "license": "CC0"
+  },
+  {
+    "id": 16005620284193250564,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Agnetha Faltskog been a member of?",
+    "answer": "ABBA",
+    "wrong": [
+      "Nirvana",
+      "NSYNC",
+      "Coldplay"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q173144",
+    "license": "CC0"
+  },
+  {
+    "id": 15949247904397711957,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has David Gilmour been a member of?",
+    "answer": "Pink Floyd",
+    "wrong": [
+      "Fleetwood Mac",
+      "Queen",
+      "Oasis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q178517",
+    "license": "CC0"
+  },
+  {
+    "id": 15638783000261404022,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Roger Waters been a member of?",
+    "answer": "Pink Floyd",
+    "wrong": [
+      "The Police",
+      "The Beatles",
+      "One Direction"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q180861",
+    "license": "CC0"
+  },
+  {
+    "id": 15691865143281331854,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has John Deacon been a member of?",
+    "answer": "Queen",
+    "wrong": [
+      "Black Sabbath",
+      "Foo Fighters",
+      "Oasis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q192103",
+    "license": "CC0"
+  },
+  {
+    "id": 15978232671779181187,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Noel Gallagher been a member of?",
+    "answer": "Oasis",
+    "wrong": [
+      "ABBA",
+      "Fleetwood Mac",
+      "Genesis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q193459",
+    "license": "CC0"
+  },
+  {
+    "id": 15455163831858116868,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Geri Halliwell been a member of?",
+    "answer": "Spice Girls",
+    "wrong": [
+      "Nirvana",
+      "Black Sabbath",
+      "Pink Floyd"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q19845",
+    "license": "CC0"
+  },
+  {
+    "id": 16048142008299470129,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Nick Jonas been a member of?",
+    "answer": "Jonas Brothers",
+    "wrong": [
+      "Pearl Jam",
+      "Queen",
+      "Blackpink"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q201656",
+    "license": "CC0"
+  },
+  {
+    "id": 15011627482500878284,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Liam Gallagher been a member of?",
+    "answer": "Oasis",
+    "wrong": [
+      "Pink Floyd",
+      "NSYNC",
+      "Spice Girls"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q216708",
+    "license": "CC0"
+  },
+  {
+    "id": 15473605778886118724,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Eddie Vedder been a member of?",
+    "answer": "Pearl Jam",
+    "wrong": [
+      "One Direction",
+      "Queen",
+      "The Beatles"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q221535",
+    "license": "CC0"
+  },
+  {
+    "id": 15330879922676884383,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Stevie Nicks been a member of?",
+    "answer": "Fleetwood Mac",
+    "wrong": [
+      "BTS",
+      "Oasis",
+      "The Police"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q234691",
+    "license": "CC0"
+  },
+  {
+    "id": 15954113527542553717,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Jin been a member of?",
+    "answer": "BTS",
+    "wrong": [
+      "Bee Gees",
+      "Jonas Brothers",
+      "Spice Girls"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q24276424",
+    "license": "CC0"
+  },
+  {
+    "id": 16003874271421999168,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Paul McCartney been a member of?",
+    "answer": "The Beatles",
+    "wrong": [
+      "NSYNC",
+      "Spice Girls",
+      "Oasis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2599",
+    "license": "CC0"
+  },
+  {
+    "id": 15051497486946384419,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Ringo Starr been a member of?",
+    "answer": "The Beatles",
+    "wrong": [
+      "NSYNC",
+      "Fleetwood Mac",
+      "Bee Gees"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2632",
+    "license": "CC0"
+  },
+  {
+    "id": 15308070308601094369,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has George Harrison been a member of?",
+    "answer": "The Beatles",
+    "wrong": [
+      "Pink Floyd",
+      "One Direction",
+      "ABBA"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2643",
+    "license": "CC0"
+  },
+  {
+    "id": 15650416173050634174,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Lisa been a member of?",
+    "answer": "Blackpink",
+    "wrong": [
+      "The Supremes",
+      "Oasis",
+      "Coldplay"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q26707663",
+    "license": "CC0"
+  },
+  {
+    "id": 15032597481250977433,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Barry Gibb been a member of?",
+    "answer": "Bee Gees",
+    "wrong": [
+      "Jonas Brothers",
+      "Coldplay",
+      "Black Sabbath"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q296872",
+    "license": "CC0"
+  },
+  {
+    "id": 15720268022226165693,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Beyoncé been a member of?",
+    "answer": "Destiny's Child",
+    "wrong": [
+      "ABBA",
+      "Fleetwood Mac",
+      "Bee Gees"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q36153",
+    "license": "CC0"
+  },
+  {
+    "id": 15922587272776752931,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Harry Styles been a member of?",
+    "answer": "One Direction",
+    "wrong": [
+      "The Beatles",
+      "Foo Fighters",
+      "The Police"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q3626966",
+    "license": "CC0"
+  },
+  {
+    "id": 15910186423997152363,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Diana Ross been a member of?",
+    "answer": "The Supremes",
+    "wrong": [
+      "Nirvana",
+      "One Direction",
+      "BTS"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q36290",
+    "license": "CC0"
+  },
+  {
+    "id": 15464509013964272516,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Justin Timberlake been a member of?",
+    "answer": "NSYNC",
+    "wrong": [
+      "Blackpink",
+      "Jonas Brothers",
+      "Bee Gees"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q43432",
+    "license": "CC0"
+  },
+  {
+    "id": 15645001596332887061,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Sting been a member of?",
+    "answer": "The Police",
+    "wrong": [
+      "The Supremes",
+      "Pink Floyd",
+      "Genesis"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q483203",
+    "license": "CC0"
+  },
+  {
+    "id": 15284584299345507014,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Chris Martin been a member of?",
+    "answer": "Coldplay",
+    "wrong": [
+      "Oasis",
+      "Foo Fighters",
+      "Black Sabbath"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q712860",
+    "license": "CC0"
+  },
+  {
+    "id": 15993146082051639307,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Bono been a member of?",
+    "answer": "U2",
+    "wrong": [
+      "Nirvana",
+      "Spice Girls",
+      "Coldplay"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q834621",
+    "license": "CC0"
+  },
+  {
+    "id": 15421908870117733424,
+    "era": "global",
+    "kind": "member",
+    "prompt": "Which group has Kurt Cobain been a member of?",
+    "answer": "Nirvana",
+    "wrong": [
+      "One Direction",
+      "Bee Gees",
+      "The Beatles"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8446",
+    "license": "CC0"
+  }
+]
