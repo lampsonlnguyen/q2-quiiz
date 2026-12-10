@@ -123,6 +123,10 @@ Survival starts with three lives and ends after three wrong answers/timeouts or 
 
 Multiplayer, About and Exit are on the main menu. Multiplayer category selection works with the clickwheel. Unplayable audio questions are replaced without losing points, lives, streaks, turns or round slots; failed question IDs are excluded for the round, with a bounded retry limit.
 
+## v0.3.0-beta.3
+
+On-demand Smart Wi-Fi for MusicBrainz/Wikidata synchronization and official pack downloads, on firmware advertising `gamewifi`. Older firmware continues to support manually connected Wi-Fi. The official 137-question starter pack is now published separately, with all seven categories and SHA-256 verification. Physical device validation remains pending.
+
 ## Alpha and beta releases (M10.1)
 Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten, and stable tags are not published automatically. See docs/RELEASE-CHECKLIST.md for the device gate that must pass before a stable release.
 
