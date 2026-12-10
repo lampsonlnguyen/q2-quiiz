@@ -837,10 +837,9 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         icon(x+44-16,y+h/2-18,IC_PLAY,qp?0xff3d8f:0xc0507e,3);
         text_fx(x+86,y+5,"START GAME",WHITE,2);
         text_s(x+88,y+37,"Quick Play - every question type",qp?0xfff2f7:0xe8c8dc,40,1,1);
-        menu_row(40,162,295,30,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
-        menu_row(40,196,295,30,"Multiplayer",IC_PEOPLE,0xff4d6d,u->home_row==2);
-        menu_row(40,230,295,30,"About",IC_INFO,0x2ec8ff,u->home_row==3);
-        menu_row(40,264,295,30,"Exit",IC_BACK,0x8a94b8,u->home_row==4);
+        menu_row(40,164,295,36,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
+        menu_row(40,208,295,36,"Multiplayer",IC_PEOPLE,0xff4d6d,u->home_row==2);
+        menu_row(40,252,295,36,"Exit",IC_BACK,0x8a94b8,u->home_row==3);
         footer(qp?"Centre: start   Back: exit":"Centre: open   Back: exit");
     }else if(u->view==UI_ABOUT){
         header("ABOUT");
@@ -864,7 +863,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             text_s(26,216,"Made by Lampson Nguyen",GOLD,40,1,1);
             text_s(26,236,"github.com/lampsonlnguyen/q2-quiiz",DIM,44,1,0);
             text_s(26,256,"Free software: GNU GPL v3",DIM,40,1,0);
-            footer("Wheel: credits   Back: home");
+            footer("Wheel: credits   Back: settings");
         }else{
             static const char *role[]={"Created by","Platform","Inspiration","Library format","Display tips","Font fallback","Fonts","Font engine","Database","Music facts"};
             static const char *who[]={"Lampson Nguyen","Q2 Pod - DiamondBond","iQuiz for iPod","q2-mixtape - DiamondBond","Q2-PSXEmu, Pocket Boy","Q2-Hero - Carbon-66","DejaVu Sans","stb_truetype - S. Barrett","SQLite","MusicBrainz, Wikidata"};
@@ -875,7 +874,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
                 text_s(26,y,role[i],DIM,20,1,0);
                 text_s(132,y,who[i],i==0?GOLD:WHITE,34,1,1);
             }
-            footer("Thanks to the Q2 Pod community!");
+            footer("Wheel: about   Back: settings");
         }
     }else if(u->view==UI_MENU){
         static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival"};
@@ -1026,14 +1025,14 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     }else if(u->view==UI_SETTINGS){
         char b[64];const char *difficulty[]={"Normal","Easy","Hard"};
         const char *variety[]={"Multiple choice","Mixed","More variety"};
-        static const char *labels[]={"Timer","Questions","Question style","Game sounds","Background music","Done"};
-        static const int sic[]={IC_HOURGLASS,IC_QUESTION,IC_STAR,IC_NOTE,IC_NOTE,IC_CHECK};
-        static const uint32_t scol[]={0xff8a2e,0x2ec8ff,0xff4fa3,0x9b7bff,0x2ec8ff,0x2fd67b};
+        static const char *labels[]={"Timer","Questions","Question style","Game sounds","Background music","About","Done"};
+        static const int sic[]={IC_HOURGLASS,IC_QUESTION,IC_STAR,IC_NOTE,IC_NOTE,IC_INFO,IC_CHECK};
+        static const uint32_t scol[]={0xff8a2e,0x2ec8ff,0xff4fa3,0x9b7bff,0x2ec8ff,0x2ec8ff,0x2fd67b};
         header("SETTINGS");
-        for(int i=0;i<6;i++){
-            int y=48+i*39,active=u->settings_row==(unsigned)i;
-            menu_row(14,y,344,34,labels[i],sic[i],scol[i],active);
-            if(i==5)continue;
+        for(int i=0;i<QZ_SETTINGS_COUNT;i++){
+            int y=46+i*35,active=u->settings_row==(unsigned)i;
+            menu_row(14,y,344,31,labels[i],sic[i],scol[i],active);
+            if(i>=5)continue;
             if(i==0)snprintf(b,sizeof b,"%s",difficulty[u->difficulty]);
             else if(i==1)snprintf(b,sizeof b,"%u",u->round_length);
             else if(i==2)snprintf(b,sizeof b,"%s",variety[u->variety]);

@@ -214,8 +214,7 @@ static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_HOME){
         if(u->home_row==1){u->mix=0;u->multiplayer=0;u->view=UI_MENU;return;}
         if(u->home_row==2){u->mix=0;u->practice_row=0;u->view=UI_MULTIPLAYER;return;}
-        if(u->home_row==3){u->about_page=0;u->view=UI_ABOUT;return;}
-        if(u->home_row==4){u->quit=1;return;}
+        if(u->home_row==3){u->quit=1;return;}
         u->survival=0;u->multiplayer=0;u->daily=0;u->practice=0;u->mix=1;u->mix_off=0;u->mix_last=QZ_KIND_COUNT;
         qz_session_init(&u->session,u->round_length,0);reset_round(u);u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_MENU){
@@ -256,6 +255,7 @@ static void confirm(qz_ui *u,unsigned now){
         else if(u->settings_row==2)u->variety=(u->variety+1)%3;
         else if(u->settings_row==3)u->sound=!u->sound;
         else if(u->settings_row==4)u->soundtrack=!u->soundtrack;
+        else if(u->settings_row==5){u->about_page=0;u->view=UI_ABOUT;}
         else u->view=UI_MENU;
     }else if(u->view==UI_SYNC_CONSENT){u->view=UI_SYNC_RUNNING;
     }else if(u->view==UI_SYNC_RUNNING){return;
@@ -292,7 +292,7 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
         if(u->view==UI_HOME){sel=&u->home_row;nsel=QZ_HOME_COUNT;}
         if(u->view==UI_ABOUT){sel=&u->about_page;nsel=2;}
         if(u->view==UI_REVIEW){if(!n||u->review_row>=u->history_count)return;int dir=n<0?1:-1;int i=(int)u->review_row;for(int j=0;j<(int)u->history_count;j++){i=(i+dir+(int)u->history_count)%(int)u->history_count;if(u->history[i].answered&&!u->history[i].correct){u->review_row=(unsigned)i;break;}}u->wheel=0;return;}
-        if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=6;}
+        if(u->view==UI_SETTINGS){sel=&u->settings_row;nsel=QZ_SETTINGS_COUNT;}
         if(u->view==UI_SCORES){sel=&u->score_row;nsel=QZ_KIND_COUNT+1;}
         if(u->view==UI_DAILY){sel=&u->daily_row;nsel=3;}
         if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){sel=&u->practice_row;nsel=QZ_KIND_COUNT+1;}
@@ -304,6 +304,6 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     }else if(sscanf(m,"k u %d %c",&n,&extra)==1&&m[0]=='k'){
         if(n==218)confirm(u,now);
         if(n==171&&u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE)grade(u,now,0);
-        if(n==170){if(u->view==UI_REVIEW){u->view=UI_RESULT;return;}if(u->view==UI_PACK_CONFIRM||u->view==UI_PACK_RESULT){u->view=UI_PACKS;return;}if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_HOME)u->quit=1;else u->view=u->view==UI_MENU||u->view==UI_ABOUT||u->view==UI_MULTIPLAYER||u->mix||u->home_row==2?UI_HOME:UI_MENU;u->wheel=0;}
+        if(n==170){if(u->view==UI_ABOUT){u->view=UI_SETTINGS;u->wheel=0;return;}if(u->view==UI_SETTINGS){u->view=UI_MENU;u->wheel=0;return;}if(u->view==UI_REVIEW){u->view=UI_RESULT;return;}if(u->view==UI_PACK_CONFIRM||u->view==UI_PACK_RESULT){u->view=UI_PACKS;return;}if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_HOME)u->quit=1;else u->view=u->view==UI_MENU||u->view==UI_MULTIPLAYER||u->mix||u->home_row==2?UI_HOME:UI_MENU;u->wheel=0;}
     }
 }
