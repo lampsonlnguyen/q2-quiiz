@@ -4,10 +4,13 @@
 typedef enum { UI_MENU, UI_QUESTION, UI_FEEDBACK, UI_RESULT, UI_ERROR, UI_SYNC_CONSENT, UI_SYNC_RUNNING, UI_SYNC_RESULT, UI_SETTINGS, UI_SCORES, UI_DAILY, UI_ACHIEVEMENTS, UI_PACKS, UI_PACK_CONFIRM, UI_PACK_WORK, UI_PACK_RESULT, UI_PACK_DOWNLOAD, UI_PRACTICE, UI_SURVIVAL, UI_REVIEW, UI_MULTIPLAYER, UI_HANDOFF, UI_HOME, UI_ABOUT } qz_view;
 typedef enum { QZ_NORMAL, QZ_EASY, QZ_HARD } qz_difficulty;
 typedef enum { QZ_MULTIPLE, QZ_SPELL, QZ_MISSING, QZ_SCRAMBLE, QZ_BOOLEAN } qz_format;
+#define QZ_HOME_COUNT 5
+#define QZ_MENU_COUNT 24
+#define QZ_MAX_SKIPS 64
 #define QZ_KEYS "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'&.?!"
 typedef struct {
     qz_catalog *catalog; qz_rng rng; qz_session session; qz_question question;
-    uint64_t ids[QZ_MAX_ROUND]; size_t count; qz_view view;
+    uint64_t ids[QZ_MAX_ROUND+QZ_MAX_SKIPS]; size_t count, seen_count; qz_view view;
     unsigned selected, menu, elapsed, started, practice_row;
     int media_wait; int wheel, quit, practice;
     qz_kind kind; char message[128];

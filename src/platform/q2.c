@@ -813,31 +813,34 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     clear_bg();
     if(u->view==UI_HOME){
         static const uint16_t backdrop=((12>>3)<<11)|((8>>2)<<5)|(37>>3);
-        /* Title emblem at half size, 2x2 averaged, its backdrop treated as clear. */
-        for(int y=0;y<132;y++)for(int x=0;x<187;x++){
+        /* Compact title emblem: 3x3 average leaves space for all home rows. */
+        for(int y=0;y<88;y++)for(int x=0;x<125;x++){
             unsigned r=0,g=0,b=0,n=0;
-            for(int j=0;j<2;j++)for(int i=0;i<2;i++){
-                uint16_t p=title_pixels[(y*2+j)*W+x*2+i];
+            for(int j=0;j<3;j++)for(int i=0;i<3;i++){
+                uint16_t p=title_pixels[(y*3+j)*W+x*3+i];
                 if(p==backdrop)continue;
                 r+=(p>>11)&31;g+=(p>>5)&63;b+=p&31;n++;
             }
             if(!n)continue;
             uint32_t c=((r*255/31/n)<<16)|((g*255/63/n)<<8)|(b*255/31/n);
-            int px=94+x,py=6+y;
-            PX(px,py)=lerp(PX(px,py),c,n*64);
+            int px=125+x,py=2+y;
+            PX(px,py)=lerp(PX(px,py),c,n*256/9);
         }
-        int qp=u->home_row==0,x=20,y=146,w=335,h=80;
+        int qp=u->home_row==0,x=20,y=94,w=335,h=60;
         shadow(x,y,w,h,18);
         if(qp){glow(x,y,w,h,18,GOLD);rbox(x-3,y-3,w+6,h+6,21,GOLD,GOLD_DK,256);}
         rbox(x,y,w,h,18,0xff5fa8,0xff7a2e,256);
         if(!qp)rbox(x,y,w,h,18,0x1a0d48,0x1a0d48,90);
         rbox(x+10,y+4,w-20,26,13,WHITE,WHITE,34);
-        disc(x+44,y+h/2+2,28,0x8a1450,0x8a1450);
-        disc(x+44,y+h/2,28,WHITE,0xffe2ef);
+        disc(x+44,y+h/2+2,23,0x8a1450,0x8a1450);
+        disc(x+44,y+h/2,23,WHITE,0xffe2ef);
         icon(x+44-16,y+h/2-18,IC_PLAY,qp?0xff3d8f:0xc0507e,3);
-        text_fx(x+86,y+12,"START GAME",WHITE,2);
-        text_s(x+88,y+50,"Quick Play - every question type",qp?0xfff2f7:0xe8c8dc,40,1,1);
-        menu_row(40,240,295,40,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
+        text_fx(x+86,y+5,"START GAME",WHITE,2);
+        text_s(x+88,y+37,"Quick Play - every question type",qp?0xfff2f7:0xe8c8dc,40,1,1);
+        menu_row(40,162,295,30,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
+        menu_row(40,196,295,30,"Multiplayer",IC_PEOPLE,0xff4d6d,u->home_row==2);
+        menu_row(40,230,295,30,"About",IC_INFO,0x2ec8ff,u->home_row==3);
+        menu_row(40,264,295,30,"Exit",IC_BACK,0x8a94b8,u->home_row==4);
         footer(qp?"Centre: start   Back: exit":"Centre: open   Back: exit");
     }else if(u->view==UI_ABOUT){
         header("ABOUT");
@@ -861,7 +864,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             text_s(26,216,"Made by Lampson Nguyen",GOLD,40,1,1);
             text_s(26,236,"github.com/lampsonlnguyen/q2-quiiz",DIM,44,1,0);
             text_s(26,256,"Free software: GNU GPL v3",DIM,40,1,0);
-            footer("Wheel: credits   Back: menu");
+            footer("Wheel: credits   Back: home");
         }else{
             static const char *role[]={"Created by","Platform","Inspiration","Library format","Display tips","Font fallback","Fonts","Font engine","Database","Music facts"};
             static const char *who[]={"Lampson Nguyen","Q2 Pod - DiamondBond","iQuiz for iPod","q2-mixtape - DiamondBond","Q2-PSXEmu, Pocket Boy","Q2-Hero - Carbon-66","DejaVu Sans","stb_truetype - S. Barrett","SQLite","MusicBrainz, Wikidata"};
@@ -875,21 +878,21 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             footer("Thanks to the Q2 Pod community!");
         }
     }else if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival","Multiplayer","About","Exit"};
-        static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","OPTIONS","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE","CHALLENGE","OPTIONS","OPTIONS"};
-        static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART,IC_PEOPLE,IC_INFO,IC_BACK};
-        static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x8a94b8,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d,0xff4d6d,0x2ec8ff,0x8a94b8};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival"};
+        static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","OPTIONS","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE"};
+        static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART};
+        static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x8a94b8,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d};
         header(groups[u->menu]);
         int first=(int)u->menu-3;
         if(first<0)first=0;
-        if(first>20)first=20;
+        if(first>QZ_MENU_COUNT-7)first=QZ_MENU_COUNT-7;
         for(int i=0;i<7;i++){
             int index=first+i;
             if(index!=(int)u->menu)menu_row(14,48+i*35,344,30,items[index],ic[index],gc[index],0);
         }
         int a=(int)u->menu-first;
         menu_row(14,48+a*35,344,30,items[u->menu],ic[u->menu],gc[u->menu],1);
-        scrollbar(366,48,240,(unsigned)first,7,27);
+        scrollbar(366,48,240,(unsigned)first,7,QZ_MENU_COUNT);
         footer("Wheel: browse   Centre: play   Back: home");
     }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
         header(u->view==UI_SURVIVAL?"SURVIVAL":u->view==UI_MULTIPLAYER?"2 PLAYERS":"PRACTICE");
@@ -902,7 +905,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             else menu_row(14,68+i*32,344,28,"Back",IC_BACK,0x8a94b8,active);
         }
         scrollbar(366,68,220,(unsigned)first,7,QZ_KIND_COUNT+1);
-        footer("Wheel: category   Centre: start   Back: menu");
+        footer(u->view==UI_MULTIPLAYER?"Wheel: category   Centre: start   Back: home":"Wheel: category   Centre: start   Back: menu");
     }else if(u->view==UI_PACKS){
         char b[64];header("QUIZ PACKS");
         panel(10,46,355,48);
@@ -1257,15 +1260,24 @@ int main(void){
     uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
     while(!stop&&!u.quit){
         qz_view previous=u.view;unsigned old_pack_slot=u.pack_slot;unsigned old_result_row=u.result_row,old_review_row=u.review_row;
-        int old_audio=audio.state,old_cover=cover.state;
+        int old_audio=audio.state,old_cover=cover.state;uint64_t old_question=u.question.id;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
         unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
         int old_validating=u.download_validating,old_cancel=u.download_cancel;
         unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
-        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||(u.kind==QZ_COVER&&cover.state!=2))))?100:-1);
+        int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||u.media_wait)))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         unsigned input_at=profile.enabled&&ready>0?now_ms():0;
-        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;}else if(key==170)u.quit=1;}}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
+        /* Reap a failed decoder before accepting an answer or timing out. */
+        int audio_skipped=0;
+        if(!title&&audio_active&&u.view==UI_QUESTION&&u.question.audio_path[0]&&audio_id==u.question.id){
+            unsigned now=now_ms();qz_audio_tick(&audio,now);
+            if(audio.state<0){
+                if(profile.enabled)profile.audio_errors++;
+                qz_audio_stop(&audio);audio_active=0;qz_ui_skip(&u,now);audio_skipped=1;
+            }
+        }
+        if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;}else if(key==170)u.quit=1;}}else if(audio_skipped){if(!strcmp(msg,"k u 170"))qz_ui_input(&u,msg,now_ms());}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(u.view==UI_PACK_DOWNLOAD){if(!strcmp(msg,"k u 170"))qz_pack_job_cancel(&pack_job);}
             else if(u.view==UI_SYNC_RUNNING){if(!strcmp(msg,"k u 170"))qz_sync_job_cancel(&job);}
             else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
@@ -1300,7 +1312,10 @@ int main(void){
                 }
                 qz_audio_tick(&audio,now);
                 if(audio.state==2||audio.state==3)qz_ui_media_ready(&u,now);
-                if(audio.state<0){strcpy(u.message,"Audio unavailable. Try again.");u.view=UI_ERROR;}
+                if(audio.state<0){
+                    if(profile.enabled)profile.audio_errors++;
+                    qz_audio_stop(&audio);audio_active=0;qz_ui_skip(&u,now);
+                }
             }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
             if(audio.cue!=QZ_CUE_NONE&&(audio.state==1||audio.state==2))qz_audio_tick(&audio,now);
             if(u.view==UI_QUESTION&&u.question.id!=tick_id){tick_id=u.question.id;tick_second=0;}
@@ -1350,7 +1365,7 @@ int main(void){
                 else if(u.survival)qz_survival_save(STATE_PATH,&u);
                 else qz_record_save(STATE_PATH,&u);
             }
-            int redraw=old_result_row!=u.result_row||old_review_row!=u.review_row||ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
+            int redraw=audio_skipped||(u.view==UI_QUESTION&&old_question!=u.question.id)||old_result_row!=u.result_row||old_review_row!=u.review_row||ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
                 (u.view==UI_QUESTION&&!u.practice&&u.duration&&((uint64_t)old_elapsed*290/u.duration!=(uint64_t)u.elapsed*290/u.duration||old_elapsed/1000!=u.elapsed/1000))||
                 (u.view==UI_FEEDBACK&&now-u.feedback_at<600)||
                 (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)))||
