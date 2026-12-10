@@ -426,8 +426,8 @@
     "prompt": "Which act is credited with performing Over the Rainbow?",
     "answer": "Judy Garland",
     "wrong": [
-      "Pink Floyd",
-      "Linkin Park",
+      "Prince",
+      "Lorde",
       "Guns N' Roses"
     ],
     "source": "https://www.wikidata.org/wiki/Q161402",
@@ -442,7 +442,7 @@
     "wrong": [
       "Avril Lavigne",
       "Imagine Dragons",
-      "Outkast"
+      "Owl City"
     ],
     "source": "https://www.wikidata.org/wiki/Q283221",
     "license": "CC0"
@@ -455,8 +455,8 @@
     "answer": "Jerry Lee Lewis",
     "wrong": [
       "Chuck Berry",
-      "Michael Jackson",
-      "Shakira"
+      "Miles Davis",
+      "Simon & Garfunkel"
     ],
     "source": "https://www.wikidata.org/wiki/Q1028032",
     "license": "CC0"
@@ -469,7 +469,7 @@
     "answer": "Elvis Presley",
     "wrong": [
       "Backstreet Boys",
-      "Queen",
+      "Rihanna",
       "Britney Spears"
     ],
     "source": "https://www.wikidata.org/wiki/Q1353423",
@@ -482,9 +482,9 @@
     "prompt": "Which act is credited with performing Rock Around the Clock?",
     "answer": "Bill Haley & His Comets",
     "wrong": [
-      "Prince",
-      "Wham!",
-      "Simon & Garfunkel"
+      "Psy",
+      "a-ha",
+      "Stevie Wonder"
     ],
     "source": "https://www.wikidata.org/wiki/Q552098",
     "license": "CC0"
@@ -496,9 +496,9 @@
     "prompt": "Which act is credited with performing Blue Suede Shoes?",
     "answer": "Carl Perkins",
     "wrong": [
-      "Nirvana",
+      "Oasis",
       "Kelly Clarkson",
-      "Queen"
+      "Rihanna"
     ],
     "source": "https://www.wikidata.org/wiki/Q885912",
     "license": "CC0"
@@ -510,9 +510,9 @@
     "prompt": "Which act is credited with performing Johnny B. Goode?",
     "answer": "Chuck Berry",
     "wrong": [
-      "Taylor Swift",
+      "The Animals",
       "Bon Jovi",
-      "Simon & Garfunkel"
+      "Stevie Wonder"
     ],
     "source": "https://www.wikidata.org/wiki/Q931481",
     "license": "CC0"
@@ -525,7 +525,7 @@
     "answer": "The Beatles",
     "wrong": [
       "Bob Dylan",
-      "Linkin Park",
+      "Lorde",
       "Green Day"
     ],
     "source": "https://www.wikidata.org/wiki/Q173643",
@@ -538,7 +538,7 @@
     "prompt": "Which act released the album Pet Sounds?",
     "answer": "The Beach Boys",
     "wrong": [
-      "Olivia Rodrigo",
+      "Outkast",
       "Bob Marley and the Wailers",
       "Blackpink"
     ],
@@ -552,8 +552,8 @@
     "prompt": "Which act is credited with performing My Girl?",
     "answer": "The Temptations",
     "wrong": [
-      "The Velvet Underground",
-      "Shakira",
+      "Tupac Shakur",
+      "Simon & Garfunkel",
       "Ed Sheeran"
     ],
     "source": "https://www.wikidata.org/wiki/Q1541182",
@@ -567,7 +567,7 @@
     "answer": "Bob Dylan",
     "wrong": [
       "Eminem",
-      "Lorde",
+      "Louis Armstrong",
       "Green Day"
     ],
     "source": "https://www.wikidata.org/wiki/Q214430",
@@ -580,9 +580,9 @@
     "prompt": "Which act is credited with performing I Got You (I Feel Good)?",
     "answer": "James Brown",
     "wrong": [
-      "Taylor Swift",
+      "The Animals",
       "Guns N' Roses",
-      "The Temptations"
+      "The White Stripes"
     ],
     "source": "https://www.wikidata.org/wiki/Q428251",
     "license": "CC0"
@@ -595,8 +595,8 @@
     "answer": "The Animals",
     "wrong": [
       "Bon Jovi",
-      "The Velvet Underground",
-      "Nirvana"
+      "Tupac Shakur",
+      "Oasis"
     ],
     "source": "https://www.wikidata.org/wiki/Q478928",
     "license": "CC0"
@@ -609,8 +609,8 @@
     "answer": "The Doors",
     "wrong": [
       "Britney Spears",
-      "Sabrina Carpenter",
-      "The Clash"
+      "Shakira",
+      "The Cranberries"
     ],
     "source": "https://www.wikidata.org/wiki/Q580010",
     "license": "CC0"
@@ -622,8 +622,8 @@
     "prompt": "Which act is credited with performing Space Oddity?",
     "answer": "David Bowie",
     "wrong": [
-      "Oasis",
-      "Wham!",
+      "Olivia Rodrigo",
+      "a-ha",
       "George Michael"
     ],
     "source": "https://www.wikidata.org/wiki/Q581952",
@@ -636,8 +636,8 @@
     "prompt": "Which act is credited with performing Hey Jude?",
     "answer": "The Beatles",
     "wrong": [
-      "Oasis",
-      "The Cranberries",
+      "Olivia Rodrigo",
+      "The Doors",
       "Guns N' Roses"
     ],
     "source": "https://www.wikidata.org/wiki/Q607742",
@@ -650,9 +650,9 @@
     "prompt": "Which act is credited with performing Good Vibrations?",
     "answer": "The Beach Boys",
     "wrong": [
-      "Simon & Garfunkel",
+      "Stevie Wonder",
       "Elton John",
-      "Michael Jackson"
+      "Miles Davis"
     ],
     "source": "https://www.wikidata.org/wiki/Q842176",
     "license": "CC0"
@@ -664,9 +664,9 @@
     "prompt": "Which act is credited with performing The Sound of Silence?",
     "answer": "Simon & Garfunkel",
     "wrong": [
-      "The Temptations",
-      "Louis Armstrong",
-      "a-ha"
+      "The White Stripes",
+      "Madonna",
+      "BTS"
     ],
     "source": "https://www.wikidata.org/wiki/Q922139",
     "license": "CC0"
@@ -678,7 +678,7 @@
     "prompt": "Which act is credited with performing What a Wonderful World?",
     "answer": "Louis Armstrong",
     "wrong": [
-      "Lil Nas X",
+      "Linkin Park",
       "Eminem",
       "Europe"
     ],
@@ -692,8 +692,8 @@
     "prompt": "Which act released the album The Dark Side of the Moon?",
     "answer": "Pink Floyd",
     "wrong": [
-      "Outkast",
-      "TLC",
+      "Owl City",
+      "Taylor Swift",
       "Bill Haley & His Comets"
     ],
     "source": "https://www.wikidata.org/wiki/Q150901",
@@ -707,7 +707,7 @@
     "answer": "The Clash",
     "wrong": [
       "Daft Punk",
-      "TLC",
+      "Taylor Swift",
       "Green Day"
     ],
     "source": "https://www.wikidata.org/wiki/Q19003",
@@ -734,9 +734,9 @@
     "prompt": "Which act released the album Rumours?",
     "answer": "Fleetwood Mac",
     "wrong": [
-      "The Animals",
-      "TLC",
-      "The Velvet Underground"
+      "The Beach Boys",
+      "Taylor Swift",
+      "Tupac Shakur"
     ],
     "source": "https://www.wikidata.org/wiki/Q695405",
     "license": "CC0"
@@ -750,7 +750,7 @@
     "wrong": [
       "Blackpink",
       "George Michael",
-      "Queen"
+      "Rihanna"
     ],
     "source": "https://www.wikidata.org/wiki/Q845040",
     "license": "CC0"
@@ -762,8 +762,8 @@
     "prompt": "Which act is credited with performing I Will Survive?",
     "answer": "Gloria Gaynor",
     "wrong": [
-      "The Velvet Underground",
-      "The Killers",
+      "Tupac Shakur",
+      "The Temptations",
       "Europe"
     ],
     "source": "https://www.wikidata.org/wiki/Q1067670",
@@ -777,8 +777,8 @@
     "answer": "Bee Gees",
     "wrong": [
       "Guns N' Roses",
-      "The Cranberries",
-      "The Beach Boys"
+      "The Doors",
+      "The Beatles"
     ],
     "source": "https://www.wikidata.org/wiki/Q1352181",
     "license": "CC0"
@@ -806,7 +806,7 @@
     "wrong": [
       "Bob Dylan",
       "Fleetwood Mac",
-      "Psy"
+      "Queen"
     ],
     "source": "https://www.wikidata.org/wiki/Q192023",
     "license": "CC0"
@@ -818,8 +818,8 @@
     "prompt": "Which act is credited with performing Waterloo?",
     "answer": "ABBA",
     "wrong": [
-      "The Velvet Underground",
-      "Miles Davis",
+      "Tupac Shakur",
+      "Nirvana",
       "Elvis Presley"
     ],
     "source": "https://www.wikidata.org/wiki/Q32503",
@@ -832,9 +832,9 @@
     "prompt": "Which act is credited with performing No Woman, No Cry?",
     "answer": "Bob Marley and the Wailers",
     "wrong": [
-      "Rihanna",
+      "Sabrina Carpenter",
       "Jerry Lee Lewis",
-      "Pink Floyd"
+      "Prince"
     ],
     "source": "https://www.wikidata.org/wiki/Q497506",
     "license": "CC0"
@@ -846,9 +846,9 @@
     "prompt": "Which act is credited with performing Rocket Man?",
     "answer": "Elton John",
     "wrong": [
-      "TLC",
+      "Taylor Swift",
       "Gloria Gaynor",
-      "The Killers"
+      "The Temptations"
     ],
     "source": "https://www.wikidata.org/wiki/Q56070897",
     "license": "CC0"
@@ -861,7 +861,7 @@
     "answer": "Village People",
     "wrong": [
       "Chuck Berry",
-      "Lil Nas X",
+      "Linkin Park",
       "Gloria Gaynor"
     ],
     "source": "https://www.wikidata.org/wiki/Q592696",
@@ -874,9 +874,9 @@
     "prompt": "Which act released the album The Joshua Tree?",
     "answer": "U2",
     "wrong": [
-      "Pink Floyd",
+      "Prince",
       "Carl Perkins",
-      "Lil Nas X"
+      "Linkin Park"
     ],
     "source": "https://www.wikidata.org/wiki/Q152873",
     "license": "CC0"
@@ -888,9 +888,9 @@
     "prompt": "Which act released the album Back in Black?",
     "answer": "AC/DC",
     "wrong": [
-      "Wham!",
+      "a-ha",
       "Judy Garland",
-      "The White Stripes"
+      "U2"
     ],
     "source": "https://www.wikidata.org/wiki/Q155715",
     "license": "CC0"
@@ -903,8 +903,8 @@
     "answer": "Michael Jackson",
     "wrong": [
       "Gloria Gaynor",
-      "Village People",
-      "Owl City"
+      "Whitney Houston",
+      "Pink Floyd"
     ],
     "source": "https://www.wikidata.org/wiki/Q44320",
     "license": "CC0"
@@ -917,7 +917,7 @@
     "answer": "Europe",
     "wrong": [
       "Bon Jovi",
-      "Madonna",
+      "Michael Jackson",
       "Avril Lavigne"
     ],
     "source": "https://www.wikidata.org/wiki/Q1165771",
@@ -931,7 +931,7 @@
     "answer": "a-ha",
     "wrong": [
       "George Michael",
-      "Lauryn Hill",
+      "Led Zeppelin",
       "David Bowie"
     ],
     "source": "https://www.wikidata.org/wiki/Q145677",
@@ -960,7 +960,7 @@
     "wrong": [
       "Blackpink",
       "Ed Sheeran",
-      "The Killers"
+      "The Temptations"
     ],
     "source": "https://www.wikidata.org/wiki/Q1490448",
     "license": "CC0"
@@ -986,9 +986,9 @@
     "prompt": "Which act is credited with performing Livin' on a Prayer?",
     "answer": "Bon Jovi",
     "wrong": [
-      "The Cranberries",
-      "Lorde",
-      "Oasis"
+      "The Doors",
+      "Louis Armstrong",
+      "Olivia Rodrigo"
     ],
     "source": "https://www.wikidata.org/wiki/Q1894466",
     "license": "CC0"
@@ -1002,7 +1002,7 @@
     "wrong": [
       "Blackpink",
       "Gloria Gaynor",
-      "Lorde"
+      "Louis Armstrong"
     ],
     "source": "https://www.wikidata.org/wiki/Q193319",
     "license": "CC0"
@@ -1015,7 +1015,7 @@
     "answer": "Michael Jackson",
     "wrong": [
       "George Michael",
-      "Lorde",
+      "Louis Armstrong",
       "Daft Punk"
     ],
     "source": "https://www.wikidata.org/wiki/Q210218",
@@ -1028,9 +1028,9 @@
     "prompt": "Which act is credited with performing When Doves Cry?",
     "answer": "Prince",
     "wrong": [
-      "The Beach Boys",
+      "The Beatles",
       "Ed Sheeran",
-      "The Doors"
+      "The Killers"
     ],
     "source": "https://www.wikidata.org/wiki/Q2299883",
     "license": "CC0"
@@ -1044,7 +1044,7 @@
     "wrong": [
       "Elvis Presley",
       "Adele",
-      "Taylor Swift"
+      "The Animals"
     ],
     "source": "https://www.wikidata.org/wiki/Q432461",
     "license": "CC0"
@@ -1058,7 +1058,7 @@
     "wrong": [
       "Jerry Lee Lewis",
       "Elvis Presley",
-      "Oasis"
+      "Olivia Rodrigo"
     ],
     "source": "https://www.wikidata.org/wiki/Q542497",
     "license": "CC0"
@@ -1086,7 +1086,7 @@
     "wrong": [
       "Coolio",
       "Europe",
-      "The Doors"
+      "The Killers"
     ],
     "source": "https://www.wikidata.org/wiki/Q654228",
     "license": "CC0"
@@ -1098,7 +1098,7 @@
     "prompt": "Which act is credited with performing Sweet Child o' Mine?",
     "answer": "Guns N' Roses",
     "wrong": [
-      "The Animals",
+      "The Beach Boys",
       "Eurythmics",
       "Blackpink"
     ],
@@ -1113,7 +1113,7 @@
     "answer": "Nirvana",
     "wrong": [
       "Bee Gees",
-      "Led Zeppelin",
+      "Lil Nas X",
       "Amy Winehouse"
     ],
     "source": "https://www.wikidata.org/wiki/Q17444",
@@ -1126,8 +1126,8 @@
     "prompt": "Which act is credited with performing Wonderwall?",
     "answer": "Oasis",
     "wrong": [
-      "Louis Armstrong",
-      "The Temptations",
+      "Madonna",
+      "The White Stripes",
       "Fleetwood Mac"
     ],
     "source": "https://www.wikidata.org/wiki/Q1045517",
@@ -1142,7 +1142,7 @@
     "wrong": [
       "Coldplay",
       "Carl Perkins",
-      "Olivia Rodrigo"
+      "Outkast"
     ],
     "source": "https://www.wikidata.org/wiki/Q1493554",
     "license": "CC0"
@@ -1156,7 +1156,7 @@
     "wrong": [
       "Elvis Presley",
       "Carl Perkins",
-      "Michael Jackson"
+      "Miles Davis"
     ],
     "source": "https://www.wikidata.org/wiki/Q169298",
     "license": "CC0"
@@ -1168,7 +1168,7 @@
     "prompt": "Which act is credited with performing Basket Case?",
     "answer": "Green Day",
     "wrong": [
-      "The Killers",
+      "The Temptations",
       "Daft Punk",
       "Carly Rae Jepsen"
     ],
@@ -1183,8 +1183,8 @@
     "answer": "Tupac Shakur",
     "wrong": [
       "Bad Bunny",
-      "The Killers",
-      "TLC"
+      "The Temptations",
+      "Taylor Swift"
     ],
     "source": "https://www.wikidata.org/wiki/Q1990281",
     "license": "CC0"
@@ -1196,8 +1196,8 @@
     "prompt": "Which act is credited with performing No Scrubs?",
     "answer": "TLC",
     "wrong": [
-      "Rihanna",
-      "Shakira",
+      "Sabrina Carpenter",
+      "Simon & Garfunkel",
       "Eminem"
     ],
     "source": "https://www.wikidata.org/wiki/Q2304745",
@@ -1226,7 +1226,7 @@
     "wrong": [
       "Jerry Lee Lewis",
       "Judy Garland",
-      "Led Zeppelin"
+      "Lil Nas X"
     ],
     "source": "https://www.wikidata.org/wiki/Q485907",
     "license": "CC0"
@@ -1253,8 +1253,8 @@
     "answer": "Linkin Park",
     "wrong": [
       "Carl Perkins",
-      "Madonna",
-      "The Killers"
+      "Michael Jackson",
+      "The Temptations"
     ],
     "source": "https://www.wikidata.org/wiki/Q19862",
     "license": "CC0"
@@ -1281,8 +1281,8 @@
     "answer": "The White Stripes",
     "wrong": [
       "James Brown",
-      "Whitney Houston",
-      "Bee Gees"
+      "Bee Gees",
+      "Michael Jackson"
     ],
     "source": "https://www.wikidata.org/wiki/Q1420378",
     "license": "CC0"
@@ -1294,9 +1294,9 @@
     "prompt": "Which act is credited with performing Since U Been Gone?",
     "answer": "Kelly Clarkson",
     "wrong": [
-      "Village People",
-      "The White Stripes",
-      "Michael Jackson"
+      "Whitney Houston",
+      "U2",
+      "Miles Davis"
     ],
     "source": "https://www.wikidata.org/wiki/Q1423509",
     "license": "CC0"
@@ -1308,9 +1308,9 @@
     "prompt": "Which act is credited with performing Umbrella?",
     "answer": "Rihanna",
     "wrong": [
-      "Psy",
-      "Lil Nas X",
-      "Nirvana"
+      "Queen",
+      "Linkin Park",
+      "Oasis"
     ],
     "source": "https://www.wikidata.org/wiki/Q155447",
     "license": "CC0"
@@ -1337,8 +1337,8 @@
     "answer": "Amy Winehouse",
     "wrong": [
       "George Michael",
-      "Prince",
-      "a-ha"
+      "Psy",
+      "AC/DC"
     ],
     "source": "https://www.wikidata.org/wiki/Q257517",
     "license": "CC0"
@@ -1364,7 +1364,7 @@
     "prompt": "Which act is credited with performing Toxic?",
     "answer": "Britney Spears",
     "wrong": [
-      "Sabrina Carpenter",
+      "Shakira",
       "ABBA",
       "James Brown"
     ],
@@ -1379,7 +1379,7 @@
     "answer": "Avril Lavigne",
     "wrong": [
       "Cyndi Lauper",
-      "Pink Floyd",
+      "Prince",
       "Europe"
     ],
     "source": "https://www.wikidata.org/wiki/Q543362",
@@ -1393,8 +1393,8 @@
     "answer": "Coldplay",
     "wrong": [
       "Europe",
-      "The Cranberries",
-      "The Temptations"
+      "The Doors",
+      "The White Stripes"
     ],
     "source": "https://www.wikidata.org/wiki/Q615063",
     "license": "CC0"
@@ -1406,9 +1406,9 @@
     "prompt": "Which act is credited with performing Viva la Vida?",
     "answer": "Coldplay",
     "wrong": [
-      "Madonna",
-      "The Beach Boys",
-      "Linkin Park"
+      "Michael Jackson",
+      "The Beatles",
+      "Lorde"
     ],
     "source": "https://www.wikidata.org/wiki/Q626490",
     "license": "CC0"
@@ -1420,9 +1420,9 @@
     "prompt": "Which act is credited with performing Lose Yourself?",
     "answer": "Eminem",
     "wrong": [
-      "Whitney Houston",
       "Ariana Grande",
-      "Oasis"
+      "Olivia Rodrigo",
+      "Fleetwood Mac"
     ],
     "source": "https://www.wikidata.org/wiki/Q957616",
     "license": "CC0"
@@ -1448,7 +1448,7 @@
     "prompt": "Which act released the album 1989?",
     "answer": "Taylor Swift",
     "wrong": [
-      "Shakira",
+      "Simon & Garfunkel",
       "AC/DC",
       "Guns N' Roses"
     ],
@@ -1463,7 +1463,7 @@
     "answer": "Daft Punk",
     "wrong": [
       "Carly Rae Jepsen",
-      "Lauryn Hill",
+      "Led Zeppelin",
       "Amy Winehouse"
     ],
     "source": "https://www.wikidata.org/wiki/Q8119033",
@@ -1477,7 +1477,7 @@
     "answer": "Lorde",
     "wrong": [
       "Guns N' Roses",
-      "Oasis",
+      "Olivia Rodrigo",
       "Coldplay"
     ],
     "source": "https://www.wikidata.org/wiki/Q14370331",
@@ -1492,7 +1492,7 @@
     "wrong": [
       "Ariana Grande",
       "AC/DC",
-      "Simon & Garfunkel"
+      "Stevie Wonder"
     ],
     "source": "https://www.wikidata.org/wiki/Q155894",
     "license": "CC0"
@@ -1504,9 +1504,9 @@
     "prompt": "Which act is credited with performing Rolling in the Deep?",
     "answer": "Adele",
     "wrong": [
-      "a-ha",
-      "Lorde",
-      "Led Zeppelin"
+      "Louis Armstrong",
+      "Lil Nas X",
+      "Miles Davis"
     ],
     "source": "https://www.wikidata.org/wiki/Q170165",
     "license": "CC0"
@@ -1518,9 +1518,9 @@
     "prompt": "Which act is credited with performing Shake It Off?",
     "answer": "Taylor Swift",
     "wrong": [
-      "Simon & Garfunkel",
-      "Lil Nas X",
-      "Oasis"
+      "Stevie Wonder",
+      "Linkin Park",
+      "Olivia Rodrigo"
     ],
     "source": "https://www.wikidata.org/wiki/Q17544624",
     "license": "CC0"
@@ -1533,7 +1533,7 @@
     "answer": "Adele",
     "wrong": [
       "Cyndi Lauper",
-      "Nirvana",
+      "Oasis",
       "Fleetwood Mac"
     ],
     "source": "https://www.wikidata.org/wiki/Q21172725",
@@ -1547,8 +1547,8 @@
     "answer": "Ed Sheeran",
     "wrong": [
       "Bee Gees",
-      "Outkast",
-      "Lil Nas X"
+      "Owl City",
+      "Linkin Park"
     ],
     "source": "https://www.wikidata.org/wiki/Q28132505",
     "license": "CC0"
@@ -1574,9 +1574,9 @@
     "prompt": "Which act is credited with performing Call Me Maybe?",
     "answer": "Carly Rae Jepsen",
     "wrong": [
-      "Lauryn Hill",
-      "Miles Davis",
-      "Psy"
+      "Led Zeppelin",
+      "Nirvana",
+      "Queen"
     ],
     "source": "https://www.wikidata.org/wiki/Q326835",
     "license": "CC0"
@@ -1590,7 +1590,7 @@
     "wrong": [
       "ABBA",
       "Daft Punk",
-      "Nirvana"
+      "Oasis"
     ],
     "source": "https://www.wikidata.org/wiki/Q35282195",
     "license": "CC0"
@@ -1602,9 +1602,9 @@
     "prompt": "Which act is credited with performing Thank U, Next?",
     "answer": "Ariana Grande",
     "wrong": [
-      "Olivia Rodrigo",
-      "The Clash",
-      "The Killers"
+      "Outkast",
+      "The Cranberries",
+      "The Temptations"
     ],
     "source": "https://www.wikidata.org/wiki/Q59297929",
     "license": "CC0"
@@ -1616,9 +1616,9 @@
     "prompt": "Which act is credited with performing Old Town Road?",
     "answer": "Lil Nas X",
     "wrong": [
-      "The White Stripes",
+      "U2",
       "Chuck Berry",
-      "The Killers"
+      "The Temptations"
     ],
     "source": "https://www.wikidata.org/wiki/Q62587323",
     "license": "CC0"
@@ -1632,7 +1632,7 @@
     "wrong": [
       "Ed Sheeran",
       "Elvis Presley",
-      "Outkast"
+      "Owl City"
     ],
     "source": "https://www.wikidata.org/wiki/Q890",
     "license": "CC0"
@@ -1645,8 +1645,8 @@
     "answer": "Olivia Rodrigo",
     "wrong": [
       "Gloria Gaynor",
-      "Taylor Swift",
-      "The Clash"
+      "The Animals",
+      "The Cranberries"
     ],
     "source": "https://www.wikidata.org/wiki/Q106316694",
     "license": "CC0"
@@ -1658,7 +1658,7 @@
     "prompt": "Which act released the album Un Verano Sin Ti?",
     "answer": "Bad Bunny",
     "wrong": [
-      "Tupac Shakur",
+      "Village People",
       "AC/DC",
       "Camila Cabello"
     ],
@@ -1672,9 +1672,9 @@
     "prompt": "Which act is credited with performing Drivers License?",
     "answer": "Olivia Rodrigo",
     "wrong": [
-      "The Doors",
+      "The Killers",
       "Imagine Dragons",
-      "Pink Floyd"
+      "Prince"
     ],
     "source": "https://www.wikidata.org/wiki/Q104774451",
     "license": "CC0"
@@ -1686,8 +1686,8 @@
     "prompt": "Which act is credited with performing Montero (Call Me by Your Name)?",
     "answer": "Lil Nas X",
     "wrong": [
-      "Owl City",
-      "Prince",
+      "Pink Floyd",
+      "Psy",
       "Ed Sheeran"
     ],
     "source": "https://www.wikidata.org/wiki/Q105865170",
@@ -1702,7 +1702,7 @@
     "wrong": [
       "Judy Garland",
       "Amy Winehouse",
-      "Shakira"
+      "Simon & Garfunkel"
     ],
     "source": "https://www.wikidata.org/wiki/Q106627051",
     "license": "CC0"
@@ -1715,8 +1715,8 @@
     "answer": "Ed Sheeran",
     "wrong": [
       "Eminem",
-      "Miles Davis",
-      "Outkast"
+      "Nirvana",
+      "Owl City"
     ],
     "source": "https://www.wikidata.org/wiki/Q107341752",
     "license": "CC0"
@@ -1742,9 +1742,9 @@
     "prompt": "Which act is credited with performing Anti-Hero?",
     "answer": "Taylor Swift",
     "wrong": [
-      "Oasis",
-      "The Velvet Underground",
-      "Outkast"
+      "Olivia Rodrigo",
+      "Tupac Shakur",
+      "Owl City"
     ],
     "source": "https://www.wikidata.org/wiki/Q114721508",
     "license": "CC0"
@@ -1757,7 +1757,7 @@
     "answer": "Olivia Rodrigo",
     "wrong": [
       "Blackpink",
-      "Prince",
+      "Psy",
       "Elton John"
     ],
     "source": "https://www.wikidata.org/wiki/Q119451063",
@@ -1770,9 +1770,9 @@
     "prompt": "Which act is credited with performing Espresso?",
     "answer": "Sabrina Carpenter",
     "wrong": [
-      "The Temptations",
+      "The White Stripes",
       "Britney Spears",
-      "The Beach Boys"
+      "The Beatles"
     ],
     "source": "https://www.wikidata.org/wiki/Q125450571",
     "license": "CC0"
@@ -1785,8 +1785,8 @@
     "answer": "Blackpink",
     "wrong": [
       "Bill Haley & His Comets",
-      "Queen",
-      "Simon & Garfunkel"
+      "Rihanna",
+      "Stevie Wonder"
     ],
     "source": "https://www.wikidata.org/wiki/Q96321341",
     "license": "CC0"
@@ -1799,526 +1799,526 @@
     "answer": "BTS",
     "wrong": [
       "Kelly Clarkson",
-      "Olivia Rodrigo",
+      "Outkast",
       "George Michael"
     ],
     "source": "https://www.wikidata.org/wiki/Q98073193",
     "license": "CC0"
   },
   {
-    "id": 15216730975182000311,
+    "id": 16038277976485402700,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Ravi Shankar been a citizen of?",
     "answer": "India",
     "wrong": [
-      "Colombia",
-      "United Kingdom",
-      "Indonesia"
+      "Indonesia",
+      "Greece",
+      "Egypt"
     ],
     "source": "https://www.wikidata.org/wiki/Q103774",
     "license": "CC0"
   },
   {
-    "id": 15032396232619225862,
+    "id": 15338483731592063887,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Luis Miguel been a citizen of?",
     "answer": "Mexico",
     "wrong": [
-      "South Africa",
-      "United Kingdom",
-      "China"
+      "United States",
+      "Ireland",
+      "Taiwan"
     ],
     "source": "https://www.wikidata.org/wiki/Q1069140",
     "license": "CC0"
   },
   {
-    "id": 15003900610947842345,
+    "id": 15404539972120960042,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has A. R. Rahman been a citizen of?",
     "answer": "India",
     "wrong": [
-      "Belgium",
-      "Portugal",
-      "Senegal"
+      "Italy",
+      "France",
+      "South Korea"
     ],
     "source": "https://www.wikidata.org/wiki/Q108560",
     "license": "CC0"
   },
   {
-    "id": 15720204839588158357,
+    "id": 15637699064198855423,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Umm Kulthum been a citizen of?",
     "answer": "Egypt",
     "wrong": [
-      "Vietnam",
-      "United States",
-      "Belgium"
+      "France",
+      "Taiwan",
+      "Philippines"
     ],
     "source": "https://www.wikidata.org/wiki/Q1110560",
     "license": "CC0"
   },
   {
-    "id": 16013858210986090814,
+    "id": 15014253394651467283,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Kylie Minogue been a citizen of?",
     "answer": "Australia",
     "wrong": [
-      "United States",
-      "Benin",
-      "Ireland"
+      "Brazil",
+      "Lebanon",
+      "South Africa"
     ],
     "source": "https://www.wikidata.org/wiki/Q11998",
     "license": "CC0"
   },
   {
-    "id": 15407098921008418507,
+    "id": 15755054210394064795,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Julio Iglesias been a citizen of?",
     "answer": "Spain",
     "wrong": [
-      "Philippines",
-      "Brazil",
-      "Belgium"
+      "Nigeria",
+      "Mexico",
+      "Greece"
     ],
     "source": "https://www.wikidata.org/wiki/Q122003",
     "license": "CC0"
   },
   {
-    "id": 15333801160832093103,
+    "id": 16072862145202731608,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Ricky Martin been a citizen of?",
     "answer": "United States",
     "wrong": [
-      "Egypt",
-      "Colombia",
-      "South Korea"
+      "Belgium",
+      "South Korea",
+      "Italy"
     ],
     "source": "https://www.wikidata.org/wiki/Q128799",
     "license": "CC0"
   },
   {
-    "id": 16033501279237710187,
+    "id": 15153072317420867867,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Agnez Mo been a citizen of?",
     "answer": "Indonesia",
     "wrong": [
-      "Iceland",
-      "Egypt",
-      "Spain"
+      "Taiwan",
+      "Canada",
+      "Senegal"
     ],
     "source": "https://www.wikidata.org/wiki/Q1362169",
     "license": "CC0"
   },
   {
-    "id": 15779293947036980411,
+    "id": 15167385875203300573,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Miriam Makeba been a citizen of?",
     "answer": "South Africa",
     "wrong": [
-      "Greece",
-      "Nigeria",
-      "Senegal"
+      "Jamaica",
+      "South Korea",
+      "Spain"
     ],
     "source": "https://www.wikidata.org/wiki/Q146256",
     "license": "CC0"
   },
   {
-    "id": 15160135872382454991,
+    "id": 15321182007411121615,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Nana Mouskouri been a citizen of?",
     "answer": "Greece",
     "wrong": [
-      "Pakistan",
-      "India",
-      "China"
+      "Philippines",
+      "Brazil",
+      "Indonesia"
     ],
     "source": "https://www.wikidata.org/wiki/Q154662",
     "license": "CC0"
   },
   {
-    "id": 15225593341791678957,
+    "id": 15440149277434500507,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Lata Mangeshkar been a citizen of?",
     "answer": "India",
     "wrong": [
-      "Lebanon",
-      "Greece",
-      "Senegal"
+      "Italy",
+      "Egypt",
+      "Australia"
     ],
     "source": "https://www.wikidata.org/wiki/Q156347",
     "license": "CC0"
   },
   {
-    "id": 15562812038343103530,
+    "id": 15323382883108677239,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Edith Piaf been a citizen of?",
     "answer": "France",
     "wrong": [
-      "Egypt",
-      "India",
-      "United States"
+      "Ireland",
+      "Senegal",
+      "Nigeria"
     ],
     "source": "https://www.wikidata.org/wiki/Q1631",
     "license": "CC0"
   },
   {
-    "id": 15154272798361074671,
+    "id": 15613590729518370156,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Burna Boy been a citizen of?",
     "answer": "Nigeria",
     "wrong": [
-      "Mexico",
-      "Belgium",
-      "United Kingdom"
+      "United Kingdom",
+      "Australia",
+      "Iceland"
     ],
     "source": "https://www.wikidata.org/wiki/Q17305712",
     "license": "CC0"
   },
   {
-    "id": 15701787417726530161,
+    "id": 15705247209350318635,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Son Tung M-TP been a citizen of?",
     "answer": "Vietnam",
     "wrong": [
-      "South Africa",
-      "Indonesia",
-      "Ireland"
+      "Greece",
+      "Nigeria",
+      "Indonesia"
     ],
     "source": "https://www.wikidata.org/wiki/Q17450386",
     "license": "CC0"
   },
   {
-    "id": 15763096084261121114,
+    "id": 15905662990705352424,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has My Tam been a citizen of?",
     "answer": "Vietnam",
     "wrong": [
-      "France",
-      "Brazil",
-      "Egypt"
+      "Benin",
+      "Mexico",
+      "Colombia"
     ],
     "source": "https://www.wikidata.org/wiki/Q1993589",
     "license": "CC0"
   },
   {
-    "id": 15269091322129195755,
+    "id": 15422566629097620186,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Psy been a citizen of?",
     "answer": "South Korea",
     "wrong": [
-      "India",
-      "France",
-      "Philippines"
+      "Mexico",
+      "Spain",
+      "Senegal"
     ],
     "source": "https://www.wikidata.org/wiki/Q20150",
     "license": "CC0"
   },
   {
-    "id": 15962698504737063185,
+    "id": 15321466783420213491,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Youssou N'Dour been a citizen of?",
     "answer": "Senegal",
     "wrong": [
-      "Brazil",
-      "Vietnam",
-      "Belgium"
+      "United Kingdom",
+      "France",
+      "United States"
     ],
     "source": "https://www.wikidata.org/wiki/Q210734",
     "license": "CC0"
   },
   {
-    "id": 15005102603228234880,
+    "id": 15403481544256130860,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Amalia Rodrigues been a citizen of?",
     "answer": "Portugal",
     "wrong": [
-      "China",
-      "Jamaica",
-      "Italy"
+      "Spain",
+      "Senegal",
+      "South Africa"
     ],
     "source": "https://www.wikidata.org/wiki/Q214813",
     "license": "CC0"
   },
   {
-    "id": 15562644653242427302,
+    "id": 15329860231179805716,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Gilberto Gil been a citizen of?",
     "answer": "Brazil",
     "wrong": [
-      "South Korea",
-      "Italy",
-      "Egypt"
+      "Spain",
+      "Philippines",
+      "Indonesia"
     ],
     "source": "https://www.wikidata.org/wiki/Q221479",
     "license": "CC0"
   },
   {
-    "id": 15099937955083206901,
+    "id": 15241747860488983980,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Angelique Kidjo been a citizen of?",
     "answer": "Benin",
     "wrong": [
-      "Belgium",
-      "South Korea",
-      "Greece"
+      "Lebanon",
+      "United States",
+      "Australia"
     ],
     "source": "https://www.wikidata.org/wiki/Q231276",
     "license": "CC0"
   },
   {
-    "id": 15864783885854316626,
+    "id": 15321869759958556204,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Adele been a citizen of?",
     "answer": "United Kingdom",
     "wrong": [
-      "Italy",
-      "South Korea",
-      "Indonesia"
+      "Senegal",
+      "Jamaica",
+      "South Africa"
     ],
     "source": "https://www.wikidata.org/wiki/Q23215",
     "license": "CC0"
   },
   {
-    "id": 15695707582924619852,
+    "id": 15175194064735871346,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Jay Chou been a citizen of?",
     "answer": "Taiwan",
     "wrong": [
-      "Colombia",
-      "Portugal",
+      "Australia",
+      "Greece",
       "China"
     ],
     "source": "https://www.wikidata.org/wiki/Q238819",
     "license": "CC0"
   },
   {
-    "id": 15216108923546643340,
+    "id": 15339348537000207633,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Nusrat Fateh Ali Khan been a citizen of?",
     "answer": "Pakistan",
     "wrong": [
-      "Ireland",
-      "Colombia",
-      "Egypt"
+      "Benin",
+      "Jamaica",
+      "United States"
     ],
     "source": "https://www.wikidata.org/wiki/Q299073",
     "license": "CC0"
   },
   {
-    "id": 15768661699722963326,
+    "id": 15060891797524534305,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Caetano Veloso been a citizen of?",
     "answer": "Brazil",
     "wrong": [
-      "Mexico",
       "Taiwan",
-      "Canada"
+      "France",
+      "Lebanon"
     ],
     "source": "https://www.wikidata.org/wiki/Q309983",
     "license": "CC0"
   },
   {
-    "id": 15153554041072618054,
+    "id": 15824597325148044726,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Stromae been a citizen of?",
     "answer": "Belgium",
     "wrong": [
-      "Canada",
-      "Lebanon",
-      "India"
+      "Iceland",
+      "United Kingdom",
+      "Benin"
     ],
     "source": "https://www.wikidata.org/wiki/Q313453",
     "license": "CC0"
   },
   {
-    "id": 15801841841271277741,
+    "id": 15306257973742465422,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Fela Kuti been a citizen of?",
     "answer": "Nigeria",
     "wrong": [
-      "Spain",
-      "Egypt",
-      "Belgium"
+      "China",
+      "South Korea",
+      "Canada"
     ],
     "source": "https://www.wikidata.org/wiki/Q313868",
     "license": "CC0"
   },
   {
-    "id": 15227749608341913747,
+    "id": 15704179321943910133,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Fairuz been a citizen of?",
     "answer": "Lebanon",
     "wrong": [
-      "Pakistan",
-      "France",
+      "Belgium",
+      "United States",
       "Australia"
     ],
     "source": "https://www.wikidata.org/wiki/Q3247658",
     "license": "CC0"
   },
   {
-    "id": 15723823659204774732,
+    "id": 15597094702840664276,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Shakira been a citizen of?",
     "answer": "Colombia",
     "wrong": [
+      "Senegal",
       "Egypt",
-      "Taiwan",
-      "Lebanon"
+      "Australia"
     ],
     "source": "https://www.wikidata.org/wiki/Q34424",
     "license": "CC0"
   },
   {
-    "id": 15019686205199049871,
+    "id": 16025254004057180251,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Enya been a citizen of?",
     "answer": "Ireland",
     "wrong": [
-      "South Korea",
-      "Canada",
-      "Spain"
+      "Brazil",
+      "Belgium",
+      "Australia"
     ],
     "source": "https://www.wikidata.org/wiki/Q38257",
     "license": "CC0"
   },
   {
-    "id": 15131822011151073519,
+    "id": 15275741860707279335,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Bob Marley been a citizen of?",
     "answer": "Jamaica",
     "wrong": [
-      "Canada",
-      "China",
-      "Brazil"
+      "United States",
+      "Indonesia",
+      "Mexico"
     ],
     "source": "https://www.wikidata.org/wiki/Q409",
     "license": "CC0"
   },
   {
-    "id": 16065769340501804689,
+    "id": 15499642336731217961,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Andrea Bocelli been a citizen of?",
     "answer": "Italy",
     "wrong": [
-      "Philippines",
-      "Lebanon",
-      "Ireland"
+      "Jamaica",
+      "Portugal",
+      "Iceland"
     ],
     "source": "https://www.wikidata.org/wiki/Q42402",
     "license": "CC0"
   },
   {
-    "id": 15454255993530111152,
+    "id": 15484305724052301146,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Bjork been a citizen of?",
     "answer": "Iceland",
     "wrong": [
-      "Philippines",
-      "China",
-      "France"
+      "Egypt",
+      "Canada",
+      "South Korea"
     ],
     "source": "https://www.wikidata.org/wiki/Q42455",
     "license": "CC0"
   },
   {
-    "id": 15020255553716949996,
+    "id": 15458436824777739339,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Regine Velasquez been a citizen of?",
     "answer": "Philippines",
     "wrong": [
-      "Pakistan",
+      "Greece",
       "Taiwan",
-      "United Kingdom"
+      "Nigeria"
     ],
     "source": "https://www.wikidata.org/wiki/Q446854",
     "license": "CC0"
   },
   {
-    "id": 15569742981453463201,
+    "id": 15525706475519492079,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Teresa Teng been a citizen of?",
     "answer": "Taiwan",
     "wrong": [
-      "Greece",
-      "Pakistan",
-      "Brazil"
+      "Benin",
+      "Colombia",
+      "Indonesia"
     ],
     "source": "https://www.wikidata.org/wiki/Q463945",
     "license": "CC0"
   },
   {
-    "id": 15805511854576020470,
+    "id": 15779928699036362242,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Faye Wong been a citizen of?",
     "answer": "China",
     "wrong": [
-      "Pakistan",
-      "United Kingdom",
-      "Italy"
+      "Italy",
+      "Iceland",
+      "Mexico"
     ],
     "source": "https://www.wikidata.org/wiki/Q464650",
     "license": "CC0"
   },
   {
-    "id": 15508493184371693030,
+    "id": 16129038191382135319,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Ed Sheeran been a citizen of?",
     "answer": "United Kingdom",
     "wrong": [
-      "France",
-      "Canada",
-      "Jamaica"
+      "Italy",
+      "India",
+      "China"
     ],
     "source": "https://www.wikidata.org/wiki/Q47447",
     "license": "CC0"
   },
   {
-    "id": 15738173939379019765,
+    "id": 15044059249663498481,
     "era": "global",
     "kind": "citizen",
     "prompt": "Which of these countries has Celine Dion been a citizen of?",
     "answer": "Canada",
     "wrong": [
-      "Portugal",
-      "France",
-      "Italy"
+      "Jamaica",
+      "Egypt",
+      "Lebanon"
     ],
     "source": "https://www.wikidata.org/wiki/Q5105",
     "license": "CC0"
