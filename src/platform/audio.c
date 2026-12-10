@@ -85,27 +85,54 @@ int qz_audio_begin(qz_audio *a,const char *path,unsigned offset,unsigned now){
     if(request("game\n")){a->state=-1;return -1;}
     a->requested_at=now;a->state=1;return 0;
 }
-/* Original short synthesized tones, no files or external decoder needed. */
+/* Original, asset-free tunes. PCM is 44.1 kHz stereo. Each note has a
+ * short attack and release; rests and loop boundaries are silent. */
+static int tone(unsigned local,unsigned hz,unsigned length,unsigned gain){
+    if(!hz||local>=length)return 0;
+    unsigned phase=(local*hz)%44100u;
+    int triangle=phase<22050u?(int)phase-11025:33075-(int)phase;
+    unsigned env=local<220?local:length-local-1<220?length-local-1:220;
+    return triangle*(int)env*(int)gain/(11025*220);
+}
 unsigned qz_cue_pcm(qz_cue cue,unsigned offset,short *pcm,unsigned frames){
-    static const unsigned notes[][4]={{0,0,0,0},{660,880,0,0},{330,220,0,0},{880,0,0,0},{523,659,784,1047},{523,659,784,1047}};
-    static const unsigned counts[]={0,2,2,1,4,4};
-    if(cue<=QZ_CUE_NONE||cue>QZ_CUE_FINISH||!pcm)return 0;
-    unsigned unit=cue==QZ_CUE_TICK?2646:cue==QZ_CUE_FINISH?5292:3528;
-    unsigned total=unit*counts[cue];
+    static const unsigned notes[QZ_CUE_COUNT][8]={
+        [QZ_CUE_RIGHT]={660,880},[QZ_CUE_WRONG]={330,220},
+        [QZ_CUE_TICK]={880},[QZ_CUE_STREAK]={523,659,784,1047},
+        [QZ_CUE_FINISH]={523,659,784,0,784,1047},
+        [QZ_CUE_START]={392,523,659,784,0,659,784,1047},
+        [QZ_CUE_TIMEOUT]={220,196,0,165},
+        [QZ_CUE_HANDOFF]={440,0,660},
+        [QZ_CUE_GAMEOVER]={392,330,262,196},
+        [QZ_CUE_PERFECT]={523,659,784,1047,0,784,1047,1319}
+    };
+    static const unsigned counts[QZ_CUE_COUNT]={0,2,2,1,4,6,8,4,3,4,8,0};
+    /* Four bars of an original light arpeggio at 120 BPM, with bass
+     * notes and short plucked melody (eight-second loop). */
+    static const unsigned melody[32]={
+        523,659,784,659,587,698,880,698,
+        659,784,988,784,587,698,784,0,
+        523,784,659,523,440,523,659,523,
+        349,440,523,698,392,587,494,0
+    };
+    static const unsigned bass[8]={131,147,165,147,131,110,87,98};
+    if(cue<=QZ_CUE_NONE||cue>=QZ_CUE_COUNT||!pcm)return 0;
+    unsigned unit=cue==QZ_CUE_THEME?11025:cue==QZ_CUE_TICK?2646:cue==QZ_CUE_FINISH?5292:3528;
+    unsigned total=unit*(cue==QZ_CUE_THEME?32:counts[cue]);
     if(offset>=total)return 0;
     if(frames>total-offset)frames=total-offset;
     for(unsigned i=0;i<frames;i++){
-        unsigned pos=offset+i,local=pos%unit,hz=notes[cue][pos/unit];
-        unsigned phase=(local*hz)%44100u;
-        int triangle=phase<22050u?(int)phase-11025:33075-(int)phase;
-        unsigned envelope=local<220?local:unit-local<220?unit-local:220;
-        short value=(short)(triangle*(int)envelope/660);
-        pcm[i*2]=pcm[i*2+1]=value;
+        unsigned pos=offset+i,local=pos%unit,step=pos/unit;
+        int value;
+        if(cue==QZ_CUE_THEME){
+            value=tone(local,melody[step],unit*3/4,650);
+            value+=tone(pos%(unit*4),bass[step/4],unit*4-220,350);
+        }else value=tone(local,notes[cue][step],unit,3000);
+        pcm[i*2]=pcm[i*2+1]=(short)value;
     }
     return frames;
 }
 int qz_audio_cue(qz_audio *a,qz_cue cue,unsigned now){
-    if(cue<=QZ_CUE_NONE||cue>QZ_CUE_FINISH||a->state==1||a->state==2)return -1;
+    if(cue<=QZ_CUE_NONE||cue>=QZ_CUE_COUNT||a->state==1||a->state==2)return -1;
     if(access("/usr/bin/q2video",X_OK))return -1;
     a->cue=cue;
     if(request("game\n")){a->state=-1;return -1;}
@@ -113,7 +140,9 @@ int qz_audio_cue(qz_audio *a,qz_cue cue,unsigned now){
 }
 static void play_cue(qz_cue cue){
     short pcm[512];unsigned offset=0,n;
-    while((n=qz_cue_pcm(cue,offset,pcm,256))){
+    for(;;){
+        n=qz_cue_pcm(cue,offset,pcm,256);
+        if(!n){if(cue==QZ_CUE_THEME){offset=0;continue;}break;}
         size_t bytes=n*2*sizeof(short),done=0;
         while(done<bytes){
             ssize_t k=write(1,(const char*)pcm+done,bytes-done);
@@ -161,7 +190,7 @@ void qz_audio_tick(qz_audio *a,unsigned now){
         }else if(now-a->requested_at>=(a->cue==QZ_CUE_TICK?700u:3000u))goto fail;
     }else if(a->state==2){
         int d=exited(&a->decoder),s=exited(&a->sink);
-        if(d<0||s<0||now-a->started_at>=18000)goto fail;
+        if(d<0||s<0||(a->cue==QZ_CUE_THEME?(d||s):now-a->started_at>=18000))goto fail;
         if(!a->sink&&!a->decoder){release(a);a->state=3;}
     }
     return;

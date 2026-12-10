@@ -28,7 +28,7 @@ typedef struct {
     struct { qz_question question; unsigned answered,correct; char response[QZ_TEXT]; } history[QZ_MAX_ROUND];
     qz_kind daily_kind;
     unsigned daily_points, daily_correct;
-    unsigned sound, feedback_at, previous_score;
+    unsigned sound, soundtrack, feedback_at, previous_score;
     unsigned achievement_row, peak_streak, typed_correct;
     unsigned pack_slot, active_pack, pack_row, pack_movies, pack_tv, pack_other, pack_bytes, download_bytes;
     int download_validating, download_cancel, download_connecting;

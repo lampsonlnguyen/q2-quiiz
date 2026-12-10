@@ -1026,18 +1026,18 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
     }else if(u->view==UI_SETTINGS){
         char b[64];const char *difficulty[]={"Normal","Easy","Hard"};
         const char *variety[]={"Multiple choice","Mixed","More variety"};
-        static const char *labels[]={"Timer","Questions","Question style","Game sounds","Done"};
-        static const int sic[]={IC_HOURGLASS,IC_QUESTION,IC_STAR,IC_NOTE,IC_CHECK};
-        static const uint32_t scol[]={0xff8a2e,0x2ec8ff,0xff4fa3,0x9b7bff,0x2fd67b};
+        static const char *labels[]={"Timer","Questions","Question style","Game sounds","Background music","Done"};
+        static const int sic[]={IC_HOURGLASS,IC_QUESTION,IC_STAR,IC_NOTE,IC_NOTE,IC_CHECK};
+        static const uint32_t scol[]={0xff8a2e,0x2ec8ff,0xff4fa3,0x9b7bff,0x2ec8ff,0x2fd67b};
         header("SETTINGS");
-        for(int i=0;i<5;i++){
-            int y=52+i*46,active=u->settings_row==(unsigned)i;
-            menu_row(14,y,344,38,labels[i],sic[i],scol[i],active);
-            if(i==4)continue;
+        for(int i=0;i<6;i++){
+            int y=48+i*39,active=u->settings_row==(unsigned)i;
+            menu_row(14,y,344,34,labels[i],sic[i],scol[i],active);
+            if(i==5)continue;
             if(i==0)snprintf(b,sizeof b,"%s",difficulty[u->difficulty]);
             else if(i==1)snprintf(b,sizeof b,"%u",u->round_length);
             else if(i==2)snprintf(b,sizeof b,"%s",variety[u->variety]);
-            else snprintf(b,sizeof b,"%s",u->sound?"On":"Off");
+            else snprintf(b,sizeof b,"%s",(i==3?u->sound:u->soundtrack)?"On":"Off");
             chip(358-26,y+8,b,active?0xfff1a8:0x24105c,active?GOLD:0x24105c,active?INK:GOLD);
         }
         footer("Wheel: choose   Centre: change");
@@ -1257,14 +1257,14 @@ int main(void){
     u.pack_slot=u.active_pack;
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
-    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
+    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0,theme_id=0;
     while(!stop&&!u.quit){
         qz_view previous=u.view;unsigned old_pack_slot=u.pack_slot;unsigned old_result_row=u.result_row,old_review_row=u.review_row;
         int old_audio=audio.state,old_cover=cover.state;uint64_t old_question=u.question.id;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
         unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
         int old_validating=u.download_validating,old_cancel=u.download_cancel,old_connecting=u.download_connecting,old_sync_connecting=atomic_load(&job.connecting);
-        unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
+        unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound,old_track=u.soundtrack;
         int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||u.media_wait)))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
         unsigned input_at=profile.enabled&&ready>0?now_ms():0;
@@ -1321,16 +1321,37 @@ int main(void){
             if(audio.cue!=QZ_CUE_NONE&&(audio.state==1||audio.state==2))qz_audio_tick(&audio,now);
             if(u.view==UI_QUESTION&&u.question.id!=tick_id){tick_id=u.question.id;tick_second=0;}
             if(u.view==UI_QUESTION&&previous!=UI_QUESTION){tick_id=u.question.id;tick_second=0;}
+            /* Music questions always take precedence; never play the theme over a clip.
+             * A short cue may finish before the theme starts. Once attempted, do
+             * not retry a failed theme on the same question. */
+            int theme_ok=u.soundtrack&&u.view==UI_QUESTION&&!u.question.audio_path[0]&&!u.media_wait;
+            if(u.sound&&!u.practice&&u.kind!=QZ_COVER&&u.elapsed<u.duration&&u.duration-u.elapsed<=3000)theme_ok=0;
+            if(audio.cue==QZ_CUE_THEME&&!theme_ok&&(audio.state==1||audio.state==2))qz_audio_stop(&audio);
+            if(u.view!=UI_QUESTION)theme_id=0;
+            if(u.sound&&u.view==UI_QUESTION&&previous!=UI_QUESTION&&u.count==1&&!u.question.audio_path[0]&&!u.media_wait){
+                qz_audio_cue(&audio,QZ_CUE_START,now);
+            }
             if(u.sound&&u.view==UI_QUESTION&&!u.practice&&!u.question.audio_path[0]&&u.kind!=QZ_COVER){
                 unsigned left=u.elapsed<u.duration?(u.duration-u.elapsed+999)/1000:0;
                 if(left>0&&left<=3&&left!=tick_second){tick_second=left;qz_audio_cue(&audio,QZ_CUE_TICK,now);}
             }
             if(previous!=UI_FEEDBACK&&u.view==UI_FEEDBACK&&u.sound){
                 if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
-                qz_audio_cue(&audio,!strcmp(u.message,"Correct!")?(u.session.streak>=3&&u.session.streak%3==0?QZ_CUE_STREAK:QZ_CUE_RIGHT):QZ_CUE_WRONG,now);
+                qz_audio_cue(&audio,!strcmp(u.message,"Correct!")?(u.session.streak>=3&&u.session.streak%3==0?QZ_CUE_STREAK:QZ_CUE_RIGHT):!strcmp(u.message,"Time is up!")?QZ_CUE_TIMEOUT:QZ_CUE_WRONG,now);
             }
-            if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT&&u.sound){if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);qz_audio_cue(&audio,QZ_CUE_FINISH,now);}
-            if(audio.cue!=QZ_CUE_NONE&&(u.view==UI_HOME||u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
+            if(previous!=UI_HANDOFF&&u.view==UI_HANDOFF&&u.sound){
+                if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
+                qz_audio_cue(&audio,QZ_CUE_HANDOFF,now);
+            }
+            if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT&&u.sound){
+                if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
+                qz_audio_cue(&audio,u.survival&&!u.lives?QZ_CUE_GAMEOVER:u.session.answered&&u.session.correct==u.session.answered?QZ_CUE_PERFECT:QZ_CUE_FINISH,now);
+            }
+            if(audio.cue!=QZ_CUE_NONE&&audio.cue!=QZ_CUE_THEME&&(u.view==UI_HOME||u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
+            if(theme_ok&&theme_id!=u.question.id&&(audio.state!=1&&audio.state!=2)){
+                theme_id=u.question.id;
+                qz_audio_cue(&audio,QZ_CUE_THEME,now);
+            }
             if(u.view==UI_PACK_DOWNLOAD){
                 int start=pack_job.running?0:qz_pack_job_start(&pack_job);
                 if(start){strcpy(u.message,start==-2?"Offline. Connect Wi-Fi to download.":"Could not start download.");u.view=UI_PACK_RESULT;}
@@ -1359,7 +1380,7 @@ int main(void){
                 u.view=UI_PACK_RESULT;
             }
             if(u.view==UI_PACKS&&(previous!=UI_PACKS||old_pack_slot!=u.pack_slot))pack_refresh(&u);
-            if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety||old_sound!=u.sound)qz_settings_save(STATE_PATH,&u);
+            if(old_d!=u.difficulty||old_n!=u.round_length||old_v!=u.variety||old_sound!=u.sound||old_track!=u.soundtrack)qz_settings_save(STATE_PATH,&u);
             if(previous!=UI_DAILY&&u.view==UI_DAILY)daily_prepare(&u);
             if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT){
                 if(u.daily){if(qz_daily_save(STATE_PATH,&u))strcpy(u.message,"Could not save daily result.");}
