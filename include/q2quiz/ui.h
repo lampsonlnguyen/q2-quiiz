@@ -31,7 +31,7 @@ typedef struct {
     unsigned sound, feedback_at, previous_score;
     unsigned achievement_row, peak_streak, typed_correct;
     unsigned pack_slot, active_pack, pack_row, pack_movies, pack_tv, pack_other, pack_bytes, download_bytes;
-    int download_validating, download_cancel;
+    int download_validating, download_cancel, download_connecting;
     int pack_action, pack_staged;
     /* Quick Play ("Start Game"): every question type, shuffled. mix_off holds
      * types that had nothing to ask this round; mix_last avoids repeats. */

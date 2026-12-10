@@ -934,7 +934,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         text_center(W/2,130,"Entertainment pack",WHITE,1,1);
         snprintf(b,sizeof b,"Received %u KiB",u->download_bytes/1024);
         text_center(W/2,154,b,DIM,1,0);
-        text_center(W/2,184,u->download_cancel?"Cancelling...":u->download_validating?"Validating database...":"Downloading via HTTPS...",GOLD,1,0);
+        text_center(W/2,184,u->download_cancel?"Cancelling...":u->download_connecting?"Connecting to Wi-Fi...":u->download_validating?"Validating database...":"Downloading via HTTPS...",GOLD,1,0);
         footer("Back: cancel");
     }else if(u->view==UI_PACK_WORK){
         header("QUIZ PACKS");
@@ -1046,7 +1046,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         panel(14,48,347,200);
         icon_badge(40,74,IC_CLOUD,0x2ec8ff);
         text_s(62,58,"Sync Music Trivia",WHITE,28,1,1);
-        text_s(62,78,"Connect Wi-Fi first.",GOLD,28,1,0);
+        text_s(62,78,"Wi-Fi required for sync.",GOLD,28,1,0);
         static const char *lines[]={"Artist names: MusicBrainz","Artist IDs: Wikidata","No audio or file paths shared","Up to 25 lookups per service"};
         for(int i=0;i<4;i++){icon(30,112+i*30,i<2?IC_CHECK:IC_LOCK,i<2?0x5dfc8d:DIM,1);text_s(50,110+i*30,lines[i],i<2?WHITE:DIM,32,1,0);}
         menu_row(60,256,255,32,"Agree and sync",IC_CLOUD,0x2fd67b,1);
@@ -1060,7 +1060,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         text_center(W/2,126,b,WHITE,2,1);
         rbox(40,172,295,14,7,0x1a0d48,0x1a0d48,256);
         if(n)rbox(40,172,(int)(295u*(n>50?50:n)/50)<14?14:(int)(295u*(n>50?50:n)/50),14,7,0x7fe9ff,0x2ec8ff,256);
-        text_center(W/2,198,atomic_load(&job->cancel)?"Cancelling...":"Downloading facts...",DIM,1,0);
+        text_center(W/2,198,atomic_load(&job->cancel)?"Cancelling...":atomic_load(&job->connecting)?"Connecting to Wi-Fi...":"Downloading facts...",DIM,1,0);
         footer("Back: cancel");
     }else if(u->view==UI_SYNC_RESULT){
         header("SYNC TRIVIA");
@@ -1263,7 +1263,7 @@ int main(void){
         int old_audio=audio.state,old_cover=cover.state;uint64_t old_question=u.question.id;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
         unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
-        int old_validating=u.download_validating,old_cancel=u.download_cancel;
+        int old_validating=u.download_validating,old_cancel=u.download_cancel,old_connecting=u.download_connecting,old_sync_connecting=atomic_load(&job.connecting);
         unsigned old_d=u.difficulty,old_n=u.round_length,old_v=u.variety,old_sound=u.sound;
         int ready=poll(&p,1,((audio.state==1||audio.state==2)||(u.view==UI_FEEDBACK&&now_ms()-u.feedback_at<500)||u.view==UI_SYNC_RUNNING||u.view==UI_PACK_DOWNLOAD||(u.view==UI_QUESTION&&(!u.practice||u.media_wait)))?100:-1);
         if(ready<0){if(errno==EINTR)continue;break;}
@@ -1291,6 +1291,7 @@ int main(void){
                     int result=atomic_load(&job.result);
                     if(!result)strcpy(u.message,"Sync complete. Play Music History.");
                     else if(result==1)strcpy(u.message,"Cancelled. Saved facts kept.");
+                    else if(result==-2)strcpy(u.message,"Wi-Fi unavailable. Check network settings.");
                     else if(result==429||result==503)strcpy(u.message,"Service busy. Retry later.");
                     else strcpy(u.message,"Sync failed. Check Wi-Fi and clock. Saved facts kept.");
                     u.view=UI_SYNC_RESULT;
@@ -1335,10 +1336,10 @@ int main(void){
                 if(start){strcpy(u.message,start==-2?"Offline. Connect Wi-Fi to download.":"Could not start download.");u.view=UI_PACK_RESULT;}
                 else if(qz_pack_job_poll(&pack_job)){
                     int result=atomic_load(&pack_job.result);
-                    strcpy(u.message,result==0?"Entertainment pack installed.":result==1?"Cancelled. Existing pack kept.":result==2?"Installed pack is up to date.":result==-3?"Checksum mismatch. Existing pack kept.":result==404?"Official pack not published yet.":"Download failed. Existing pack kept.");
+                    strcpy(u.message,result==0?"Entertainment pack installed.":result==1?"Cancelled. Existing pack kept.":result==2?"Installed pack is up to date.":result==-2?"Wi-Fi unavailable. Check network settings.":result==-3?"Checksum mismatch. Existing pack kept.":result==404?"Official pack not published yet.":"Download failed. Existing pack kept.");
                     u.view=UI_PACK_RESULT;
                 }else{
-                    u.download_bytes=atomic_load(&pack_job.bytes);u.download_validating=atomic_load(&pack_job.validating);u.download_cancel=atomic_load(&pack_job.cancel);
+                    u.download_bytes=atomic_load(&pack_job.bytes);u.download_validating=atomic_load(&pack_job.validating);u.download_cancel=atomic_load(&pack_job.cancel);u.download_connecting=atomic_load(&pack_job.connecting);
                 }
             }
             if(u.view==UI_PACK_WORK){
@@ -1368,8 +1369,8 @@ int main(void){
             int redraw=audio_skipped||(u.view==UI_QUESTION&&old_question!=u.question.id)||old_result_row!=u.result_row||old_review_row!=u.review_row||ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
                 (u.view==UI_QUESTION&&!u.practice&&u.duration&&((uint64_t)old_elapsed*290/u.duration!=(uint64_t)u.elapsed*290/u.duration||old_elapsed/1000!=u.elapsed/1000))||
                 (u.view==UI_FEEDBACK&&now-u.feedback_at<600)||
-                (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)))||
-                (u.view==UI_PACK_DOWNLOAD&&(old_download!=u.download_bytes||old_validating!=u.download_validating||old_cancel!=u.download_cancel));
+                (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)||old_sync_connecting!=atomic_load(&job.connecting)))||
+                (u.view==UI_PACK_DOWNLOAD&&(old_download!=u.download_bytes||old_validating!=u.download_validating||old_cancel!=u.download_cancel||old_connecting!=u.download_connecting));
             unsigned render_at=profile.enabled&&redraw?now_ms():0;
             if(redraw){audio_ui=audio.state;render(&u,&cover,&job);present();}
             if(profile.enabled){

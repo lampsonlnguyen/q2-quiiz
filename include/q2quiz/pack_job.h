@@ -4,7 +4,7 @@
 #include <stdatomic.h>
 typedef struct {
     pthread_t thread;
-    atomic_int cancel,done,result,validating;
+    atomic_int cancel,done,result,validating,connecting;
     atomic_uint bytes;
     int running;
 } qz_pack_job;

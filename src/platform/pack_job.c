@@ -13,7 +13,9 @@ static void progress(void *ctx,unsigned bytes){qz_pack_job *j=ctx;atomic_store(&
 static void *worker(void *ctx){
     qz_pack_job *j=ctx;char temp[]=DEST ".download.XXXXXX";
     char expected[65],actual[65];
-    int result=qz_pack_checksum(expected,cancelled,j);
+    int held=0,result=qz_wifi_acquire(&j->cancel,&j->connecting,&held);
+    if(result)goto finished;
+    result=qz_pack_checksum(expected,cancelled,j);
     if(!result&&!qz_digest_file(DEST,actual,cancelled,j)&&!strcmp(expected,actual)&&!qz_pack_validate_cancel(DEST,NULL,cancelled,j)){result=2;goto finished;}
     if(result||cancelled(j))goto finished;
     result=-1;int fd=mkstemp(temp);
@@ -31,17 +33,17 @@ static void *worker(void *ctx){
         unlink(temp);
     }
 finished:
+    qz_wifi_release(held);
     if(result&&cancelled(j))result=1;
     atomic_store(&j->result,result);atomic_store(&j->done,1);return NULL;
 }
 void qz_pack_job_init(qz_pack_job *j){
-    atomic_init(&j->cancel,0);atomic_init(&j->done,0);atomic_init(&j->result,0);
+    atomic_init(&j->connecting,0);atomic_init(&j->cancel,0);atomic_init(&j->done,0);atomic_init(&j->result,0);
     atomic_init(&j->validating,0);atomic_init(&j->bytes,0);j->running=0;
 }
 int qz_pack_job_start(qz_pack_job *j){
     if(j->running)return -1;
-    if(!qz_wifi_connected())return -2;
-    atomic_store(&j->cancel,0);atomic_store(&j->done,0);atomic_store(&j->result,0);
+    atomic_store(&j->connecting,0);atomic_store(&j->cancel,0);atomic_store(&j->done,0);atomic_store(&j->result,0);
     atomic_store(&j->validating,0);atomic_store(&j->bytes,0);
     if(pthread_create(&j->thread,NULL,worker,j))return -1;
     j->running=1;return 0;
