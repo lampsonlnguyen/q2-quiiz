@@ -214,21 +214,21 @@ static void confirm(qz_ui *u,unsigned now){
     if(u->view==UI_HOME){
         if(u->home_row==1){u->mix=0;u->multiplayer=0;u->view=UI_MENU;return;}
         if(u->home_row==2){u->mix=0;u->practice_row=0;u->view=UI_MULTIPLAYER;return;}
-        if(u->home_row==3){u->quit=1;return;}
+        if(u->home_row==3){u->settings_row=0;u->view=UI_SETTINGS;return;}
+        if(u->home_row==4){u->quit=1;return;}
         u->survival=0;u->multiplayer=0;u->daily=0;u->practice=0;u->mix=1;u->mix_off=0;u->mix_last=QZ_KIND_COUNT;
         qz_session_init(&u->session,u->round_length,0);reset_round(u);u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_MENU){
         u->mix=0;
-        if(u->menu==23){u->practice_row=0;u->view=UI_SURVIVAL;return;}
-        if(u->menu==16){u->pack_row=0;u->view=UI_PACKS;return;}
-        if(u->menu==15){u->achievement_row=0;u->view=UI_ACHIEVEMENTS;return;}
-        if(u->menu==14){u->daily_row=0;u->view=UI_DAILY;return;}
-        if(u->menu==13){u->score_survival=0;u->score_row=0;u->view=UI_SCORES;return;}
-        if(u->menu==12){u->settings_row=0;u->view=UI_SETTINGS;return;}
+        if(u->menu==22){u->practice_row=0;u->view=UI_SURVIVAL;return;}
+        if(u->menu==15){u->pack_row=0;u->view=UI_PACKS;return;}
+        if(u->menu==14){u->achievement_row=0;u->view=UI_ACHIEVEMENTS;return;}
+        if(u->menu==13){u->daily_row=0;u->view=UI_DAILY;return;}
+        if(u->menu==12){u->score_survival=0;u->score_row=0;u->view=UI_SCORES;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
         if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
-        u->survival=0;u->multiplayer=0;u->daily=0;u->practice=0;u->kind=u->menu>=17?(qz_kind)(QZ_GENERAL+u->menu-17):u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
+        u->survival=0;u->multiplayer=0;u->daily=0;u->practice=0;u->kind=u->menu>=16?(qz_kind)(QZ_GENERAL+u->menu-16):u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);reset_round(u);u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
         if(u->practice_row>=QZ_KIND_COUNT){u->view=u->view==UI_MULTIPLAYER?UI_HOME:UI_MENU;return;}
@@ -256,7 +256,7 @@ static void confirm(qz_ui *u,unsigned now){
         else if(u->settings_row==3)u->sound=!u->sound;
         else if(u->settings_row==4)u->soundtrack=!u->soundtrack;
         else if(u->settings_row==5){u->about_page=0;u->view=UI_ABOUT;}
-        else u->view=UI_MENU;
+        else u->view=UI_HOME;
     }else if(u->view==UI_SYNC_CONSENT){u->view=UI_SYNC_RUNNING;
     }else if(u->view==UI_SYNC_RUNNING){return;
     }else if(u->view==UI_QUESTION){
@@ -304,6 +304,6 @@ void qz_ui_input(qz_ui *u,const char *m,unsigned now){
     }else if(sscanf(m,"k u %d %c",&n,&extra)==1&&m[0]=='k'){
         if(n==218)confirm(u,now);
         if(n==171&&u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE)grade(u,now,0);
-        if(n==170){if(u->view==UI_ABOUT){u->view=UI_SETTINGS;u->wheel=0;return;}if(u->view==UI_SETTINGS){u->view=UI_MENU;u->wheel=0;return;}if(u->view==UI_REVIEW){u->view=UI_RESULT;return;}if(u->view==UI_PACK_CONFIRM||u->view==UI_PACK_RESULT){u->view=UI_PACKS;return;}if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_HOME)u->quit=1;else u->view=u->view==UI_MENU||u->view==UI_MULTIPLAYER||u->mix||u->home_row==2?UI_HOME:UI_MENU;u->wheel=0;}
+        if(n==170){if(u->view==UI_ABOUT){u->view=UI_SETTINGS;u->wheel=0;return;}if(u->view==UI_SETTINGS){u->view=UI_HOME;u->wheel=0;return;}if(u->view==UI_REVIEW){u->view=UI_RESULT;return;}if(u->view==UI_PACK_CONFIRM||u->view==UI_PACK_RESULT){u->view=UI_PACKS;return;}if(u->view==UI_QUESTION&&u->format>=QZ_SPELL&&u->format<=QZ_SCRAMBLE&&erase(u))return;if(u->view==UI_HOME)u->quit=1;else u->view=u->view==UI_MENU||u->view==UI_MULTIPLAYER||u->mix||u->home_row==2?UI_HOME:UI_MENU;u->wheel=0;}
     }
 }

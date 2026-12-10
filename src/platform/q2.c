@@ -837,9 +837,10 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         icon(x+44-16,y+h/2-18,IC_PLAY,qp?0xff3d8f:0xc0507e,3);
         text_fx(x+86,y+5,"START GAME",WHITE,2);
         text_s(x+88,y+37,"Quick Play - every question type",qp?0xfff2f7:0xe8c8dc,40,1,1);
-        menu_row(40,164,295,36,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
-        menu_row(40,208,295,36,"Multiplayer",IC_PEOPLE,0xff4d6d,u->home_row==2);
-        menu_row(40,252,295,36,"Exit",IC_BACK,0x8a94b8,u->home_row==3);
+        menu_row(40,162,295,30,"Game Modes",IC_STAR,0x9b7bff,u->home_row==1);
+        menu_row(40,196,295,30,"Multiplayer",IC_PEOPLE,0xff4d6d,u->home_row==2);
+        menu_row(40,230,295,30,"Settings",IC_GEAR,0x2ec8ff,u->home_row==3);
+        menu_row(40,264,295,30,"Exit",IC_BACK,0x8a94b8,u->home_row==4);
         footer(qp?"Centre: start   Back: exit":"Centre: open   Back: exit");
     }else if(u->view==UI_ABOUT){
         header("ABOUT");
@@ -877,10 +878,10 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             footer("Wheel: about   Back: settings");
         }
     }else if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","Settings","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival"};
-        static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","OPTIONS","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE"};
-        static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_GEAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART};
-        static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x8a94b8,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival"};
+        static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE"};
+        static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART};
+        static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d};
         header(groups[u->menu]);
         int first=(int)u->menu-3;
         if(first<0)first=0;
