@@ -119,6 +119,10 @@ Competitive trivia records are isolated by installed slot (official and communit
 ## M9 gameplay
 Survival starts with three lives and ends after three wrong answers/timeouts or at most 20 unique questions. High Scores: Centre toggles normal and Survival records, wheel chooses category. Survival records are independent per category, pack slot, difficulty and variety. Multiplayer is offline two-player pass-and-play on one device, alternating individual questions for up to ten questions with a handoff screen; points are separate and ordinary score records are not affected. Results offer missed-answer review and replay of answered questions as untimed multiple-choice practice. History is held only in memory for the current round; replay preserves original prompts, choices and media references but not typed/boolean format, and does not award competitive scores. Device validation remains required.
 
+## v0.3.0-beta.2
+
+Multiplayer, About and Exit are on the main menu. Multiplayer category selection works with the clickwheel. Unplayable audio questions are replaced without losing points, lives, streaks, turns or round slots; failed question IDs are excluded for the round, with a bounded retry limit.
+
 ## Alpha and beta releases (M10.1)
 Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten, and stable tags are not published automatically. See docs/RELEASE-CHECKLIST.md for the device gate that must pass before a stable release.
 
@@ -135,4 +139,4 @@ Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that ve
 - **Database:** SQLite (public domain)
 - **Music facts:** MusicBrainz and Wikidata (CC0)
 
-QUIIZ is free software under the GNU GPL v3. The in-game **Game Modes → About** screen shows the version and these credits.
+QUIIZ is free software under the GNU GPL v3. The in-game **About** on the main menu screen shows the version and these credits.
