@@ -13,13 +13,17 @@ int main(int argc,char **argv){
     assert(setenv("QUIIZ_FACTS",argv[2],1)==0);
     qz_catalog *c=NULL;assert(qz_catalog_open(&c,argv[1])==QZ_OK);
     qz_question q;qz_rng r={1};
-    assert(qz_catalog_question(c,&r,QZ_FACT,NULL,0,&q)==QZ_UNAVAILABLE);
+    assert(qz_catalog_question(c,&r,QZ_FACT,NULL,0,&q)==QZ_OK);
+    assert(q.kind==QZ_FACT&&!q.audio_path[0]);
+    assert(qz_catalog_question(NULL,&r,QZ_FACT,NULL,0,&q)==QZ_OK);
     assert(qz_catalog_question(c,&r,QZ_ARTIST,NULL,0,&q)==QZ_OK);
     assert(sqlite3_open(argv[2],&db)==SQLITE_OK);
     assert(sqlite3_exec(db,"CREATE TABLE facts(artist,value,predicate,license);INSERT INTO facts VALUES ('One','City A','begin_area','CC0'),('Two','City B','begin_area','CC0'),('Three','City C','begin_area','CC0'),('Four','City D','begin_area','CC0');",0,0,0)==SQLITE_OK);
     sqlite3_close(db);
     assert(qz_catalog_question(c,&r,QZ_FACT,NULL,0,&q)==QZ_OK);
-    assert(strstr(q.prompt,"Where did"));
+    int got_synced=0,got_builtin=0;
+    for(unsigned i=0;i<100;i++){assert(qz_catalog_question(c,&r,QZ_FACT,NULL,0,&q)==QZ_OK);if(strstr(q.prompt,"Where did"))got_synced=1;else got_builtin=1;}
+    assert(got_synced&&got_builtin);
     char pack[1024];assert(snprintf(pack,sizeof pack,"%s.pack",argv[2])<(int)sizeof pack);
     assert(!setenv("QUIIZ_PACK",pack,1));
     assert(qz_catalog_question(c,&r,QZ_MOVIE,NULL,0,&q)==QZ_UNAVAILABLE);

@@ -135,6 +135,36 @@ static qz_status audio_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint6
     *out=q;return QZ_OK;
 }
 
+/* Flash-resident C bank. The same data works on a brand-new Q2, with no
+ * database.db, no SD music and no downloaded question packs. */
+static const struct {
+    uint64_t id;
+    const char *prompt;
+    const char *choices[4]; /* correct answer first */
+} builtin_music[]={
+#include "music_bank.inc"
+#include "music_extra.inc"
+};
+qz_status qz_builtin_music_question(qz_rng *r,const uint64_t *exclude,size_t count,qz_question *out){
+    if(!r||!out||(count&&!exclude))return QZ_INVALID;
+    size_t pick=0;unsigned seen=0;
+    for(size_t i=0;i<sizeof builtin_music/sizeof builtin_music[0];i++){
+        size_t j=0;while(j<count&&exclude[j]!=builtin_music[i].id)j++;
+        if(j<count)continue;
+        if(qz_random(r,++seen)==0)pick=i;
+    }
+    if(!seen)return QZ_EMPTY;
+    qz_question q={.id=builtin_music[pick].id,.kind=QZ_FACT};
+    strcpy(q.prompt,builtin_music[pick].prompt);
+    for(unsigned i=0;i<4;i++)strcpy(q.choices[i],builtin_music[pick].choices[i]);
+    for(unsigned i=3;i>0;i--){
+        unsigned j=qz_random(r,i+1);char tmp[QZ_TEXT];
+        strcpy(tmp,q.choices[i]);strcpy(q.choices[i],q.choices[j]);strcpy(q.choices[j],tmp);
+        if(q.correct==i)q.correct=j;else if(q.correct==j)q.correct=i;
+    }
+    *out=q;return QZ_OK;
+}
+
 /* Separate read-only cache. No network access from gameplay. */
 static qz_status fact_question(qz_rng *r,const uint64_t *exclude,size_t count,qz_question *out){
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL; qz_status result=QZ_IO;
@@ -218,8 +248,15 @@ done:sqlite3_finalize(s);sqlite3_close(db);return result;
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out) {
     if(!r||!out||(count&&!exclude))return QZ_INVALID;
     if(kind>=QZ_MOVIE&&kind<QZ_KIND_COUNT)return pack_question(r,kind,exclude,count,out);
-    if(!c)return QZ_INVALID;
-    if(kind==QZ_FACT)return fact_question(r,exclude,count,out);
+    if(kind==QZ_FACT){
+        /* Mix public facts with synced library-artist facts. A missing,
+         * unreadable or exhausted cache must never block the built-in bank. */
+        int builtin_first=qz_random(r,2)==0;
+        qz_status rc=builtin_first?qz_builtin_music_question(r,exclude,count,out):fact_question(r,exclude,count,out);
+        if(rc==QZ_OK)return rc;
+        return builtin_first?fact_question(r,exclude,count,out):qz_builtin_music_question(r,exclude,count,out);
+    }
+    if(!c)return QZ_UNAVAILABLE;
     if(kind==QZ_TITLE||kind==QZ_AUDIO_ARTIST||kind==QZ_AUDIO_ALBUM||kind==QZ_COVER)return audio_question(c,r,kind,exclude,count,out);
     if(kind!=QZ_ARTIST && kind!=QZ_ALBUM)return QZ_UNAVAILABLE;
     if(kind==QZ_ALBUM&&!c->album)return QZ_UNAVAILABLE;

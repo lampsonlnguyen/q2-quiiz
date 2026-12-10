@@ -20,6 +20,7 @@ build/title.h: tools/title.py assets/emblem.png
 build/uifont.h: tools/uifont.py
 	python3 tools/uifont.py
 build/q2/src/platform/q2.o: build/title.h build/uifont.h VERSION
+build/q2/src/library/library.o: src/library/music_bank.inc src/library/music_extra.inc
 build/q2/%.o: %.c build/glyphs.h
 	mkdir -p $(@D)
 	$(Q2_CC) $(Q2_FLAGS) -c $< -o $@

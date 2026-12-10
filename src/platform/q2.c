@@ -557,7 +557,7 @@ static void stars(int cx,int y,unsigned earned){
         star(x,yy,r,lit?0xffe680:0x3e2e7a,lit?0xffb800:0x2c1f5c);
     }
 }
-static const char *const kind_names[QZ_KIND_COUNT]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia"};
+static const char *const kind_names[QZ_KIND_COUNT]={"Artist Quiz","Album Quiz","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music Trivia","Movies","TV Shows","Entertainment Mix","General Knowledge","Geography","History","Science","Sports","All Trivia"};
 static const int kind_icons[QZ_KIND_COUNT]={IC_MIC,IC_DISC,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_FILM,IC_TV,IC_STAR,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION};
 static const uint32_t kind_colors[QZ_KIND_COUNT]={0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b};
 
@@ -878,7 +878,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
             footer("Wheel: about   Back: settings");
         }
     }else if(u->view==UI_MENU){
-        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music History","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival"};
+        static const char *items[]={"Artist Quiz","Album Quiz","Practice","Name That Song","Name That Artist","Name That Album","Album Cover Quiz","Music Trivia","Sync Music Trivia","Movies","TV Shows","Entertainment Mix","High Scores","Daily Challenge","Achievements","Quiz Packs","General Knowledge","Geography","History","Science","Sports","All Trivia","Survival"};
         static const char *groups[]={"MY LIBRARY","MY LIBRARY","PRACTICE","MY LIBRARY","MY LIBRARY","MY LIBRARY","MY LIBRARY","MUSIC TRIVIA","MUSIC TRIVIA","ENTERTAINMENT","ENTERTAINMENT","ENTERTAINMENT","RECORDS","DAILY","RECORDS","OPTIONS","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","TRIVIA","CHALLENGE"};
         static const int ic[]={IC_MIC,IC_DISC,IC_PENCIL,IC_NOTE,IC_PHONES,IC_DISC,IC_IMAGE,IC_HOURGLASS,IC_CLOUD,IC_FILM,IC_TV,IC_STAR,IC_TROPHY,IC_CALENDAR,IC_MEDAL,IC_BOX,IC_BULB,IC_GLOBE,IC_COLUMN,IC_FLASK,IC_BALL,IC_QUESTION,IC_HEART};
         static const uint32_t gc[]={0xff4fa3,0xff4fa3,0x9b7bff,0xff4fa3,0xff4fa3,0xff4fa3,0xff4fa3,0x2ec8ff,0x2ec8ff,0xff8a2e,0xff8a2e,0xff8a2e,0xffb020,0xffb020,0xffb020,0x8a94b8,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0x2fd67b,0xff4d6d};
@@ -1190,7 +1190,7 @@ static unsigned local_day(void){
 }
 static void daily_prepare(qz_ui *u){
     qz_ui_daily_date(u,local_day());
-    u->daily_kind=u->catalog?QZ_ARTIST:QZ_ENTERTAINMENT;
+    u->daily_kind=QZ_FACT; /* Built-in bank: same daily questions regardless of local files. */
     qz_daily_load(STATE_PATH,u);
 }
 /* Opt-in diagnostics: no periodic wakeups or SD writes during gameplay.
@@ -1289,7 +1289,7 @@ int main(void){
                 if(start){strcpy(u.message,start==-2?"Offline. Play local quizzes. Connect Wi-Fi to sync.":"Could not start sync.");u.view=UI_SYNC_RESULT;}
                 else if(qz_sync_job_poll(&job)){
                     int result=atomic_load(&job.result);
-                    if(!result)strcpy(u.message,"Sync complete. Play Music History.");
+                    if(!result)strcpy(u.message,"Sync complete. Play Music Trivia.");
                     else if(result==1)strcpy(u.message,"Cancelled. Saved facts kept.");
                     else if(result==-2)strcpy(u.message,"Wi-Fi unavailable. Check network settings.");
                     else if(result==429||result==503)strcpy(u.message,"Service busy. Retry later.");

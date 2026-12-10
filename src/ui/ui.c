@@ -152,6 +152,13 @@ static const qz_kind mix_kinds[]={QZ_TITLE,QZ_ARTIST,QZ_AUDIO_ARTIST,QZ_ALBUM,QZ
 #define MIX_COUNT (sizeof mix_kinds/sizeof mix_kinds[0])
 static qz_status mix_question(qz_ui *u){
     qz_status s=QZ_EMPTY;
+    /* Roughly one in four mixed questions draws from the generic bank,
+     * even for a large library. Avoid consecutive music trivia when other
+     * categories work, but never sacrifice the ability to finish a round. */
+    if(u->mix_last!=QZ_FACT&&qz_random(&u->rng,4)==0){
+        s=qz_builtin_music_question(&u->rng,u->ids,u->seen_count,&u->question);
+        if(s==QZ_OK){u->kind=u->mix_last=QZ_FACT;return s;}
+    }
     for(;;){
         unsigned avail[MIX_COUNT],n=0;
         for(unsigned i=0;i<MIX_COUNT;i++)if(!(u->mix_off&(1u<<i))&&mix_kinds[i]!=u->mix_last)avail[n++]=i;
@@ -172,10 +179,10 @@ static void next(qz_ui *u,unsigned now){
         u->question=u->history[u->replay_pos++].question;if(u->mix&&u->question.kind<QZ_KIND_COUNT)u->kind=u->question.kind;u->count++;u->selected=0;u->elapsed=0;u->started=now;u->view=UI_QUESTION;u->media_wait=u->question.audio_path[0]!=0||u->kind==QZ_COVER;qz_ui_format(u,QZ_MULTIPLE);return;
     }
     if((u->survival&&!u->lives)||u->count>=QZ_MAX_ROUND||u->session.answered>=u->session.limit){u->view=UI_RESULT;return;}
-    qz_status s=u->mix?mix_question(u):qz_catalog_question(u->catalog,&u->rng,u->kind,u->ids,u->seen_count,&u->question);
+    qz_status s=u->mix?mix_question(u):u->daily&&u->kind==QZ_FACT?qz_builtin_music_question(&u->rng,u->ids,u->seen_count,&u->question):qz_catalog_question(u->catalog,&u->rng,u->kind,u->ids,u->seen_count,&u->question);
     if(s!=QZ_OK){
         if((s==QZ_EMPTY||s==QZ_UNAVAILABLE||u->mix)&&s!=QZ_BUSY&&u->session.answered){u->view=UI_RESULT;return;}
-        snprintf(u->message,sizeof u->message,"%s",s==QZ_BUSY?"Library busy. Try again.":u->mix?"No questions available. Add music or install a trivia pack.":u->kind==QZ_FACT?"Not enough saved music facts. Try a library quiz.":u->kind>=QZ_MOVIE?"No eligible local trivia pack. Install entertainment.db.":"Not enough eligible songs.");
+        snprintf(u->message,sizeof u->message,"%s",s==QZ_BUSY?"Library busy. Try again.":u->mix?"No questions available. Add music or install a trivia pack.":u->kind==QZ_FACT?"No more eligible music trivia questions.":u->kind>=QZ_MOVIE?"No eligible local trivia pack. Install entertainment.db.":"Not enough eligible songs.");
         u->view=UI_ERROR;return;
     }
     u->history[u->count].question=u->question;u->history[u->count].answered=0;u->history[u->count].correct=0;u->history[u->count].response[0]=0;
@@ -227,14 +234,14 @@ static void confirm(qz_ui *u,unsigned now){
         if(u->menu==12){u->score_survival=0;u->score_row=0;u->view=UI_SCORES;return;}
         if(u->menu==8){u->view=UI_SYNC_CONSENT;return;}
         if(u->menu==2){u->practice_row=0;u->view=UI_PRACTICE;return;}
-        if(!u->catalog&&u->menu<9){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
+        if(!u->catalog&&u->menu<7){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         u->survival=0;u->multiplayer=0;u->daily=0;u->practice=0;u->kind=u->menu>=16?(qz_kind)(QZ_GENERAL+u->menu-16):u->menu==9?QZ_MOVIE:u->menu==10?QZ_TV:u->menu==11?QZ_ENTERTAINMENT:u->menu==7?QZ_FACT:u->menu==6?QZ_COVER:u->menu==3?QZ_TITLE:u->menu==4?QZ_AUDIO_ARTIST:u->menu==5?QZ_AUDIO_ALBUM:u->menu==1?QZ_ALBUM:QZ_ARTIST;
         qz_session_init(&u->session,u->round_length,u->practice);reset_round(u);u->peak_streak=0;u->typed_correct=0;next(u,now);
     }else if(u->view==UI_PRACTICE||u->view==UI_SURVIVAL||u->view==UI_MULTIPLAYER){
         if(u->practice_row>=QZ_KIND_COUNT){u->view=u->view==UI_MULTIPLAYER?UI_HOME:UI_MENU;return;}
         u->multiplayer=u->view==UI_MULTIPLAYER;u->survival=u->view==UI_SURVIVAL;u->lives=u->survival?3:0;u->mix=0;
         u->daily=0;u->practice=!u->survival&&!u->multiplayer;u->kind=(qz_kind)u->practice_row;
-        if(!u->catalog&&u->kind<QZ_MOVIE){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
+        if(!u->catalog&&u->kind<QZ_FACT){strcpy(u->message,"Music library unavailable.");u->view=UI_ERROR;return;}
         qz_session_init(&u->session,u->survival?QZ_MAX_ROUND:u->multiplayer?10:u->round_length,u->practice);reset_round(u);u->peak_streak=0;u->typed_correct=0;if(u->multiplayer)u->view=UI_HANDOFF;else next(u,now);
     }else if(u->view==UI_SCORES){if(u->score_row)u->score_survival=!u->score_survival;
     }else if(u->view==UI_PACKS){

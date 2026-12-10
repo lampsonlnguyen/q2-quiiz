@@ -546,20 +546,6 @@
     "license": "CC0"
   },
   {
-    "id": 15888994599740874508,
-    "era": "1960s",
-    "kind": "album",
-    "prompt": "Which act released the album The Velvet Underground & Nico?",
-    "answer": "The Velvet Underground",
-    "wrong": [
-      "Bon Jovi",
-      "Kelly Clarkson",
-      "Lorde"
-    ],
-    "source": "https://www.wikidata.org/wiki/Q259667",
-    "license": "CC0"
-  },
-  {
     "id": 15523393668095379715,
     "era": "1960s",
     "kind": "performer",
@@ -1131,20 +1117,6 @@
       "Amy Winehouse"
     ],
     "source": "https://www.wikidata.org/wiki/Q17444",
-    "license": "CC0"
-  },
-  {
-    "id": 15911619433654067254,
-    "era": "1990s",
-    "kind": "album",
-    "prompt": "Which act released the album The Miseducation of Lauryn Hill?",
-    "answer": "Lauryn Hill",
-    "wrong": [
-      "Backstreet Boys",
-      "Daft Punk",
-      "The Cranberries"
-    ],
-    "source": "https://www.wikidata.org/wiki/Q945926",
     "license": "CC0"
   },
   {
@@ -1837,7 +1809,7 @@
     "id": 15216730975182000311,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Ravi Shankar a citizen of or from?",
+    "prompt": "Which of these countries has Ravi Shankar been a citizen of?",
     "answer": "India",
     "wrong": [
       "Colombia",
@@ -1851,7 +1823,7 @@
     "id": 15032396232619225862,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Luis Miguel a citizen of or from?",
+    "prompt": "Which of these countries has Luis Miguel been a citizen of?",
     "answer": "Mexico",
     "wrong": [
       "South Africa",
@@ -1865,7 +1837,7 @@
     "id": 15003900610947842345,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is A. R. Rahman a citizen of or from?",
+    "prompt": "Which of these countries has A. R. Rahman been a citizen of?",
     "answer": "India",
     "wrong": [
       "Belgium",
@@ -1879,7 +1851,7 @@
     "id": 15720204839588158357,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Umm Kulthum a citizen of or from?",
+    "prompt": "Which of these countries has Umm Kulthum been a citizen of?",
     "answer": "Egypt",
     "wrong": [
       "Vietnam",
@@ -1893,7 +1865,7 @@
     "id": 16013858210986090814,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Kylie Minogue a citizen of or from?",
+    "prompt": "Which of these countries has Kylie Minogue been a citizen of?",
     "answer": "Australia",
     "wrong": [
       "United States",
@@ -1907,7 +1879,7 @@
     "id": 15407098921008418507,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Julio Iglesias a citizen of or from?",
+    "prompt": "Which of these countries has Julio Iglesias been a citizen of?",
     "answer": "Spain",
     "wrong": [
       "Philippines",
@@ -1921,7 +1893,7 @@
     "id": 15333801160832093103,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Ricky Martin a citizen of or from?",
+    "prompt": "Which of these countries has Ricky Martin been a citizen of?",
     "answer": "United States",
     "wrong": [
       "Egypt",
@@ -1935,7 +1907,7 @@
     "id": 16033501279237710187,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Agnez Mo a citizen of or from?",
+    "prompt": "Which of these countries has Agnez Mo been a citizen of?",
     "answer": "Indonesia",
     "wrong": [
       "Iceland",
@@ -1949,7 +1921,7 @@
     "id": 15779293947036980411,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Miriam Makeba a citizen of or from?",
+    "prompt": "Which of these countries has Miriam Makeba been a citizen of?",
     "answer": "South Africa",
     "wrong": [
       "Greece",
@@ -1963,7 +1935,7 @@
     "id": 15160135872382454991,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Nana Mouskouri a citizen of or from?",
+    "prompt": "Which of these countries has Nana Mouskouri been a citizen of?",
     "answer": "Greece",
     "wrong": [
       "Pakistan",
@@ -1977,7 +1949,7 @@
     "id": 15225593341791678957,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Lata Mangeshkar a citizen of or from?",
+    "prompt": "Which of these countries has Lata Mangeshkar been a citizen of?",
     "answer": "India",
     "wrong": [
       "Lebanon",
@@ -1991,7 +1963,7 @@
     "id": 15562812038343103530,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Edith Piaf a citizen of or from?",
+    "prompt": "Which of these countries has Edith Piaf been a citizen of?",
     "answer": "France",
     "wrong": [
       "Egypt",
@@ -2005,7 +1977,7 @@
     "id": 15154272798361074671,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Burna Boy a citizen of or from?",
+    "prompt": "Which of these countries has Burna Boy been a citizen of?",
     "answer": "Nigeria",
     "wrong": [
       "Mexico",
@@ -2019,7 +1991,7 @@
     "id": 15701787417726530161,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Son Tung M-TP a citizen of or from?",
+    "prompt": "Which of these countries has Son Tung M-TP been a citizen of?",
     "answer": "Vietnam",
     "wrong": [
       "South Africa",
@@ -2033,7 +2005,7 @@
     "id": 15763096084261121114,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is My Tam a citizen of or from?",
+    "prompt": "Which of these countries has My Tam been a citizen of?",
     "answer": "Vietnam",
     "wrong": [
       "France",
@@ -2047,7 +2019,7 @@
     "id": 15269091322129195755,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Psy a citizen of or from?",
+    "prompt": "Which of these countries has Psy been a citizen of?",
     "answer": "South Korea",
     "wrong": [
       "India",
@@ -2061,7 +2033,7 @@
     "id": 15962698504737063185,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Youssou N'Dour a citizen of or from?",
+    "prompt": "Which of these countries has Youssou N'Dour been a citizen of?",
     "answer": "Senegal",
     "wrong": [
       "Brazil",
@@ -2075,7 +2047,7 @@
     "id": 15005102603228234880,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Amalia Rodrigues a citizen of or from?",
+    "prompt": "Which of these countries has Amalia Rodrigues been a citizen of?",
     "answer": "Portugal",
     "wrong": [
       "China",
@@ -2089,7 +2061,7 @@
     "id": 15562644653242427302,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Gilberto Gil a citizen of or from?",
+    "prompt": "Which of these countries has Gilberto Gil been a citizen of?",
     "answer": "Brazil",
     "wrong": [
       "South Korea",
@@ -2103,7 +2075,7 @@
     "id": 15099937955083206901,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Angelique Kidjo a citizen of or from?",
+    "prompt": "Which of these countries has Angelique Kidjo been a citizen of?",
     "answer": "Benin",
     "wrong": [
       "Belgium",
@@ -2117,7 +2089,7 @@
     "id": 15864783885854316626,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Adele a citizen of or from?",
+    "prompt": "Which of these countries has Adele been a citizen of?",
     "answer": "United Kingdom",
     "wrong": [
       "Italy",
@@ -2131,7 +2103,7 @@
     "id": 15695707582924619852,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Jay Chou a citizen of or from?",
+    "prompt": "Which of these countries has Jay Chou been a citizen of?",
     "answer": "Taiwan",
     "wrong": [
       "Colombia",
@@ -2145,7 +2117,7 @@
     "id": 15216108923546643340,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Nusrat Fateh Ali Khan a citizen of or from?",
+    "prompt": "Which of these countries has Nusrat Fateh Ali Khan been a citizen of?",
     "answer": "Pakistan",
     "wrong": [
       "Ireland",
@@ -2159,7 +2131,7 @@
     "id": 15768661699722963326,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Caetano Veloso a citizen of or from?",
+    "prompt": "Which of these countries has Caetano Veloso been a citizen of?",
     "answer": "Brazil",
     "wrong": [
       "Mexico",
@@ -2173,7 +2145,7 @@
     "id": 15153554041072618054,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Stromae a citizen of or from?",
+    "prompt": "Which of these countries has Stromae been a citizen of?",
     "answer": "Belgium",
     "wrong": [
       "Canada",
@@ -2187,7 +2159,7 @@
     "id": 15801841841271277741,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Fela Kuti a citizen of or from?",
+    "prompt": "Which of these countries has Fela Kuti been a citizen of?",
     "answer": "Nigeria",
     "wrong": [
       "Spain",
@@ -2201,7 +2173,7 @@
     "id": 15227749608341913747,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Fairuz a citizen of or from?",
+    "prompt": "Which of these countries has Fairuz been a citizen of?",
     "answer": "Lebanon",
     "wrong": [
       "Pakistan",
@@ -2215,7 +2187,7 @@
     "id": 15723823659204774732,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Shakira a citizen of or from?",
+    "prompt": "Which of these countries has Shakira been a citizen of?",
     "answer": "Colombia",
     "wrong": [
       "Egypt",
@@ -2229,7 +2201,7 @@
     "id": 15019686205199049871,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Enya a citizen of or from?",
+    "prompt": "Which of these countries has Enya been a citizen of?",
     "answer": "Ireland",
     "wrong": [
       "South Korea",
@@ -2243,7 +2215,7 @@
     "id": 15131822011151073519,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Bob Marley a citizen of or from?",
+    "prompt": "Which of these countries has Bob Marley been a citizen of?",
     "answer": "Jamaica",
     "wrong": [
       "Canada",
@@ -2257,7 +2229,7 @@
     "id": 16065769340501804689,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Andrea Bocelli a citizen of or from?",
+    "prompt": "Which of these countries has Andrea Bocelli been a citizen of?",
     "answer": "Italy",
     "wrong": [
       "Philippines",
@@ -2271,7 +2243,7 @@
     "id": 15454255993530111152,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Bjork a citizen of or from?",
+    "prompt": "Which of these countries has Bjork been a citizen of?",
     "answer": "Iceland",
     "wrong": [
       "Philippines",
@@ -2285,7 +2257,7 @@
     "id": 15020255553716949996,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Regine Velasquez a citizen of or from?",
+    "prompt": "Which of these countries has Regine Velasquez been a citizen of?",
     "answer": "Philippines",
     "wrong": [
       "Pakistan",
@@ -2299,7 +2271,7 @@
     "id": 15569742981453463201,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Teresa Teng a citizen of or from?",
+    "prompt": "Which of these countries has Teresa Teng been a citizen of?",
     "answer": "Taiwan",
     "wrong": [
       "Greece",
@@ -2313,7 +2285,7 @@
     "id": 15805511854576020470,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Faye Wong a citizen of or from?",
+    "prompt": "Which of these countries has Faye Wong been a citizen of?",
     "answer": "China",
     "wrong": [
       "Pakistan",
@@ -2327,7 +2299,7 @@
     "id": 15508493184371693030,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Ed Sheeran a citizen of or from?",
+    "prompt": "Which of these countries has Ed Sheeran been a citizen of?",
     "answer": "United Kingdom",
     "wrong": [
       "France",
@@ -2341,7 +2313,7 @@
     "id": 15738173939379019765,
     "era": "global",
     "kind": "citizen",
-    "prompt": "Which country is Celine Dion a citizen of or from?",
+    "prompt": "Which of these countries has Celine Dion been a citizen of?",
     "answer": "Canada",
     "wrong": [
       "Portugal",

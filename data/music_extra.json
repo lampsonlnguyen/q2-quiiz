@@ -1,0 +1,422 @@
+[
+  {
+    "id": "16140901064495857408",
+    "era": "medieval",
+    "kind": "fun_fact",
+    "prompt": "Which composer was a medieval abbess and writer?",
+    "answer": "Hildegard of Bingen",
+    "wrong": [
+      "Clara Schumann",
+      "Fanny Mendelssohn",
+      "Lili Boulanger"
+    ],
+    "source": "https://academic.oup.com/reference/62400/reference-article-abstract/555395090",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857409",
+    "era": "medieval",
+    "kind": "fun_fact",
+    "prompt": "What are the early symbols used for medieval chant notation called?",
+    "answer": "Neumes",
+    "wrong": [
+      "Frets",
+      "Pedals",
+      "Valves"
+    ],
+    "source": "https://www.eu-music.be/en/music-history-genres/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857410",
+    "era": "medieval",
+    "kind": "fun_fact",
+    "prompt": "Which monk helped develop staff notation in the 11th century?",
+    "answer": "Guido of Arezzo",
+    "wrong": [
+      "Antonio Vivaldi",
+      "Henry Purcell",
+      "Johann Strauss II"
+    ],
+    "source": "https://www.eu-music.be/en/music-history-genres/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857411",
+    "era": "ancient",
+    "kind": "fun_fact",
+    "prompt": "Which ancient Greek string instrument is associated with Apollo?",
+    "answer": "Lyre",
+    "wrong": [
+      "Saxophone",
+      "Accordion",
+      "Banjo"
+    ],
+    "source": "https://www.eu-music.be/en/music-history-genres/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857412",
+    "era": "medieval",
+    "kind": "fun_fact",
+    "prompt": "What do you turn to play a traditional hurdy-gurdy?",
+    "answer": "A crank",
+    "wrong": [
+      "A tuning fork",
+      "A foot switch",
+      "A valve"
+    ],
+    "source": "https://www.eu-music.be/en/music-history-genres/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857413",
+    "era": "1800s",
+    "kind": "fun_fact",
+    "prompt": "Who demonstrated a working phonograph in 1877?",
+    "answer": "Thomas Edison",
+    "wrong": [
+      "Alexander Graham Bell",
+      "Nikola Tesla",
+      "Guglielmo Marconi"
+    ],
+    "source": "https://www.loc.gov/programs/national-recording-preservation-plan/tools-and-resources/historical-background/north-american-phonograph-company/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857414",
+    "era": "1800s",
+    "kind": "fun_fact",
+    "prompt": "What material covered Edison's early recording cylinder?",
+    "answer": "Tinfoil",
+    "wrong": [
+      "Glass",
+      "Cotton",
+      "Leather"
+    ],
+    "source": "https://www.loc.gov/collections/edison-company-motion-pictures-and-sound-recordings/articles-and-essays/history-of-edison-sound-recordings/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857415",
+    "era": "1800s",
+    "kind": "fun_fact",
+    "prompt": "Who developed a flat-disc gramophone in the late 1880s?",
+    "answer": "Emile Berliner",
+    "wrong": [
+      "Thomas Edison",
+      "John Logie Baird",
+      "Samuel Morse"
+    ],
+    "source": "https://www.loc.gov/exhibits/treasures/tr22c.html",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857416",
+    "era": "1950s",
+    "kind": "fun_fact",
+    "prompt": "In which decade were the first Grammy Awards held?",
+    "answer": "1950s",
+    "wrong": [
+      "1930s",
+      "1970s",
+      "1990s"
+    ],
+    "source": "https://www.grammy.com/awards/1st-annual-grammy-awards/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857417",
+    "era": "1950s",
+    "kind": "fun_fact",
+    "prompt": "Which song won the first Grammy for Record of the Year?",
+    "answer": "Volare",
+    "wrong": [
+      "Blue Suede Shoes",
+      "La Bamba",
+      "Johnny B. Goode"
+    ],
+    "source": "https://www.grammy.com/awards/1st-annual-grammy-awards/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857418",
+    "era": "1950s",
+    "kind": "fun_fact",
+    "prompt": "Who won the first Grammy for Album of the Year?",
+    "answer": "Henry Mancini",
+    "wrong": [
+      "Frank Sinatra",
+      "Elvis Presley",
+      "Miles Davis"
+    ],
+    "source": "https://www.grammy.com/awards/1st-annual-grammy-awards/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857419",
+    "era": "1970s",
+    "kind": "fun_fact",
+    "prompt": "Which song won Eurovision for ABBA in 1974?",
+    "answer": "Waterloo",
+    "wrong": [
+      "Dancing Queen",
+      "Mamma Mia",
+      "Fernando"
+    ],
+    "source": "https://abbasite.com/story/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857420",
+    "era": "1970s",
+    "kind": "fun_fact",
+    "prompt": "Which Swedish group won Eurovision in 1974?",
+    "answer": "ABBA",
+    "wrong": [
+      "Roxette",
+      "Ace of Base",
+      "Europe"
+    ],
+    "source": "https://abbasite.com/story/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857421",
+    "era": "1980s",
+    "kind": "fun_fact",
+    "prompt": "Which song was the first music video broadcast on MTV?",
+    "answer": "Video Killed the Radio Star",
+    "wrong": [
+      "Take On Me",
+      "Thriller",
+      "Like a Virgin"
+    ],
+    "source": "https://en.wikipedia.org/wiki/List_of_first_music_videos_aired_on_MTV",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857422",
+    "era": "1980s",
+    "kind": "fun_fact",
+    "prompt": "In what year did MTV begin broadcasting?",
+    "answer": "1981",
+    "wrong": [
+      "1971",
+      "1991",
+      "2001"
+    ],
+    "source": "https://en.wikipedia.org/wiki/List_of_first_music_videos_aired_on_MTV",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857423",
+    "era": "2000s",
+    "kind": "fun_fact",
+    "prompt": "Which company introduced the original iPod?",
+    "answer": "Apple",
+    "wrong": [
+      "Sony",
+      "Microsoft",
+      "Philips"
+    ],
+    "source": "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857424",
+    "era": "2000s",
+    "kind": "fun_fact",
+    "prompt": "In which year did the original iPod debut?",
+    "answer": "2001",
+    "wrong": [
+      "1995",
+      "2005",
+      "2010"
+    ],
+    "source": "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857425",
+    "era": "2000s",
+    "kind": "fun_fact",
+    "prompt": "How many songs did Apple advertise for the original iPod?",
+    "answer": "1,000",
+    "wrong": [
+      "100",
+      "10,000",
+      "40,000"
+    ],
+    "source": "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857426",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "Which country is the birthplace of reggae?",
+    "answer": "Jamaica",
+    "wrong": [
+      "Cuba",
+      "Brazil",
+      "Mexico"
+    ],
+    "source": "https://ich.unesco.org/en/RL/reggae-music-of-jamaica-01398",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857427",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "Which Caribbean genre evolved from ska and rocksteady?",
+    "answer": "Reggae",
+    "wrong": [
+      "Samba",
+      "Tango",
+      "Flamenco"
+    ],
+    "source": "https://ich.unesco.org/en/RL/reggae-music-of-jamaica-01398",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857428",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "Which two countries share tango's cultural roots?",
+    "answer": "Argentina and Uruguay",
+    "wrong": [
+      "Spain and Portugal",
+      "Cuba and Mexico",
+      "France and Italy"
+    ],
+    "source": "https://ich.unesco.org/en/RL?RL=00258",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857429",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "Which music and dance tradition originated in Bahia, Brazil?",
+    "answer": "Samba de Roda",
+    "wrong": [
+      "Flamenco",
+      "Fado",
+      "Irish stepdance"
+    ],
+    "source": "https://ich.unesco.org/en/slave-trade-abolition-00505",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857430",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "Which region is especially associated with flamenco?",
+    "answer": "Andalusia",
+    "wrong": [
+      "Bavaria",
+      "Tuscany",
+      "Brittany"
+    ],
+    "source": "https://ich.unesco.org/en/lists?RL=00363",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857431",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "Which instrument is central to flamenco's toque tradition?",
+    "answer": "Guitar",
+    "wrong": [
+      "Tuba",
+      "Saxophone",
+      "Harp"
+    ],
+    "source": "https://ich.unesco.org/en/lists?RL=00363",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857432",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "In music, what describes the distinctive sound quality of an instrument?",
+    "answer": "Timbre",
+    "wrong": [
+      "Tempo",
+      "Rhythm",
+      "Pitch"
+    ],
+    "source": "https://arts.interactiveatlas.org/art-forms/music",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857433",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "What is the musical term for a pattern of durations and accents?",
+    "answer": "Rhythm",
+    "wrong": [
+      "Harmony",
+      "Timbre",
+      "Melody"
+    ],
+    "source": "https://arts.interactiveatlas.org/art-forms/music",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857434",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "What is a sequence of notes heard as a musical line called?",
+    "answer": "Melody",
+    "wrong": [
+      "Tempo",
+      "Dynamics",
+      "Timbre"
+    ],
+    "source": "https://arts.interactiveatlas.org/art-forms/music",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857435",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "What do simultaneous musical notes create?",
+    "answer": "Harmony",
+    "wrong": [
+      "Tempo",
+      "Silence",
+      "A rest"
+    ],
+    "source": "https://arts.interactiveatlas.org/art-forms/music",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857436",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "Which part of a piano actually strikes its strings?",
+    "answer": "Hammers",
+    "wrong": [
+      "Bows",
+      "Reeds",
+      "Valves"
+    ],
+    "source": "https://studylib.net/doc/28095330/the-enjoyment-of-music-14e--w.-w.-norton-and-company--2021-",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  },
+  {
+    "id": "16140901064495857437",
+    "era": "global",
+    "kind": "fun_fact",
+    "prompt": "What does the original Italian name fortepiano refer to?",
+    "answer": "Loud and soft",
+    "wrong": [
+      "Fast and slow",
+      "High and low",
+      "Long and short"
+    ],
+    "source": "https://studylib.net/doc/28095330/the-enjoyment-of-music-14e--w.-w.-norton-and-company--2021-",
+    "note": "Original question based on sourced facts; not copied quiz text."
+  }
+]

@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <string.h>
 qz_status qz_catalog_question(qz_catalog *c,qz_rng *r,qz_kind k,const uint64_t *x,size_t n,qz_question *q){(void)c;(void)r;(void)k;(void)x;*q=(qz_question){.id=n+1,.correct=1};return QZ_OK;}
+qz_status qz_builtin_music_question(qz_rng *r,const uint64_t *x,size_t n,qz_question *q){return qz_catalog_question(NULL,r,QZ_FACT,x,n,q);}
 int main(void){
     qz_ui u;int dummy;
     qz_ui_init(&u,(qz_catalog *)&dummy,1);

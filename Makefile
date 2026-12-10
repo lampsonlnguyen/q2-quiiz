@@ -2,7 +2,7 @@ CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror
 CPPFLAGS += -Iinclude
 SRC = src/quiz.c src/engine/engine.c src/library/library.c
-HEADERS = include/q2quiz/engine.h include/q2quiz/library.h
+HEADERS = include/q2quiz/engine.h include/q2quiz/library.h src/library/music_bank.inc src/library/music_extra.inc
 quiz: $(SRC) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(SRC) -lsqlite3
 check: quiz
@@ -26,6 +26,9 @@ check: quiz
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -pthread -c src/platform/pack_job.c -o build/pack-job-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o build/offline-test tests/offline_check.c src/library/library.c src/engine/engine.c -lsqlite3
 	python3 tests/run_offline.py
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o build/music-bank-test tests/music_bank_check.c src/library/library.c src/ui/ui.c src/engine/engine.c -lsqlite3
+	./build/music-bank-test
+	python3 tests/music_bank_check.py
 	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -c src/platform/sync_job.c -o build/sync-job-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -DQZ_EXPERIMENTAL_GAMEWIFI -c src/platform/sync_job.c -o build/sync-job-experimental-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -pthread -o build/network-job-test tests/network_job_check.c src/platform/sync_job.c src/platform/pack_job.c

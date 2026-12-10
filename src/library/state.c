@@ -131,7 +131,7 @@ int qz_daily_load(const char *path,qz_ui *u){
     if(rc==SQLITE_DONE)ok=1;
     else if(rc==SQLITE_ROW){
         int kind=sqlite3_column_int(s,0),points=sqlite3_column_int(s,1),correct=sqlite3_column_int(s,2);
-        if((kind==QZ_ARTIST||kind==QZ_ENTERTAINMENT)&&points>=0&&points<=2500&&correct>=0&&correct<=10){
+        if((kind==QZ_ARTIST||kind==QZ_ENTERTAINMENT||kind==QZ_FACT)&&points>=0&&points<=2500&&correct>=0&&correct<=10){
             u->daily_kind=(qz_kind)kind;u->daily_done=1;u->daily_points=(unsigned)points;u->daily_correct=(unsigned)correct;ok=1;
         }
     }
@@ -141,7 +141,7 @@ int qz_daily_save(const char *path,const qz_ui *u){
     if(!u->daily||u->practice||u->session.answered!=10)return 0;
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;int ok=0;
     if(!u->day||u->session.limit!=10||u->session.score>2500||u->session.correct>10||
-       (u->kind!=QZ_ARTIST&&u->kind!=QZ_ENTERTAINMENT)||!open_state(path,&db))goto done;
+       (u->kind!=QZ_ARTIST&&u->kind!=QZ_ENTERTAINMENT&&u->kind!=QZ_FACT)||!open_state(path,&db))goto done;
     if(sqlite3_exec(db,"BEGIN IMMEDIATE",NULL,NULL,NULL)!=SQLITE_OK)goto done;
     if(sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO daily VALUES (?,?,?,?)",-1,&s,NULL)!=SQLITE_OK)goto daily_rollback;
     sqlite3_bind_int64(s,1,u->day);sqlite3_bind_int(s,2,u->kind);sqlite3_bind_int(s,3,(int)u->session.score);sqlite3_bind_int(s,4,(int)u->session.correct);

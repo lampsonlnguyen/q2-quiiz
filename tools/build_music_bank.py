@@ -14,7 +14,7 @@ PROPS = {
     "country": ("P495", "Which country did {name} originate in?"),
     "instrument": ("P1303", "Which instrument is {name} known to play?"),
     "member": ("P463", "Which group has {name} been a member of?"),
-    "citizen": ("P27", "Which country is {name} a citizen of or from?"),
+    "citizen": ("P27", "Which of these countries has {name} been a citizen of?"),
 }
 def norm(s):
     s = unicodedata.normalize("NFKD", s.casefold())
@@ -94,7 +94,7 @@ def main():
         # are excluded when selecting incorrect alternatives.
         blocked=set().union(*(labels[v][1] for v in values))
         prompt=template.format(name=display)
-        if len(prompt.encode())>110 or len(expected.encode())>48: continue
+        if len(prompt.encode())>110 or len(expected.encode())>48 or canonical(expected) in canonical(display): continue
         verified.append((era,kind,qid,expected,prompt,blocked))
     pool=collections.defaultdict(set)
     for era,kind,qid,answer,prompt,blocked in verified:
