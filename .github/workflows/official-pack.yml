@@ -1,0 +1,57 @@
+name: Publish curated official trivia pack
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/official_trivia.py
+      - .github/workflows/official-pack.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: official-trivia-pack
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify curated questions
+        run: |
+          python3 tests/pack_check.py
+          python3 tools/official_trivia.py
+          python3 - <<'PY'
+          import hashlib, pathlib, sqlite3
+          p = pathlib.Path('build/official/entertainment.db')
+          assert 0 < p.stat().st_size <= 32 * 1024 * 1024
+          with sqlite3.connect(p) as db:
+              assert db.execute('PRAGMA integrity_check').fetchall() == [('ok',)]
+              counts = dict(db.execute('SELECT category, count(*) FROM questions GROUP BY category'))
+              assert set(counts) == {'movie','tv','general','geography','history','science','sports'}
+              assert min(counts.values()) >= 10
+              print(counts)
+          p.with_suffix('.sha256').write_text(hashlib.sha256(p.read_bytes()).hexdigest() + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-trivia-pack
+          path: build/official/
+          if-no-files-found: error
+      - name: Publish exact verified database and checksum together
+        run: |
+          set -euo pipefail
+          mkdir -p packs
+          cp build/official/entertainment.db build/official/entertainment.sha256 packs/
+          cp build/official/entertainment.json packs/entertainment.json
+          (cd packs && printf '%s  entertainment.db\n' "$(cat entertainment.sha256)" | sha256sum --strict -c -)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f packs/entertainment.db
+          git add packs/entertainment.sha256 packs/entertainment.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish verified official trivia pack (all seven categories)"
+          git push origin HEAD:main
