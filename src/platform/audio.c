@@ -92,7 +92,8 @@ static int tone(unsigned local,unsigned hz,unsigned length,unsigned gain){
     unsigned phase=(local*hz)%44100u;
     int triangle=phase<22050u?(int)phase-11025:33075-(int)phase;
     unsigned env=local<220?local:length-local-1<220?length-local-1:220;
-    return triangle*(int)env*(int)gain/(11025*220);
+    /* Scale in two stages to avoid 32-bit overflow on MIPS. */
+    return (triangle*(int)gain/11025)*(int)env/220;
 }
 unsigned qz_cue_pcm(qz_cue cue,unsigned offset,short *pcm,unsigned frames){
     static const unsigned notes[QZ_CUE_COUNT][8]={
