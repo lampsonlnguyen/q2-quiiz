@@ -131,6 +131,15 @@ On-demand Smart Wi-Fi for MusicBrainz/Wikidata synchronization and official pack
 
 Normal releases use direct HTTPS requests with a 10-second connection timeout (Q2 Wordle approach). Existing trivia caches are retained on connection failure or cancellation. To test experimental Smart Wi-Fi on patched firmware advertising `gamewifi`, use a clean device build with `make clean && make q2 Q2_GAMEWIFI=1` and the usual sysroot/library settings. This feature is not enabled in release CI until device validation confirms it. No Wi-Fi wake is promised on current firmware.
 
+## v0.3.0-beta.4
+
+- Built-in offline music trivia (262 questions) for new devices without songs or downloaded packs.
+- Quick Play gives generic music trivia a one-in-twenty selection opportunity, with a full offline fallback when other sources are unavailable.
+- Original synthesized jingles, feedback cues and optional looping background music; music identification clips retain priority.
+- Settings moved to Home, with About and credits nested inside Settings.
+- Wordle-style direct HTTPS requests by default; experimental firmware Smart Wi-Fi wake remains disabled until device validation.
+- Physical Q2 audio and networking validation remains pending.
+
 ## Alpha and beta releases (M10.1)
 Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten, and stable tags are not published automatically. See docs/RELEASE-CHECKLIST.md for the device gate that must pass before a stable release.
 
