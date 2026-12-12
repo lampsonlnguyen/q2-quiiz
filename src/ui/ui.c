@@ -100,7 +100,7 @@ void qz_ui_format(qz_ui *u,qz_format format){
     }
 }
 int qz_ui_hidden_choices(const qz_ui *u){
-    return u->view==UI_QUESTION&&u->format==QZ_MULTIPLE&&u->question.kind==QZ_TITLE&&u->question.audio_path[0];
+    return u->view==UI_QUESTION&&u->format==QZ_MULTIPLE&&(u->question.kind==QZ_TITLE||u->question.kind==QZ_AUDIO_ARTIST||u->question.kind==QZ_AUDIO_ALBUM)&&u->question.audio_path[0];
 }
 /* Keep the first letter or digit of each word and every space or punctuation
  * mark; every later letter or digit becomes '_' (one per character, UTF-8 aware). */

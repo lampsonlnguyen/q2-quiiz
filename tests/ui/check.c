@@ -14,7 +14,8 @@ int main(void){
      qz_ui_hint("Hello World",h,6);assert(!strcmp(h,"H____"));
      qz_ui q;memset(&q,0,sizeof q);q.view=UI_QUESTION;q.question.kind=QZ_TITLE;strcpy(q.question.audio_path,"/a.mp3");
      assert(qz_ui_hidden_choices(&q));q.view=UI_FEEDBACK;assert(!qz_ui_hidden_choices(&q));
-     q.view=UI_QUESTION;q.question.kind=QZ_AUDIO_ARTIST;assert(!qz_ui_hidden_choices(&q));}
+     q.view=UI_QUESTION;q.question.kind=QZ_AUDIO_ARTIST;assert(qz_ui_hidden_choices(&q));q.question.kind=QZ_AUDIO_ALBUM;assert(qz_ui_hidden_choices(&q));
+     q.question.kind=QZ_ARTIST;assert(!qz_ui_hidden_choices(&q));q.question.kind=QZ_AUDIO_ARTIST;q.question.audio_path[0]=0;assert(!qz_ui_hidden_choices(&q));}
 
     qz_ui u;int dummy;
     qz_ui_init(&u,(qz_catalog *)&dummy,1);
