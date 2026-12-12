@@ -6,6 +6,16 @@ static unsigned builtin_calls;
 qz_status qz_builtin_music_question(qz_rng *r,const uint64_t *x,size_t n,qz_question *q){builtin_calls++;return qz_catalog_question(NULL,r,QZ_FACT,x,n,q);}
 qz_status qz_synced_music_question(qz_rng *r,const uint64_t *x,size_t n,qz_question *q){return qz_catalog_question(NULL,r,QZ_FACT,x,n,q);}
 int main(void){
+    {char h[64];
+     qz_ui_hint("Bohemian Rhapsody",h,sizeof h);assert(!strcmp(h,"B_______ R_______"));
+     qz_ui_hint("(I Can't Get No) Satisfaction",h,sizeof h);assert(!strcmp(h,"(I C__'_ G__ N_) S___________"));
+     qz_ui_hint("1999",h,sizeof h);assert(!strcmp(h,"1___"));
+     qz_ui_hint("\xc3\x89t\xc3\xa9 Song",h,sizeof h);assert(!strcmp(h,"\xc3\x89__ S___"));
+     qz_ui_hint("Hello World",h,6);assert(!strcmp(h,"H____"));
+     qz_ui q;memset(&q,0,sizeof q);q.view=UI_QUESTION;q.question.kind=QZ_TITLE;strcpy(q.question.audio_path,"/a.mp3");
+     assert(qz_ui_hidden_choices(&q));q.view=UI_FEEDBACK;assert(!qz_ui_hidden_choices(&q));
+     q.view=UI_QUESTION;q.question.kind=QZ_AUDIO_ARTIST;assert(!qz_ui_hidden_choices(&q));}
+
     qz_ui u;int dummy;
     qz_ui_init(&u,(qz_catalog *)&dummy,1);
     qz_ui_input(&u,"k u 218",100);assert(u.view==UI_QUESTION);

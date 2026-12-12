@@ -735,7 +735,9 @@ static void answer_tiles(const qz_ui *u,int left){
         text_s(left+13,y+7,label,WHITE,1,1,1);
         uint32_t ink=correct||missed||active?WHITE:fb_mode?0x9d8fcf:0xe6defc;
         int tw=w-(correct||missed?62:44);
-        wrap_mid(left+36,y,h,u->question.choices[i],ink,tw,2,16,active||correct);
+        char hint[QZ_TEXT];const char *text=u->question.choices[i];
+        if(qz_ui_hidden_choices(u)){qz_ui_hint(text,hint,sizeof hint);text=hint;}
+        wrap_mid(left+36,y,h,text,ink,tw,2,16,active||correct);
         if(correct)icon(left+w-20,y+10,IC_CHECK,WHITE,1);
         if(missed)icon(left+w-20,y+10,IC_CROSS,WHITE,1);
     }
@@ -1094,7 +1096,7 @@ static void render(const qz_ui *u,const qz_cover *cover,const qz_sync_job *job){
         if(u->view==UI_FEEDBACK)feedback_banner(u);
         else{
             timer_bar(u);
-            if(!typing)footer(u->media_wait?"Loading the next question...":u->format==QZ_BOOLEAN?"Wheel: True / False   Centre: lock it in":"Wheel: choose   Centre: final answer!");
+            if(!typing)footer(u->media_wait?"Loading the next question...":u->format==QZ_BOOLEAN?"Wheel: True / False   Centre: lock it in":qz_ui_hidden_choices(u)?"Listen up!  Wheel: choose  Centre: answer":"Wheel: choose   Centre: final answer!");
         }
     }else if(u->view==UI_HANDOFF){
         char b[64];

@@ -43,6 +43,10 @@ void qz_ui_daily_date(qz_ui *u,unsigned day);
 unsigned qz_ui_key_count(const qz_ui *u);
 void qz_ui_key_label(const qz_ui *u,unsigned key,char out[8]);
 void qz_ui_format(qz_ui *u,qz_format format);
+/* Name That Song shows only the first letter of each word of every option
+ * while the clip plays, so reading the tiles cannot give the song away. */
+int qz_ui_hidden_choices(const qz_ui *u);
+void qz_ui_hint(const char *in,char *out,size_t size);
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed);
 void qz_ui_input(qz_ui *u,const char *message,unsigned now);
 void qz_ui_skip(qz_ui *u,unsigned now);

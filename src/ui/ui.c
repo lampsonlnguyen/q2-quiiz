@@ -99,6 +99,25 @@ void qz_ui_format(qz_ui *u,qz_format format){
         if(!strcasecmp(u->clue,answer)){u->format=QZ_SPELL;u->clue[0]=0;}
     }
 }
+int qz_ui_hidden_choices(const qz_ui *u){
+    return u->view==UI_QUESTION&&u->format==QZ_MULTIPLE&&u->question.kind==QZ_TITLE&&u->question.audio_path[0];
+}
+/* Keep the first letter or digit of each word and every space or punctuation
+ * mark; every later letter or digit becomes '_' (one per character, UTF-8 aware). */
+void qz_ui_hint(const char *in,char *out,size_t size){
+    size_t o=0;int first=1;
+    if(!size)return;
+    while(*in&&o+1<size){
+        const char *start=in;unsigned c=decode(&in);size_t n=(size_t)(in-start);
+        int word=c>=128?c!=0xfffd:isalnum((int)c);
+        if(c==' '){first=1;}
+        else if(word&&!first){out[o++]='_';continue;}
+        else if(word)first=0;
+        if(o+n>=size)break;
+        memcpy(out+o,start,n);o+=n;
+    }
+    out[o]=0;
+}
 static void grade(qz_ui *u,unsigned now,int timeout){
     unsigned elapsed=now-u->started,choice=4;
     if(!timeout){
