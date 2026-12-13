@@ -51,9 +51,9 @@ jobs:
           if-no-files-found: error
 
   publish-release:
-    # Publishes from a vX.Y.Z-alpha.N / -beta.N tag push, or from main when
+    # Publishes alpha/beta or the explicitly requested v1.0.0 release, or from main when
     # VERSION names a version with no release yet (CI then creates the tag).
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && (contains(github.ref_name, '-alpha.') || contains(github.ref_name, '-beta.'))))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && (contains(github.ref_name, '-alpha.') || contains(github.ref_name, '-beta.') || github.ref_name == 'v1.0.0')))
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -87,7 +87,7 @@ jobs:
             fi
             target=(--target "$GITHUB_SHA")
           fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$ ]] || { echo "Unsupported version $tag (alpha/beta only; stable needs the device gate)."; exit 1; }
+          [[ "$tag" == v1.0.0 || "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$ ]] || { echo "Unsupported version $tag (future stable versions need the device gate)."; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "target=${target[*]}" >> "$GITHUB_OUTPUT"
           echo publish=true >> "$GITHUB_OUTPUT"
@@ -116,13 +116,18 @@ jobs:
             echo "Release already exists; refusing to overwrite assets."
             exit 1
           fi
-          # Alpha publishes as a prerelease; beta as a full release marked latest.
-          if [[ "$TAG" == *-beta.* ]]; then
+          # Alpha is a prerelease; beta and owner-requested v1.0.0 are full releases.
+          if [[ "$TAG" == v1.0.0 ]]; then
+            stage=Official; flags=(--latest)
+          elif [[ "$TAG" == *-beta.* ]]; then
             stage=Beta; flags=(--latest)
           else
             stage=Alpha; flags=(--prerelease --latest=false)
           fi
           echo "**$stage — physical Q2 validation is incomplete.**" > "$RUNNER_TEMP/notes.md"
+          if [[ "$TAG" == v1.0.0 ]]; then
+            echo "First official 1.0 release, requested by the maintainer. Includes continuous round audio mixing, improved cue playback, clickwheel sounds and output recovery. Hardware certification remains pending." >> "$RUNNER_TEMP/notes.md"
+          fi
           cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
 
           Built against the Q2 V1.36 sysroot. Automated host tests and native package checks passed in this workflow. Firmware compatibility, audio restoration, battery life, memory usage and device controls have not been certified.
@@ -131,7 +136,9 @@ jobs:
 
           Features include local music quizzes, offline trivia packs, practice, daily challenges, multilingual display (including full Vietnamese tone marks), survival, answer review, replay and local two-player mode. Trivia content is separate from the executable package; expanded official content may not yet be published. See README and docs/RELEASE-CHECKLIST.md for limitations.
           EOF
+          title="Quiiz $TAG ($stage)"
+          if [[ "$TAG" == v1.0.0 ]]; then title="Quiiz $TAG"; fi
           read -ra target <<< "$TARGET"
           gh release create "$TAG" release/quiiz.zip release/SHA256SUMS -R "$GITHUB_REPOSITORY" \
             "${target[@]}" "${flags[@]}" \
-            --title "Quiiz $TAG ($stage)" --notes-file "$RUNNER_TEMP/notes.md"
+            --title "$title" --notes-file "$RUNNER_TEMP/notes.md"

@@ -7,9 +7,9 @@ Hardware-inspired palette: champagne gold `#E4C9A3`, purple `#B9A5E5`, burgundy 
 
 **Two I's. One music quiz.** The double I represents Roman numeral II, a nod to the Q2.
 
-An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod: music quizzes built from your own library, offline trivia packs, practice, daily challenges, survival and local two-player mode. Beta; physical Q2 validation is incomplete.
+An iQuiz-inspired native card game for Shanling Q2 / Q2 Pod: music quizzes built from your own library, offline trivia packs, practice, daily challenges, survival and local two-player mode. Official v1.0.0; physical Q2 validation is incomplete.
 
-## Install (beta)
+## Install
 Download `quiiz.zip` and `SHA256SUMS` from the latest release on the Releases page, check `sha256sum -c SHA256SUMS`, then extract `quiiz.zip` to the SD card root so the `.quiiz` folder sits at the top level. QUIIZ appears in the Games row. Back up `.quiiz` (settings, scores and packs) before updating. Trivia packs are installed separately from Quiz Packs.
 
 ## Roadmap
@@ -145,12 +145,12 @@ Normal releases use direct HTTPS requests with a 10-second connection timeout (Q
 - Name That Song, Name That Artist and Name That Album hide the answer options while the clip plays: each option shows only the first letter of each word (e.g. `B_______ R_______`), so you have to listen instead of reading the tiles. Full names return on the answer screen and in Review. Applies in Quick Play too.
 - Physical Q2 audio and networking validation remains pending.
 
-## Unreleased
+## v1.0.0
 
 - Sound effects you can actually hear: a round now takes the sound once and keeps one stream open, so the right/wrong jingles, streak, countdown ticks and end-of-round fanfares play instantly instead of being lost while the output opens. New wheel clicks and key-press sounds, louder cues. Your music pauses for the round and resumes from its place when you leave the results (turn off Game sounds and Background music to keep it playing in trivia rounds).
 
 ## Alpha and beta releases (M10.1)
-Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten, and stable tags are not published automatically. See docs/RELEASE-CHECKLIST.md for the device gate that must pass before a stable release.
+Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten. The maintainer explicitly requested v1.0.0 as an official release before physical-device validation; CI permits that specific version only, after the same automated checks. Future stable versions still require the device gate in docs/RELEASE-CHECKLIST.md.
 
 ## Credits
 

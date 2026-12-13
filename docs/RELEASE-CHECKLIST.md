@@ -53,3 +53,7 @@ Instead of pushing a tag, set `VERSION` on main to the new version (for example 
 Beta tags (vMAJOR.MINOR.PATCH-beta.N) go through the same checks and publish as a full release marked latest, titled with (Beta), so Q2 Pod's App Store offers them as normal updates.
 
 This is an explicit opt-in publication operation, not a hardware certification. Review the device checklist and known limitations before tagging. Official trivia packs are published separately.
+
+## Official v1.0.0 publication exception
+
+The maintainer explicitly requested official v1.0.0 publication. The native workflow permits this specific version after its automated checks; all device checklist results remain Not tested unless evidence is recorded. This is not hardware certification and does not waive the device gate for future stable versions. The release notes disclose the incomplete device validation.
