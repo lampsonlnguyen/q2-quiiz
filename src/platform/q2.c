@@ -1235,12 +1235,12 @@ static void profile_finish(void){
 
 int main(void){
     profile_init();
-    signal(SIGTERM,term);signal(SIGINT,term);
+    signal(SIGTERM,term);signal(SIGINT,term);signal(SIGPIPE,SIG_IGN);
     int fd=open("/dev/fb0",O_RDWR|O_CLOEXEC),input=-1,rc=1;
     if(fd<0){profile_finish();return 1;}
     struct fb_var_screeninfo v;struct fb_fix_screeninfo f;void *map=MAP_FAILED;
     qz_catalog *catalog=NULL;
-    qz_audio audio={0};qz_cover cover={.fd=-1};qz_sync_job job;qz_sync_job_init(&job);qz_pack_job pack_job;qz_pack_job_init(&pack_job);
+    qz_audio audio;qz_audio_init(&audio);qz_cover cover={.fd=-1};qz_sync_job job;qz_sync_job_init(&job);qz_pack_job pack_job;qz_pack_job_init(&pack_job);
     if(ioctl(fd,FBIOGET_VSCREENINFO,&v)||ioctl(fd,FBIOGET_FSCREENINFO,&f))goto done;
     if(v.xres!=H||v.yres!=W||v.xoffset||v.bits_per_pixel!=32||v.red.offset!=16||v.green.offset!=8||v.blue.offset!=0||f.line_length%4||f.line_length<H*4||((uint64_t)v.yoffset+W)*f.line_length>f.smem_len)goto done;
     map=mmap(NULL,f.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);if(map==MAP_FAILED)goto done;
@@ -1259,10 +1259,10 @@ int main(void){
     u.pack_slot=u.active_pack;
     struct pollfd p={.fd=input,.events=POLLIN};
     int title=1;title_screen(0);
-    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0,theme_id=0;
+    uint64_t audio_id=0,cover_id=0;int audio_active=0,cover_active=0;unsigned cover_skips=0;unsigned tick_second=0;uint64_t tick_id=0;
     while(!stop&&!u.quit){
         qz_view previous=u.view;unsigned old_pack_slot=u.pack_slot;unsigned old_result_row=u.result_row,old_review_row=u.review_row;
-        int old_audio=audio.state,old_cover=cover.state;uint64_t old_question=u.question.id;
+        int old_audio=audio.state,old_clip=atomic_load(&audio.clip_state),old_cover=cover.state;unsigned old_selected=u.selected,old_keyboard=u.keyboard,old_typed_len=u.typed_len,old_cursor=u.cursor;uint64_t old_question=u.question.id;
         unsigned old_progress=atomic_load(&job.completed),old_download=u.download_bytes;
         unsigned old_elapsed=u.elapsed;int old_sync_cancel=atomic_load(&job.cancel);
         int old_validating=u.download_validating,old_cancel=u.download_cancel,old_connecting=u.download_connecting,old_sync_connecting=atomic_load(&job.connecting);
@@ -1274,15 +1274,15 @@ int main(void){
         int audio_skipped=0;
         if(!title&&audio_active&&u.view==UI_QUESTION&&u.question.audio_path[0]&&audio_id==u.question.id){
             unsigned now=now_ms();qz_audio_tick(&audio,now);
-            if(audio.state<0){
+            if(audio.state<0||atomic_load(&audio.clip_state)<0){
                 if(profile.enabled)profile.audio_errors++;
-                qz_audio_stop(&audio);audio_active=0;qz_ui_skip(&u,now);audio_skipped=1;
+                qz_audio_clip_stop(&audio);audio_active=0;qz_ui_skip(&u,now);audio_skipped=1;
             }
         }
         if(ready>0){if(!(p.revents&POLLIN))break;char msg[64];ssize_t n=recv(input,msg,sizeof msg-1,0);if(n>0){msg[n]=0;if(title){int key;char extra;if(sscanf(msg,"k u %d %c",&key,&extra)==1&&msg[0]=='k'){if(key==218){title=0;}else if(key==170)u.quit=1;}}else if(audio_skipped){if(!strcmp(msg,"k u 170"))qz_ui_input(&u,msg,now_ms());}else if(!strncmp(msg,"v ",2)){int level;char arg[8],extra;if(sscanf(msg,"v %d %7s %c",&level,arg,&extra)==2)qz_audio_volume(&audio,arg);}
             else if(u.view==UI_PACK_DOWNLOAD){if(!strcmp(msg,"k u 170"))qz_pack_job_cancel(&pack_job);}
             else if(u.view==UI_SYNC_RUNNING){if(!strcmp(msg,"k u 170"))qz_sync_job_cancel(&job);}
-            else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
+            else if(!strcmp(msg,"k u 171")&&u.view==UI_QUESTION&&u.question.audio_path[0]){qz_audio_clip(&audio,u.question.audio_path,u.question.audio_offset,now_ms());}
             else if(!(u.view==UI_QUESTION&&u.kind==QZ_COVER&&cover.state!=2&&!strcmp(msg,"k u 218")))qz_ui_input(&u,msg,now_ms());}}
         if(!title&&!u.quit){
             unsigned now=now_ms();
@@ -1311,48 +1311,48 @@ int main(void){
             if(u.view==UI_QUESTION&&u.question.audio_path[0]){
                 if(!audio_active||audio_id!=u.question.id){
                     audio_active=1;audio_id=u.question.id;
-                    qz_audio_begin(&audio,u.question.audio_path,u.question.audio_offset,now);
+                    qz_audio_clip(&audio,u.question.audio_path,u.question.audio_offset,now);
                 }
                 qz_audio_tick(&audio,now);
-                if(audio.state==2||audio.state==3)qz_ui_media_ready(&u,now);
-                if(audio.state<0){
+                int clip=atomic_load(&audio.clip_state);
+                if(clip==2||clip==3)qz_ui_media_ready(&u,now);
+                if(audio.state<0||clip<0){
                     if(profile.enabled)profile.audio_errors++;
-                    qz_audio_stop(&audio);audio_active=0;qz_ui_skip(&u,now);
+                    qz_audio_clip_stop(&audio);audio_active=0;qz_ui_skip(&u,now);
                 }
-            }else if(audio_active){qz_audio_stop(&audio);audio_active=0;}
-            if(audio.cue!=QZ_CUE_NONE&&(audio.state==1||audio.state==2))qz_audio_tick(&audio,now);
+            }else if(audio_active){qz_audio_clip_stop(&audio);audio_active=0;}
+            /* A round holds the sound from its first question to leaving the
+             * results, so cues play at once over one open stream; menus
+             * leave it to the music. */
+            int in_round=u.view==UI_QUESTION||u.view==UI_FEEDBACK||u.view==UI_HANDOFF||u.view==UI_RESULT||u.view==UI_REVIEW;
+            if(!in_round){if(audio.state!=0)qz_audio_stop(&audio);audio_active=0;}
+            else{
+                if((u.sound||u.soundtrack)&&audio.state==0)qz_audio_hold(&audio,now);
+                if(audio.state==1||audio.state==2)qz_audio_tick(&audio,now);
+            }
             if(u.view==UI_QUESTION&&u.question.id!=tick_id){tick_id=u.question.id;tick_second=0;}
             if(u.view==UI_QUESTION&&previous!=UI_QUESTION){tick_id=u.question.id;tick_second=0;}
-            /* Music questions always take precedence; never play the theme over a clip.
-             * A short cue may finish before the theme starts. Once attempted, do
-             * not retry a failed theme on the same question. */
-            int theme_ok=u.soundtrack&&u.view==UI_QUESTION&&!u.question.audio_path[0]&&!u.media_wait;
-            if(u.sound&&!u.practice&&u.kind!=QZ_COVER&&u.elapsed<u.duration&&u.duration-u.elapsed<=3000)theme_ok=0;
-            if(audio.cue==QZ_CUE_THEME&&!theme_ok&&(audio.state==1||audio.state==2))qz_audio_stop(&audio);
-            if(u.view!=UI_QUESTION)theme_id=0;
-            if(u.sound&&u.view==UI_QUESTION&&previous!=UI_QUESTION&&u.count==1&&!u.question.audio_path[0]&&!u.media_wait){
-                qz_audio_cue(&audio,QZ_CUE_START,now);
-            }
-            if(u.sound&&u.view==UI_QUESTION&&!u.practice&&!u.question.audio_path[0]&&u.kind!=QZ_COVER){
-                unsigned left=u.elapsed<u.duration?(u.duration-u.elapsed+999)/1000:0;
+            /* Music questions always take precedence; never play the theme over a clip. */
+            int clip_q=u.question.audio_path[0]!=0;
+            int last3=u.view==UI_QUESTION&&!u.practice&&!u.media_wait&&u.elapsed<u.duration&&u.duration-u.elapsed<=3000;
+            int theme_ok=u.soundtrack&&u.view==UI_QUESTION&&!clip_q&&!u.media_wait&&!(u.sound&&last3);
+            qz_audio_theme(&audio,theme_ok);
+            if(u.sound&&u.view==UI_QUESTION&&previous!=UI_QUESTION&&u.count==1&&!clip_q&&!u.replay)qz_audio_cue(&audio,QZ_CUE_START,now);
+            if(u.sound&&last3){
+                unsigned left=(u.duration-u.elapsed+999)/1000;
                 if(left>0&&left<=3&&left!=tick_second){tick_second=left;qz_audio_cue(&audio,QZ_CUE_TICK,now);}
             }
-            if(previous!=UI_FEEDBACK&&u.view==UI_FEEDBACK&&u.sound){
-                if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
+            if(previous!=UI_FEEDBACK&&u.view==UI_FEEDBACK&&u.sound)
                 qz_audio_cue(&audio,!strcmp(u.message,"Correct!")?(u.session.streak>=3&&u.session.streak%3==0?QZ_CUE_STREAK:QZ_CUE_RIGHT):!strcmp(u.message,"Time is up!")?QZ_CUE_TIMEOUT:QZ_CUE_WRONG,now);
-            }
-            if(previous!=UI_HANDOFF&&u.view==UI_HANDOFF&&u.sound){
-                if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
-                qz_audio_cue(&audio,QZ_CUE_HANDOFF,now);
-            }
-            if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT&&u.sound){
-                if(audio.cue!=QZ_CUE_NONE)qz_audio_stop(&audio);
+            if(previous!=UI_HANDOFF&&u.view==UI_HANDOFF&&u.sound)qz_audio_cue(&audio,QZ_CUE_HANDOFF,now);
+            if(previous!=UI_RESULT&&previous!=UI_REVIEW&&u.view==UI_RESULT&&u.sound)
                 qz_audio_cue(&audio,u.survival&&!u.lives?QZ_CUE_GAMEOVER:u.session.answered&&u.session.correct==u.session.answered?QZ_CUE_PERFECT:QZ_CUE_FINISH,now);
-            }
-            if(audio.cue!=QZ_CUE_NONE&&audio.cue!=QZ_CUE_THEME&&(u.view==UI_HOME||u.view==UI_MENU||u.view==UI_SYNC_RUNNING||!u.sound))qz_audio_stop(&audio);
-            if(theme_ok&&theme_id!=u.question.id&&(audio.state!=1&&audio.state!=2)){
-                theme_id=u.question.id;
-                qz_audio_cue(&audio,QZ_CUE_THEME,now);
+            /* Wheel clicks and key presses within a screen of the round. */
+            if(u.sound&&in_round&&previous==u.view&&old_question==u.question.id){
+                if(u.view==UI_QUESTION&&(old_typed_len!=u.typed_len||old_cursor!=u.cursor))qz_audio_cue(&audio,QZ_CUE_KEY,now);
+                else if((u.view==UI_QUESTION&&(old_selected!=u.selected||old_keyboard!=u.keyboard))||
+                        (u.view==UI_RESULT&&old_result_row!=u.result_row)||(u.view==UI_REVIEW&&old_review_row!=u.review_row))
+                    qz_audio_cue(&audio,QZ_CUE_CLICK,now);
             }
             if(u.view==UI_PACK_DOWNLOAD){
                 int start=pack_job.running?0:qz_pack_job_start(&pack_job);
@@ -1366,7 +1366,7 @@ int main(void){
                 }
             }
             if(u.view==UI_PACK_WORK){
-                audio_ui=audio.state;render(&u,&cover,&job);present();
+                audio_ui=atomic_load(&audio.clip_state);render(&u,&cover,&job);present();
                 char path[256];int result=qz_pack_slot_path(path,sizeof path,PACK_DIR,u.pack_slot);
                 if(!result){
                     if(u.pack_action==3)result=pack_activate(&u,u.pack_slot);
@@ -1389,13 +1389,13 @@ int main(void){
                 else if(u.survival)qz_survival_save(STATE_PATH,&u);
                 else qz_record_save(STATE_PATH,&u);
             }
-            int redraw=audio_skipped||(u.view==UI_QUESTION&&old_question!=u.question.id)||old_result_row!=u.result_row||old_review_row!=u.review_row||ready>0||previous!=u.view||old_audio!=audio.state||old_cover!=cover.state||
+            int redraw=audio_skipped||(u.view==UI_QUESTION&&old_question!=u.question.id)||old_result_row!=u.result_row||old_review_row!=u.review_row||ready>0||previous!=u.view||old_audio!=audio.state||old_clip!=atomic_load(&audio.clip_state)||old_cover!=cover.state||
                 (u.view==UI_QUESTION&&!u.practice&&u.duration&&((uint64_t)old_elapsed*290/u.duration!=(uint64_t)u.elapsed*290/u.duration||old_elapsed/1000!=u.elapsed/1000))||
                 (u.view==UI_FEEDBACK&&now-u.feedback_at<600)||
                 (u.view==UI_SYNC_RUNNING&&(old_progress!=atomic_load(&job.completed)||old_sync_cancel!=atomic_load(&job.cancel)||old_sync_connecting!=atomic_load(&job.connecting)))||
                 (u.view==UI_PACK_DOWNLOAD&&(old_download!=u.download_bytes||old_validating!=u.download_validating||old_cancel!=u.download_cancel||old_connecting!=u.download_connecting));
             unsigned render_at=profile.enabled&&redraw?now_ms():0;
-            if(redraw){audio_ui=audio.state;render(&u,&cover,&job);present();}
+            if(redraw){audio_ui=atomic_load(&audio.clip_state);render(&u,&cover,&job);present();}
             if(profile.enabled){
                 if(redraw){unsigned end=now_ms(),dt=end-render_at;profile.frames++;if(dt>profile.render_max)profile.render_max=dt;
                     if(ready>0&&end-input_at>profile.input_max)profile.input_max=end-input_at;}

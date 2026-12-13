@@ -37,9 +37,11 @@ check: quiz
 	./build/mb-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -c src/library/sync.c -o build/sync-host.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c src/platform/net.c -o build/net-host.o
-	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/audio.c -o build/audio-host.o
-	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -o build/cue-test tests/cue_check.c src/platform/audio.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -pthread -c src/platform/audio.c -o build/audio-host.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -pthread -o build/cue-test tests/cue_check.c src/platform/audio.c
 	./build/cue-test
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -pthread -DAUDIO_DIR='"$(CURDIR)/build/audio-tmp"' -DQZ_AUDIO_REQUEST='"$(CURDIR)/build/audio-tmp/q2-quiiz.audio"' -DQZ_AUDIO_CAPS='"$(CURDIR)/build/audio-tmp/caps"' -DQZ_Q2VIDEO='"$(CURDIR)/build/audio-tmp/q2video"' -DQZ_FFMPEG='"$(CURDIR)/build/audio-tmp/ffmpeg"' -DQZ_SINK_SOCK='"$(CURDIR)/build/audio-tmp/sink.sock"' -DQZ_CLIP_ROOT='"$(CURDIR)/build/audio-tmp/"' -o build/audio-test tests/audio_check.c src/platform/audio.c
+	./build/audio-test
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -c src/platform/cover.c -o build/cover-host.o
 clean:
 	rm -rf quiz build dist

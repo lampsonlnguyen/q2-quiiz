@@ -6,7 +6,7 @@ int main(void){
         unsigned offset=0,n;int nonzero=0;
         while((n=qz_cue_pcm((qz_cue)cue,offset,pcm,256))){
             assert(n<=256);
-            for(unsigned i=0;i<n;i++){assert(pcm[2*i]==pcm[2*i+1]);assert(pcm[2*i]>=-4000&&pcm[2*i]<=4000);if(cue==QZ_CUE_THEME)assert(pcm[2*i]>=-1000&&pcm[2*i]<=1000);if(pcm[2*i])nonzero=1;}
+            for(unsigned i=0;i<n;i++){assert(pcm[2*i]==pcm[2*i+1]);assert(pcm[2*i]>=-9000&&pcm[2*i]<=9000);if(cue==QZ_CUE_THEME)assert(pcm[2*i]>=-2300&&pcm[2*i]<=2300);if(cue==QZ_CUE_CLICK||cue==QZ_CUE_KEY)assert(pcm[2*i]>=-3500&&pcm[2*i]<=3500);if(pcm[2*i])nonzero=1;}
             offset+=n;assert(offset<=(cue==QZ_CUE_THEME?352800u:44100u));
         }
         assert(nonzero&&offset>0);

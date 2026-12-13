@@ -145,6 +145,10 @@ Normal releases use direct HTTPS requests with a 10-second connection timeout (Q
 - Name That Song, Name That Artist and Name That Album hide the answer options while the clip plays: each option shows only the first letter of each word (e.g. `B_______ R_______`), so you have to listen instead of reading the tiles. Full names return on the answer screen and in Review. Applies in Quick Play too.
 - Physical Q2 audio and networking validation remains pending.
 
+## Unreleased
+
+- Sound effects you can actually hear: a round now takes the sound once and keeps one stream open, so the right/wrong jingles, streak, countdown ticks and end-of-round fanfares play instantly instead of being lost while the output opens. New wheel clicks and key-press sounds, louder cues. Your music pauses for the round and resumes from its place when you leave the results (turn off Game sounds and Background music to keep it playing in trivia rounds).
+
 ## Alpha and beta releases (M10.1)
 Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten, and stable tags are not published automatically. See docs/RELEASE-CHECKLIST.md for the device gate that must pass before a stable release.
 

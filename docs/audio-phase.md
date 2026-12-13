@@ -6,3 +6,9 @@ References: DiamondBond/q2-pod patch/addon.c (game_sound, sound_back, game_volum
 
 ## Duration-aware clips and additional modes
 Name That Artist and Name That Album use the same streaming backend. When the firmware duration cache has a matching size and modification time, choose a random offset that leaves ten seconds available. Unknown lengths fall back to the beginning; replay retains the same offset. The host checks now compile the audio backend, but do not exercise the device handshake.
+
+## Held sound during rounds
+
+Game sounds and song clips share one stream. When a round starts (its first question) with Game sounds or Background music on, or when a song clip is needed, QUIIZ asks the firmware for the sound once (`game` in `/tmp/q2-quiiz.audio`, only if `/tmp/q2-addon.caps` lists `audio2`) and keeps a single `q2video -s` sink open until the player leaves the results for a menu, when it writes `music` and the firmware resumes the queue from its place. A mixer thread feeds the sink continuously at 44.1 kHz stereo through a 4 KiB pipe: silence, the effect channel (right, wrong, streak, timeout, countdown ticks, start, finish, perfect, game over, hand-off; a new effect replaces the last), the click channel (wheel clicks on answers, keyboard and results rows, key presses), the theme loop and the song clip, which ffmpeg decodes into a non-blocking pipe the mixer reads block by block. Effects therefore start within a mix block (5.8 ms) plus the sink's own buffer, instead of waiting up to 500 ms for the firmware's poll and losing their start to a fresh PCM. If the sink exits (headset unplugged, Bluetooth dropped) QUIIZ asks for the sound again once and carries on with the new output. With both Game sounds and Background music off, text and cover rounds never take the sound, so music keeps playing.
+
+`tests/audio_check.c` runs the mixer against a fake firmware answer, a paced fake `q2video` and a fake `ffmpeg`.
