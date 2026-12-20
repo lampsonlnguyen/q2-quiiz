@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <time.h>
 #include <errno.h>
+#define Q2_APP_ID "quiiz"
+#include "q2_app_dir.h"   /* .quiiz, or .q2/apps/quiiz on Q2 Pod 2.x */
 #define WIFI_HOLD "/tmp/q2-quiiz.wifi"
 /* Read kernel wireless association information, without network probes. */
 int qz_wifi_connected(void){
@@ -67,8 +69,8 @@ static void wd_progress(void *ctx,unsigned n,unsigned total){progress(ctx,25+n,2
 static void *worker(void *ctx){
     qz_sync_job *j=ctx;
     int held=0,result=qz_wifi_acquire(&j->cancel,&j->connecting,&held);
-    if(!result)result=qz_sync("/mnt/data/database.db","/mnt/mmc/.quiiz/musicbrainz.db",cancelled,progress,j);
-    if(!result&&!cancelled(j)){atomic_store(&j->completed,25);result=qz_wd_sync("/mnt/mmc/.quiiz/musicbrainz.db",cancelled,wd_progress,j);}
+    if(!result)result=qz_sync("/mnt/data/database.db",q2_app_path("musicbrainz.db"),cancelled,progress,j);
+    if(!result&&!cancelled(j)){atomic_store(&j->completed,25);result=qz_wd_sync(q2_app_path("musicbrainz.db"),cancelled,wd_progress,j);}
     qz_wifi_release(held);
     atomic_store(&j->result,result);atomic_store(&j->done,1);return 0;
 }

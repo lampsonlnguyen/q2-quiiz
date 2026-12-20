@@ -3,3 +3,4 @@ row=games
 game=1
 wifi=0
 audio=2
+relocatable=1

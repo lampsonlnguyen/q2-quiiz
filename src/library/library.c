@@ -6,6 +6,8 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <strings.h>
+#define Q2_APP_ID "quiiz"
+#include "q2_app_dir.h"   /* .quiiz, or .q2/apps/quiiz on Q2 Pod 2.x */
 struct qz_catalog { sqlite3 *db; int album; sqlite3_stmt *candidates[2], *choices[2]; };
 static qz_status status(int rc) {
     return rc==SQLITE_BUSY || rc==SQLITE_LOCKED?QZ_BUSY:QZ_IO;
@@ -170,7 +172,7 @@ qz_status qz_synced_music_question(qz_rng *r,const uint64_t *exclude,size_t coun
     if(!r||!out||(count&&!exclude))return QZ_INVALID;
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL; qz_status result=QZ_IO;
     const char *path=getenv("QUIIZ_FACTS");
-    if(!path||!*path)path="/mnt/mmc/.quiiz/musicbrainz.db";
+    if(!path||!*path)path=q2_app_path("musicbrainz.db");
     if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK){result=QZ_UNAVAILABLE;goto done;}
     sqlite3_busy_timeout(db,250);
     const char *sql="SELECT min(artist),min(value),predicate FROM facts WHERE predicate IN ('begin_area','formation_year','birth_year') AND license='CC0' GROUP BY artist COLLATE NOCASE,predicate HAVING count(DISTINCT value COLLATE NOCASE)=1 AND predicate IN (SELECT predicate FROM facts WHERE license='CC0' AND length(value) BETWEEN 1 AND 511 GROUP BY predicate HAVING count(DISTINCT value COLLATE NOCASE)>=4) ORDER BY artist COLLATE NOCASE,predicate";
@@ -210,7 +212,7 @@ done: sqlite3_finalize(s);sqlite3_close(db);return result;
 static qz_status pack_question(qz_rng *r,qz_kind kind,const uint64_t *exclude,size_t count,qz_question *out){
     sqlite3 *db=NULL;sqlite3_stmt *s=NULL;qz_status result=QZ_IO;
     const char *path=getenv("QUIIZ_PACK");
-    if(!path||!*path)path="/mnt/mmc/.quiiz/entertainment.db";
+    if(!path||!*path)path=q2_app_path("entertainment.db");
     struct stat st;
     if(stat(path,&st)||!S_ISREG(st.st_mode)||st.st_size>32*1024*1024)return QZ_UNAVAILABLE;
     if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK){result=QZ_UNAVAILABLE;goto done;}

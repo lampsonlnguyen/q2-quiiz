@@ -7,11 +7,13 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
-#define DEST "/mnt/mmc/.quiiz/entertainment.db"
+#define Q2_APP_ID "quiiz"
+#include "q2_app_dir.h"   /* .quiiz, or .q2/apps/quiiz on Q2 Pod 2.x */
+#define DEST q2_app_path("entertainment.db")
 static int cancelled(void *ctx){qz_pack_job *j=ctx;return atomic_load(&j->cancel);}
 static void progress(void *ctx,unsigned bytes){qz_pack_job *j=ctx;atomic_store(&j->bytes,bytes);}
 static void *worker(void *ctx){
-    qz_pack_job *j=ctx;char temp[]=DEST ".download.XXXXXX";
+    qz_pack_job *j=ctx;char temp[512];snprintf(temp,sizeof temp,"%s.download.XXXXXX",DEST);
     char expected[65],actual[65];
     int held=0,result=qz_wifi_acquire(&j->cancel,&j->connecting,&held);
     if(result)goto finished;

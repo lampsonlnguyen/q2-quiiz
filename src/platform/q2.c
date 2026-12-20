@@ -10,9 +10,11 @@
 #include "q2quiz/state.h"
 #include "q2quiz/pack.h"
 #include "q2quiz/pack_job.h"
-#define PACK_DIR "/mnt/mmc/.quiiz"
-#define PACK_STAGE "/mnt/mmc/.quiiz/incoming.db"
-#define STATE_PATH "/mnt/mmc/.quiiz/state.db"
+#define Q2_APP_ID "quiiz"
+#include "q2_app_dir.h"   /* .quiiz, or .q2/apps/quiiz on Q2 Pod 2.x */
+#define PACK_DIR q2_app_dir()
+#define PACK_STAGE q2_app_path("incoming.db")
+#define STATE_PATH q2_app_path("state.db")
 #include <linux/fb.h>
 #include <sys/mman.h>
 #include <sys/ioctl.h>
@@ -1196,7 +1198,7 @@ static void daily_prepare(qz_ui *u){
     qz_daily_load(STATE_PATH,u);
 }
 /* Opt-in diagnostics: no periodic wakeups or SD writes during gameplay.
- * Create /mnt/mmc/.quiiz/profile.enable before launching to collect one summary.
+ * Create profile.enable in the app folder before launching to collect one summary.
  * CPU includes reaped audio/cover children; RSS values are separate maxima,
  * not a simultaneous total. Battery drain requires an external device run. */
 #include <sys/resource.h>
@@ -1207,7 +1209,7 @@ static struct {
     struct rusage self, children;
 } profile;
 static void profile_init(void){
-    profile.enabled=access("/mnt/mmc/.quiiz/profile.enable",F_OK)==0;
+    profile.enabled=access(q2_app_path("profile.enable"),F_OK)==0;
     if(!profile.enabled)return;
     profile.start=now_ms();
     getrusage(RUSAGE_SELF,&profile.self);
@@ -1221,7 +1223,7 @@ static void profile_finish(void){
     if(!profile.enabled)return;
     struct rusage self={0},children={0};
     if(getrusage(RUSAGE_SELF,&self)||getrusage(RUSAGE_CHILDREN,&children))return;
-    FILE *out=fopen("/mnt/mmc/.quiiz/profile.log.tmp","w");
+    FILE *out=fopen(q2_app_path("profile.log.tmp"),"w");
     if(!out)return;
     int n=fprintf(out,"elapsed_ms=%u\nself_cpu_us=%llu\nchild_cpu_us=%llu\nself_peak_rss_kib=%ld\nchild_peak_rss_kib=%ld\nredraws=%u\nmax_render_ms=%u\nmax_input_to_render_ms=%u\naudio_launches=%u\naudio_errors=%u\nmax_audio_request_to_launch_ms=%u\n",
         now_ms()-profile.start,cpu_us(&self)-cpu_us(&profile.self),
@@ -1229,8 +1231,8 @@ static void profile_finish(void){
         profile.frames,profile.render_max,profile.input_max,profile.audio_starts,
         profile.audio_errors,profile.audio_launch_max);
     int err=fclose(out);
-    if(n>=0&&!err)rename("/mnt/mmc/.quiiz/profile.log.tmp","/mnt/mmc/.quiiz/profile.log");
-    else unlink("/mnt/mmc/.quiiz/profile.log.tmp");
+    if(n>=0&&!err)rename(q2_app_path("profile.log.tmp"),q2_app_path("profile.log"));
+    else unlink(q2_app_path("profile.log.tmp"));
 }
 
 int main(void){
