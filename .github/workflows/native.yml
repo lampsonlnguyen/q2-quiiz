@@ -117,7 +117,7 @@ jobs:
             exit 1
           fi
           # Alpha is a prerelease; beta and owner-requested v1.0.0 are full releases.
-          if [[ "$TAG" == v1.0.0 ]]; then
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             stage=Official; flags=(--latest)
           elif [[ "$TAG" == *-beta.* ]]; then
             stage=Beta; flags=(--latest)
@@ -127,6 +127,9 @@ jobs:
           echo "**$stage — physical Q2 validation is incomplete.**" > "$RUNNER_TEMP/notes.md"
           if [[ "$TAG" == v1.0.0 ]]; then
             echo "First official 1.0 release, requested by the maintainer. Includes continuous round audio mixing, improved cue playback, clickwheel sounds and output recovery. Hardware certification remains pending." >> "$RUNNER_TEMP/notes.md"
+          fi
+          if [[ "$TAG" == v1.0.1 ]]; then
+            echo "Works from either app folder: on Q2 Pod 2.0.6 and later the App Store can keep QUIIZ in .q2/apps/quiiz/ instead of .quiiz/ at the card's root (relocatable=1). Your stats and downloaded trivia packs move with it." >> "$RUNNER_TEMP/notes.md"
           fi
           cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
 
