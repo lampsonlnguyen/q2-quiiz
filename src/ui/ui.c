@@ -102,17 +102,17 @@ void qz_ui_format(qz_ui *u,qz_format format){
 int qz_ui_hidden_choices(const qz_ui *u){
     return u->view==UI_QUESTION&&u->format==QZ_MULTIPLE&&(u->question.kind==QZ_TITLE||u->question.kind==QZ_AUDIO_ARTIST||u->question.kind==QZ_AUDIO_ALBUM)&&u->question.audio_path[0];
 }
-/* Keep the first letter or digit of each word and every space or punctuation
+/* Keep the first letter or digit of each of the first QZ_HINT_LETTERS words and every space or punctuation
  * mark; every later letter or digit becomes '_' (one per character, UTF-8 aware). */
 void qz_ui_hint(const char *in,char *out,size_t size){
-    size_t o=0;int first=1;
+    size_t o=0;int first=1,shown=0;
     if(!size)return;
     while(*in&&o+1<size){
         const char *start=in;unsigned c=decode(&in);size_t n=(size_t)(in-start);
         int word=c>=128?c!=0xfffd:isalnum((int)c);
         if(c==' '){first=1;}
-        else if(word&&!first){out[o++]='_';continue;}
-        else if(word)first=0;
+        else if(word&&(!first||shown>=QZ_HINT_LETTERS)){first=0;out[o++]='_';continue;}
+        else if(word){first=0;shown++;}
         if(o+n>=size)break;
         memcpy(out+o,start,n);o+=n;
     }

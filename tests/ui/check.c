@@ -8,7 +8,8 @@ qz_status qz_synced_music_question(qz_rng *r,const uint64_t *x,size_t n,qz_quest
 int main(void){
     {char h[64];
      qz_ui_hint("Bohemian Rhapsody",h,sizeof h);assert(!strcmp(h,"B_______ R_______"));
-     qz_ui_hint("(I Can't Get No) Satisfaction",h,sizeof h);assert(!strcmp(h,"(I C__'_ G__ N_) S___________"));
+     qz_ui_hint("(I Can't Get No) Satisfaction",h,sizeof h);assert(!strcmp(h,"(I C__'_ ___ __) ____________"));
+     qz_ui_hint("Mind Ninja And Dance Night Til Kickstart",h,sizeof h);assert(!strcmp(h,"M___ N____ ___ _____ _____ ___ _________"));
      qz_ui_hint("1999",h,sizeof h);assert(!strcmp(h,"1___"));
      qz_ui_hint("\xc3\x89t\xc3\xa9 Song",h,sizeof h);assert(!strcmp(h,"\xc3\x89__ S___"));
      qz_ui_hint("Hello World",h,6);assert(!strcmp(h,"H____"));

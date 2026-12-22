@@ -46,6 +46,8 @@ void qz_ui_format(qz_ui *u,qz_format format);
 /* Name That Song, Artist and Album show only the first letter of each word of
  * every option while the clip plays, so reading the tiles cannot give it away. */
 int qz_ui_hidden_choices(const qz_ui *u);
+/* At most this many letters show: long titles would otherwise spell themselves out. */
+#define QZ_HINT_LETTERS 2
 void qz_ui_hint(const char *in,char *out,size_t size);
 void qz_ui_init(qz_ui *u,qz_catalog *catalog,uint64_t seed);
 void qz_ui_input(qz_ui *u,const char *message,unsigned now);
