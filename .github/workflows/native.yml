@@ -53,7 +53,7 @@ jobs:
   publish-release:
     # Publishes alpha/beta or the explicitly requested v1.0.0 release, or from main when
     # VERSION names a version with no release yet (CI then creates the tag).
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && (contains(github.ref_name, '-alpha.') || contains(github.ref_name, '-beta.') || github.ref_name == 'v1.0.0')))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && (contains(github.ref_name, '-alpha.') || contains(github.ref_name, '-beta.') || (github.ref_name == 'v1.0.0' || github.ref_name == 'v1.0.2'))))
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -87,7 +87,7 @@ jobs:
             fi
             target=(--target "$GITHUB_SHA")
           fi
-          [[ "$tag" == v1.0.0 || "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$ ]] || { echo "Unsupported version $tag (future stable versions need the device gate)."; exit 1; }
+          [[ "$tag" == v1.0.0 || "$tag" == v1.0.2 || "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$ ]] || { echo "Unsupported version $tag (future stable versions need the device gate)."; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "target=${target[*]}" >> "$GITHUB_OUTPUT"
           echo publish=true >> "$GITHUB_OUTPUT"
@@ -117,7 +117,7 @@ jobs:
             exit 1
           fi
           # Alpha is a prerelease; beta and owner-requested v1.0.0 are full releases.
-          if [[ "$TAG" == v1.0.0 ]]; then
+          if [[ "$TAG" == v1.0.0 || "$TAG" == v1.0.2 ]]; then
             stage=Official; flags=(--latest)
           elif [[ "$TAG" == *-beta.* ]]; then
             stage=Beta; flags=(--latest)
@@ -127,6 +127,9 @@ jobs:
           echo "**$stage — physical Q2 validation is incomplete.**" > "$RUNNER_TEMP/notes.md"
           if [[ "$TAG" == v1.0.0 ]]; then
             echo "First official 1.0 release, requested by the maintainer. Includes continuous round audio mixing, improved cue playback, clickwheel sounds and output recovery. Hardware certification remains pending." >> "$RUNNER_TEMP/notes.md"
+          fi
+          if [[ "$TAG" == v1.0.2 ]]; then
+            echo "Official release requested by the maintainer. Hidden answers in Name That Song, Artist and Album now show at most two letters (the first letter of the first two words), so long titles no longer give themselves away. Also includes v1.0.1-beta.1's relocatable app folder: on Q2 Pod 2.0.6 and later the App Store can keep QUIIZ in .q2/apps/quiiz/ instead of .quiiz/ (relocatable=1), with stats and trivia packs moving with it." >> "$RUNNER_TEMP/notes.md"
           fi
           if [[ "$TAG" == v1.0.1-beta.1 ]]; then
             echo "Works from either app folder: on Q2 Pod 2.0.6 and later the App Store can keep QUIIZ in .q2/apps/quiiz/ instead of .quiiz/ at the card's root (relocatable=1). Your stats and downloaded trivia packs move with it." >> "$RUNNER_TEMP/notes.md"
@@ -140,7 +143,7 @@ jobs:
           Features include local music quizzes, offline trivia packs, practice, daily challenges, multilingual display (including full Vietnamese tone marks), survival, answer review, replay and local two-player mode. Trivia content is separate from the executable package; expanded official content may not yet be published. See README and docs/RELEASE-CHECKLIST.md for limitations.
           EOF
           title="Quiiz $TAG ($stage)"
-          if [[ "$TAG" == v1.0.0 ]]; then title="Quiiz $TAG"; fi
+          if [[ "$TAG" == v1.0.0 || "$TAG" == v1.0.2 ]]; then title="Quiiz $TAG"; fi
           read -ra target <<< "$TARGET"
           gh release create "$TAG" release/quiiz.zip release/SHA256SUMS -R "$GITHUB_REPOSITORY" \
             "${target[@]}" "${flags[@]}" \

@@ -153,8 +153,12 @@ Normal releases use direct HTTPS requests with a 10-second connection timeout (Q
 
 - Hidden answers in Name That Song, Artist and Album show at most two letters: the first letter of the first two words, with later words fully blank, so long titles no longer spell themselves out.
 
+## v1.0.2
+
+- Official release of v1.0.1-beta.2: hidden answers show at most two letters, plus the relocatable app folder from v1.0.1-beta.1.
+
 ## Alpha and beta releases (M10.1)
-Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten. The maintainer explicitly requested v1.0.0 as an official release before physical-device validation; CI permits that specific version only, after the same automated checks. Future stable versions still require the device gate in docs/RELEASE-CHECKLIST.md.
+Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten. The maintainer explicitly requested v1.0.0 as an official release before physical-device validation; CI permits that version and the likewise requested v1.0.2 only, after the same automated checks. Future stable versions still require the device gate in docs/RELEASE-CHECKLIST.md.
 
 ## Credits
 
