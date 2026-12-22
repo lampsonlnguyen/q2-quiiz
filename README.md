@@ -149,6 +149,10 @@ Normal releases use direct HTTPS requests with a 10-second connection timeout (Q
 
 - Sound effects you can actually hear: a round now takes the sound once and keeps one stream open, so the right/wrong jingles, streak, countdown ticks and end-of-round fanfares play instantly instead of being lost while the output opens. New wheel clicks and key-press sounds, louder cues. Your music pauses for the round and resumes from its place when you leave the results (turn off Game sounds and Background music to keep it playing in trivia rounds).
 
+## v1.0.1-beta.2
+
+- Hidden answers in Name That Song, Artist and Album show at most two letters: the first letter of the first two words, with later words fully blank, so long titles no longer spell themselves out.
+
 ## Alpha and beta releases (M10.1)
 Setting `VERSION` on main to `X.Y.Z-alpha.N` or `X.Y.Z-beta.N` publishes that version once its Native Q2 build passes; CI creates the `vX.Y.Z-…` tag. Alternatively, pushing a tag of the form `vMAJOR.MINOR.PATCH-alpha.N` or `vMAJOR.MINOR.PATCH-beta.N` on a commit already on main runs the Native Q2 build, re-checks the exact artifact's SHA-256 and card layout, and publishes `quiiz.zip` and `SHA256SUMS`. Alpha tags become GitHub prereleases; beta tags become full releases, marked latest and labelled Beta. Existing releases are never overwritten. The maintainer explicitly requested v1.0.0 as an official release before physical-device validation; CI permits that specific version only, after the same automated checks. Future stable versions still require the device gate in docs/RELEASE-CHECKLIST.md.
 
